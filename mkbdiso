@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+"""
+mkbdiso — build a Blu-ray style UDF 2.50 image from a BDMV folder, in user space.
+
+    mkbdiso build [--label LABEL] SOURCE_DIR OUTPUT.iso
+    mkbdiso check OUTPUT.iso              # structural self-check + file listing
+
+The layout mirrors what ImgBurn 2.5.8.0 writes for a BD-ROM (which MakeMKV,
+Kodi/libbluray, Dune, Zidoo etc. all accept):
+
+  * 2048-byte blocks, ECMA-167 3rd edition / UDF 2.50 (NSR03)
+  * read-only physical partition (no space bitmap), starting at block 288
+  * Metadata partition (384-block multiples) + mirror at the end of the partition
+  * Extended File Entries for everything, long_ad for file data, short_ad for
+    directory data, empty 24-byte EA header, unique IDs from 16 upwards
+  * main VDS at 32, LVID at 64, AVDPs at 256 and N-1, reserve VDS at N-32
+
+No kernel driver is involved: the image is written sequentially with plain
+file I/O, so it cannot panic the machine and its structure is deterministic.
+"""
+import os, sys, struct, time, argparse, random
+
+BS = 2048
+MAX_EXTENT = 0x3FFFFFFF - (0x3FFFFFFF % BS)      # largest single allocation descriptor
+PART_START = 288
+META_ALLOC = 32                                     # metadata partition allocation/alignment unit (blocks)
+UDF_REV = 0x0250
+APP_ID = b"*mkbdiso 1.0"
+IMPL_ID = b"*mkbdiso"
+
+# ----------------------------------------------------------------------------- primitives
+def crc16(data: bytes) -> int:
+    crc = 0
+    for b in data:
+        crc ^= b << 8
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x1021) if crc & 0x8000 else (crc << 1)
+            crc &= 0xFFFF
+    return crc
+
+# table-driven CRC for speed
+_T = []
+for i in range(256):
+    c = i << 8
+    for _ in range(8):
+        c = ((c << 1) ^ 0x1021) if c & 0x8000 else (c << 1)
+    _T.append(c & 0xFFFF)
+def crc16(data: bytes) -> int:  # noqa: F811
+    crc = 0
+    for b in data:
+        crc = ((crc << 8) & 0xFFFF) ^ _T[((crc >> 8) ^ b) & 0xFF]
+    return crc
+
+def tag(ident: int, location: int, body: bytes) -> bytes:
+    """Descriptor tag (16 bytes) + body, with CRC over body and checksum over tag."""
+    t = bytearray(struct.pack("<HHBBHHHI", ident, 3, 0, 0, 1, crc16(body), len(body), location))
+    t[4] = (sum(t[0:4]) + sum(t[5:16])) & 0xFF
+    return bytes(t) + body
+
+def pad(b: bytes, n: int) -> bytes:
+    assert len(b) <= n, (len(b), n)
+    return b + b"\0" * (n - len(b))
+
+def block(b: bytes) -> bytes:
+    return pad(b, BS)
+
+def regid(ident: bytes, suffix: bytes = b"", flags: int = 0) -> bytes:
+    return bytes([flags]) + pad(ident, 23) + pad(suffix, 8)
+
+def charspec() -> bytes:
+    return b"\0" + pad(b"OSTA Compressed Unicode", 63)
+
+def dstring(s: str, n: int) -> bytes:
+    if not s:
+        return b"\0" * n
+    if all(ord(c) < 256 for c in s):
+        body = b"\x08" + s.encode("latin1")
+    else:
+        body = b"\x10" + s.encode("utf-16-be")
+    body = body[: n - 1]
+    return pad(body, n - 1) + bytes([len(body)])
+
+def udf_name(s: str) -> bytes:
+    if all(ord(c) < 256 for c in s):
+        return b"\x08" + s.encode("latin1")
+    return b"\x10" + s.encode("utf-16-be")
+
+def timestamp(t: float) -> bytes:
+    lt = time.localtime(t)
+    tz = lt.tm_gmtoff // 60
+    typetz = (1 << 12) | (tz & 0x0FFF)
+    frac = t - int(t)
+    cs = int(frac * 100)
+    hus = int((frac * 100 - cs) * 100)
+    return struct.pack("<HHBBBBBBBB", typetz, lt.tm_year, lt.tm_mon, lt.tm_mday,
+                       lt.tm_hour, lt.tm_min, lt.tm_sec, cs, hus, 0)
+
+def short_ad(length: int, lbn: int) -> bytes:
+    return struct.pack("<II", length, lbn)
+
+def long_ad(length: int, lbn: int, partref: int, uniq: int = 0) -> bytes:
+    return struct.pack("<IIHHI", length, lbn, partref, 0, uniq & 0xFFFFFFFF)
+
+def extent_ad(length: int, loc: int) -> bytes:
+    return struct.pack("<II", length, loc)
+
+# ----------------------------------------------------------------------------- tree
+class Node:
+    __slots__ = ("name", "path", "is_dir", "size", "mtime", "children", "efe_lbn",
+                 "data_lbn", "data_len", "uniq", "phys_lbn", "parent")
+    def __init__(self, name, path, is_dir, size, mtime, parent):
+        self.name, self.path, self.is_dir, self.size, self.mtime, self.parent = name, path, is_dir, size, mtime, parent
+        self.children = []
+        self.efe_lbn = self.data_lbn = self.data_len = self.phys_lbn = 0
+        self.uniq = 0
+
+def scan(root_dir: str) -> Node:
+    def walk(path, name, parent):
+        st = os.lstat(path)
+        if os.path.isdir(path) and not os.path.islink(path):
+            node = Node(name, path, True, 0, st.st_mtime, parent)
+            entries = [e for e in os.listdir(path) if not (e.startswith("._") or e == ".DS_Store")]
+            entries.sort(key=lambda e: e.upper())
+            for e in entries:
+                p = os.path.join(path, e)
+                if os.path.islink(p):
+                    raise SystemExit(f"symlink not allowed on a disc image: {p}")
+                node.children.append(walk(p, e, node))
+            return node
+        if not os.path.isfile(path):
+            raise SystemExit(f"not a regular file: {path}")
+        return Node(name, path, False, st.st_size, st.st_mtime, parent)
+    return walk(root_dir, "", None)
+
+def fid_len(name: str) -> int:
+    n = 38 + (len(udf_name(name)) if name else 0)
+    return n + (4 - n % 4) % 4
+
+def blocks(nbytes: int) -> int:
+    return (nbytes + BS - 1) // BS
+
+# ----------------------------------------------------------------------------- planning
+def plan(root: Node):
+    """Assign metadata-partition blocks, unique IDs and physical data blocks."""
+    # metadata partition: 0 = FSD, 1 = TD, then directories/files in pre-order
+    next_meta = 2
+    next_uniq = 16
+    dirs, files = [], []
+
+    def assign_dir(d: Node):
+        nonlocal next_meta
+        d.efe_lbn = next_meta; next_meta += 1
+        d.data_len = fid_len("") + sum(fid_len(c.name) for c in d.children)
+        d.data_lbn = next_meta; next_meta += blocks(d.data_len)
+        dirs.append(d)
+        for c in d.children:
+            if c.is_dir:
+                assign_dir(c)
+            else:
+                c.efe_lbn = next_meta; next_meta += 1
+                files.append(c)
+
+    root.uniq = 0
+    assign_dir(root)
+    # unique ids in the same order as ImgBurn: breadth-first over the tree
+    queue = [root]
+    while queue:
+        d = queue.pop(0)
+        for c in d.children:
+            c.uniq = next_uniq; next_uniq += 1
+        queue.extend(c for c in d.children if c.is_dir)
+
+    meta_blocks = next_meta
+    meta_blocks += (-meta_blocks) % META_ALLOC
+    if meta_blocks < 384:
+        meta_blocks = 384
+
+    # physical partition layout (partition-relative block numbers)
+    meta_efe = 0
+    meta_data = META_ALLOC                 # 32
+    data_start = meta_data + meta_blocks
+    cur = data_start
+    for f in files:
+        f.phys_lbn = cur
+        cur += blocks(f.size)
+    mirror_efe = cur + (-cur) % META_ALLOC
+    mirror_data = mirror_efe + META_ALLOC
+    part_len = mirror_data + meta_blocks
+    total_blocks = PART_START + part_len + 32
+    return dict(dirs=dirs, files=files, meta_blocks=meta_blocks, meta_efe=meta_efe,
+                meta_data=meta_data, mirror_efe=mirror_efe, mirror_data=mirror_data,
+                part_len=part_len, total_blocks=total_blocks, next_uniq=next_uniq)
+
+# ----------------------------------------------------------------------------- descriptors
+EA_HEADER_LEN = 24
+def ea_header(lbn: int) -> bytes:
+    # Extended Attribute Header Descriptor (tag 262) with no attributes present
+    return tag(262, lbn, struct.pack("<II", 0xFFFFFFFF, 0xFFFFFFFF))
+
+def efe(lbn: int, ftype: int, adtype: int, links: int, info_len: int, lbr: int,
+        t: float, uniq: int, ads: bytes, with_ea: bool = True) -> bytes:
+    ea = ea_header(lbn) if with_ea else b""
+    flags = adtype | 0x20                          # archive bit, like ImgBurn
+    icbtag = struct.pack("<IHHHBB", 0, 4, 0, 1, 0, ftype) + b"\0" * 6 + struct.pack("<H", flags)
+    ts = timestamp(t)
+    body = (icbtag +
+            struct.pack("<IIIHBBI", 0xFFFFFFFF, 0xFFFFFFFF, 0x14A5, links, 0, 0, 0) +
+            struct.pack("<QQQ", info_len, info_len, lbr) +
+            ts + ts + ts + ts +
+            struct.pack("<I", 1) + b"\0" * 4 +
+            b"\0" * 16 + b"\0" * 16 +               # EA ICB, stream directory ICB
+            regid(IMPL_ID) +
+            struct.pack("<Q", uniq) +
+            struct.pack("<II", len(ea), len(ads)) +
+            ea + ads)
+    d = tag(266, lbn, body)
+    assert len(d) <= BS, "too many allocation descriptors for one file entry"
+    return block(d)
+
+def fid(lbn: int, name: str, chars: int, icb_lbn: int, uniq: int) -> bytes:
+    nm = udf_name(name) if name else b""
+    body = struct.pack("<HBB", 1, chars, len(nm)) + long_ad(BS, icb_lbn, 1, uniq) + struct.pack("<H", 0) + nm
+    total = 16 + len(body)
+    body += b"\0" * ((4 - total % 4) % 4)
+    return tag(257, lbn, body)
+
+def dir_data(d: Node) -> bytes:
+    """FIDs for a directory; tag location follows the block each FID starts in."""
+    out = bytearray()
+    parent = d.parent if d.parent is not None else d
+    entries = [("", 0x0A, parent.efe_lbn, parent.uniq)]
+    entries += [(c.name, 0x02 if c.is_dir else 0x00, c.efe_lbn, c.uniq) for c in d.children]
+    for name, chars, icb, uniq in entries:
+        lbn = d.data_lbn + len(out) // BS
+        out += fid(lbn, name, chars, icb, uniq)
+    assert len(out) == d.data_len
+    return bytes(out)
+
+def file_ads(f: Node) -> bytes:
+    out, remaining, lbn = bytearray(), f.size, f.phys_lbn
+    while remaining > 0:
+        n = min(remaining, MAX_EXTENT)
+        out += long_ad(n, lbn, 0)
+        lbn += blocks(n); remaining -= n
+    return bytes(out)
+
+def build_vds(label: str, volset: str, now: float, P: dict, lvid_loc: int) -> bytes:
+    """Six blocks: PVD, IUVD, PD, LVD, USD, TD (locations filled per copy)."""
+    def make(base):
+        pvd = tag(1, base + 0,
+                  struct.pack("<II", 0, 0) + dstring(label, 32) + struct.pack("<HHHHII", 1, 1, 2, 2, 1, 1) +
+                  dstring(volset, 128) + charspec() + charspec() + b"\0" * 8 + b"\0" * 8 +
+                  regid(APP_ID) + timestamp(now) + regid(IMPL_ID) + b"\0" * 64 +
+                  struct.pack("<IH", 0, 0) + b"\0" * 22)
+        iuvd = tag(4, base + 1,
+                   struct.pack("<I", 0) + regid(b"*UDF LV Info", struct.pack("<H", UDF_REV)) +
+                   charspec() + dstring(label, 128) + dstring("", 36) * 3 + regid(IMPL_ID) + b"\0" * 128)
+        pd = tag(5, base + 2,
+                 struct.pack("<IHH", 0, 1, 0) + regid(b"+NSR03") + b"\0" * 128 +
+                 struct.pack("<III", 1, PART_START, P["part_len"]) + regid(IMPL_ID) + b"\0" * 128 + b"\0" * 156)
+        map1 = struct.pack("<BBHH", 1, 6, 1, 0)
+        map2 = (struct.pack("<BBH", 2, 64, 0) + regid(b"*UDF Metadata Partition", struct.pack("<H", UDF_REV)) +
+                struct.pack("<HHIIIIHB", 1, 0, P["meta_efe"], P["mirror_efe"], 0xFFFFFFFF, META_ALLOC, META_ALLOC, 1) +
+                b"\0" * 5)
+        lvd = tag(6, base + 3,
+                  struct.pack("<I", 0) + charspec() + dstring(label, 128) + struct.pack("<I", BS) +
+                  regid(b"*OSTA UDF Compliant", struct.pack("<HB", UDF_REV, 3)) +
+                  long_ad(2 * BS, 0, 1) + struct.pack("<II", len(map1) + len(map2), 2) +
+                  regid(IMPL_ID) + b"\0" * 128 + extent_ad(2 * BS, lvid_loc) + map1 + map2)
+        usd = tag(7, base + 4, struct.pack("<II", 0, 0))
+        td = tag(8, base + 5, b"\0" * 496)
+        return b"".join(block(x) for x in (pvd, iuvd, pd, lvd, usd, td)) + b"\0" * (BS * 10)
+    return make
+
+def build_lvid(loc: int, now: float, P: dict, nfiles: int, ndirs: int) -> bytes:
+    iu = regid(IMPL_ID) + struct.pack("<IIHHH", nfiles, ndirs, UDF_REV, UDF_REV, UDF_REV)
+    body = (timestamp(now) + struct.pack("<I", 1) + extent_ad(0, 0) +
+            struct.pack("<Q", P["next_uniq"]) + b"\0" * 24 +
+            struct.pack("<II", 2, len(iu)) +
+            struct.pack("<II", 0, 0) +                              # free space: none (read-only)
+            struct.pack("<II", P["part_len"], P["meta_blocks"]) +   # size table
+            iu)
+    return block(tag(9, loc, body)) + block(tag(8, loc + 1, b"\0" * 496))
+
+def build_fsd(label: str, now: float, root: Node) -> bytes:
+    body = (timestamp(now) + struct.pack("<HHIIII", 3, 3, 1, 1, 0, 0) + charspec() + dstring(label, 128) +
+            charspec() + dstring(label, 32) + dstring("", 32) + dstring("", 32) +
+            long_ad(BS, root.efe_lbn, 1) + regid(b"*OSTA UDF Compliant", struct.pack("<HB", UDF_REV, 3)) +
+            b"\0" * 16 + b"\0" * 16 + b"\0" * 32)
+    return block(tag(256, 0, body)) + block(tag(8, 1, b"\0" * 496))
+
+# ----------------------------------------------------------------------------- writer
+def build_image(src: str, out: str, label: str, quiet: bool = False):
+    now = time.time()
+    root = scan(src)
+    P = plan(root)
+    dirs, files = P["dirs"], P["files"]
+    volset = "%08X%08X" % (int(now) & 0xFFFFFFFF, random.getrandbits(32))
+    N = P["total_blocks"]
+    total_bytes = sum(f.size for f in files)
+
+    # ---- metadata partition image (in memory; a few MB at most)
+    meta = bytearray(P["meta_blocks"] * BS)
+    def put_meta(lbn, data):
+        meta[lbn * BS: lbn * BS + len(data)] = data
+    put_meta(0, build_fsd(label, now, root))
+    for d in dirs:
+        links = 1 + sum(1 for c in d.children if c.is_dir)
+        put_meta(d.efe_lbn, efe(d.efe_lbn, 4, 0, links, d.data_len, blocks(d.data_len), d.mtime, d.uniq,
+                                short_ad(d.data_len, d.data_lbn)))
+        put_meta(d.data_lbn, dir_data(d))
+    for f in files:
+        put_meta(f.efe_lbn, efe(f.efe_lbn, 5, 1, 1, f.size, blocks(f.size), f.mtime, f.uniq, file_ads(f)))
+    meta = bytes(meta)
+
+    meta_len = P["meta_blocks"] * BS
+    meta_file_efe = efe(P["meta_efe"], 250, 0, 0, meta_len, P["meta_blocks"], now, 0,
+                        short_ad(meta_len, P["meta_data"]), with_ea=False)
+    mirror_file_efe = efe(P["mirror_efe"], 251, 0, 0, meta_len, P["meta_blocks"], now, 0,
+                          short_ad(meta_len, P["mirror_data"]), with_ea=False)
+
+    vds = build_vds(label, volset, now, P, 64)
+    main_vds, reserve_vds = vds(32), vds(N - 32)
+    avdp_body = extent_ad(16 * BS, 32) + extent_ad(16 * BS, N - 32) + b"\0" * 480
+    avdp_a, avdp_b = block(tag(2, 256, avdp_body)), block(tag(2, N - 1, avdp_body))
+    lvid = build_lvid(64, now, P, len(files), len(dirs))
+    vrs = block(b"\0" + b"BEA01" + b"\x01") + block(b"\0" + b"NSR03" + b"\x01") + block(b"\0" + b"TEA01" + b"\x01")
+
+    zero = bytes(BS)
+    def log(msg):
+        if not quiet:
+            print(msg, flush=True)
+    log(f"mkbdiso: {len(files)} files, {len(dirs)} directories, {total_bytes:,} bytes of content")
+    log(f"mkbdiso: image {N} blocks ({N * BS:,} bytes), metadata partition {P['meta_blocks']} blocks")
+
+    with open(out, "wb") as o:
+        pos = 0
+        def write_at(blk, data):
+            nonlocal pos
+            assert blk >= pos, (blk, pos)
+            if blk > pos:
+                o.seek(blk * BS)
+            o.write(data)
+            pos = blk + blocks(len(data))
+        write_at(16, vrs)
+        write_at(32, main_vds)
+        write_at(64, lvid)
+        write_at(256, avdp_a)
+        write_at(PART_START + P["meta_efe"], meta_file_efe)
+        write_at(PART_START + P["meta_data"], meta)
+        done = 0
+        t0 = time.time()
+        for f in files:
+            o.seek((PART_START + f.phys_lbn) * BS)
+            with open(f.path, "rb") as i:
+                while True:
+                    chunk = i.read(8 * 1024 * 1024)
+                    if not chunk:
+                        break
+                    o.write(chunk); done += len(chunk)
+            pos = PART_START + f.phys_lbn + blocks(f.size)
+            if not quiet and (time.time() - t0) > 2:
+                t0 = time.time()
+                print(f"\rmkbdiso: {done * 100 // max(total_bytes, 1):3d}%  {done / 1e9:,.1f} GB", end="", flush=True)
+        if not quiet:
+            print("\rmkbdiso: 100%" + " " * 30)
+        write_at(PART_START + P["mirror_efe"], mirror_file_efe)
+        write_at(PART_START + P["mirror_data"], meta)
+        write_at(N - 32, reserve_vds)
+        write_at(N - 1, avdp_b)
+        o.flush()
+        os.fsync(o.fileno())
+    assert os.path.getsize(out) == N * BS
+    return dict(files=len(files), dirs=len(dirs), blocks=N, bytes=N * BS, content=total_bytes)
+
+# ----------------------------------------------------------------------------- reader (self-check)
+def check_image(path: str, listing: bool = True) -> int:
+    """Parse the image the way a player would and print the tree. Returns 0 if consistent."""
+    f = open(path, "rb")
+    size = os.path.getsize(path); N = size // BS
+    def rd(lbn, n=1):
+        f.seek(lbn * BS); return f.read(n * BS)
+    def rtag(b):
+        ident, ver, cks, _, serial, crc, crclen, loc = struct.unpack_from("<HHBBHHHI", b, 0)
+        if (sum(b[0:4]) + sum(b[5:16])) & 0xFF != cks: raise ValueError("tag checksum")
+        if crc16(b[16:16 + crclen]) != crc: raise ValueError(f"CRC on tag {ident}")
+        return ident, loc
+    if rd(16)[1:6] != b"BEA01" or rd(17)[1:6] != b"NSR03" or rd(18)[1:6] != b"TEA01":
+        raise ValueError("bad volume recognition sequence")
+    for loc in (256, N - 1):
+        ident, tl = rtag(rd(loc))
+        if ident != 2 or tl != loc: raise ValueError(f"no AVDP at {loc}")
+    a = rd(256); main_len, main_loc = struct.unpack_from("<II", a, 16)
+    pstart = plen = None; fsd_ad = None; meta_loc = mirror_loc = None
+    for i in range(main_len // BS):
+        b = rd(main_loc + i); ident, _ = rtag(b)
+        if ident == 5:
+            _, pstart, plen = struct.unpack_from("<III", b, 184)
+        elif ident == 6:
+            fsd_ad = struct.unpack_from("<IIH", b, 248)
+            nmaps = struct.unpack_from("<I", b, 268)[0]; off = 440
+            for _ in range(nmaps):
+                if b[off] == 2:
+                    meta_loc, mirror_loc = struct.unpack_from("<II", b, off + 40)
+                off += b[off + 1]
+        elif ident == 8:
+            break
+    if pstart is None or fsd_ad is None or meta_loc is None:
+        raise ValueError("missing PD/LVD/metadata map")
+    def part_efe_extents(lbn):
+        b = rd(pstart + lbn); ident, _ = rtag(b)
+        if ident != 266: raise ValueError("metadata file is not an EFE")
+        lea, lad = struct.unpack_from("<II", b, 208)
+        ads = b[216 + lea: 216 + lea + lad]
+        return [struct.unpack_from("<II", ads, i) for i in range(0, lad, 8)]
+    meta_ext = part_efe_extents(meta_loc)
+    mirror_ext = part_efe_extents(mirror_loc)
+    def meta2phys(lbn, exts):
+        for ln, start in exts:
+            if lbn < ln // BS: return pstart + start + lbn
+            lbn -= ln // BS
+        raise ValueError("metadata block out of range")
+    # metadata and mirror must be identical
+    for i in range(sum(ln // BS for ln, _ in meta_ext)):
+        if rd(meta2phys(i, meta_ext)) != rd(meta2phys(i, mirror_ext)):
+            raise ValueError(f"metadata mirror differs at block {i}")
+    fsd = rd(meta2phys(fsd_ad[1], meta_ext)); ident, _ = rtag(fsd)
+    if ident != 256: raise ValueError("no FSD")
+    root_len, root_lbn, root_pref = struct.unpack_from("<IIH", fsd, 400)
+    nfiles = ndirs = 0; total = 0
+    def read_efe(lbn):
+        b = rd(meta2phys(lbn, meta_ext)); ident, tl = rtag(b)
+        if ident != 266 or tl != lbn: raise ValueError(f"bad EFE at meta {lbn}")
+        ftype = b[16 + 11]; flags = struct.unpack_from("<H", b, 34)[0]
+        info = struct.unpack_from("<Q", b, 56)[0]; lea, lad = struct.unpack_from("<II", b, 208)
+        ads = b[216 + lea: 216 + lea + lad]
+        return ftype, flags & 7, info, ads
+    def walk(lbn, prefix):
+        nonlocal nfiles, ndirs, total
+        ftype, adt, info, ads = read_efe(lbn)
+        if ftype != 4 or adt != 0: raise ValueError(f"directory {prefix} has unexpected type/AD")
+        ndirs += 1
+        data = b""
+        for i in range(0, len(ads), 8):
+            ln, start = struct.unpack_from("<II", ads, i)
+            data += rd(meta2phys(start, meta_ext), blocks(ln))[:ln]
+        data = data[:info]; off = 0
+        while off < len(data):
+            ident, _ = rtag(data[off:])
+            if ident != 257: raise ValueError("bad FID")
+            chars, lfi = data[off + 18], data[off + 19]
+            icb_lbn = struct.unpack_from("<I", data, off + 24)[0]
+            liu = struct.unpack_from("<H", data, off + 36)[0]
+            nm = data[off + 38 + liu: off + 38 + liu + lfi]
+            tot = 38 + liu + lfi; off += tot + (4 - tot % 4) % 4
+            if chars & 0x08: continue
+            name = nm[1:].decode("latin1") if nm[:1] == b"\x08" else nm[1:].decode("utf-16-be")
+            if chars & 0x02:
+                walk(icb_lbn, prefix + name + "/")
+            else:
+                ft, at, sz, fads = read_efe(icb_lbn)
+                if ft != 5 or at != 1: raise ValueError(f"file {prefix}{name} has unexpected type/AD")
+                got = 0
+                for i in range(0, len(fads), 16):
+                    ln, start, pref = struct.unpack_from("<IIH", fads, i)
+                    if pref != 0 or start + blocks(ln) > plen: raise ValueError(f"file {prefix}{name} extent out of partition")
+                    got += ln & 0x3FFFFFFF
+                if got != sz: raise ValueError(f"file {prefix}{name} extents ({got}) != size ({sz})")
+                nfiles += 1; total += sz
+                if listing: print(f"{sz:>14,}  {prefix}{name}")
+    walk(root_lbn, "")
+    print(f"mkbdiso check: OK — {nfiles} files, {ndirs} directories, {total:,} bytes; image {N} blocks; metadata mirror identical")
+    return 0
+
+def main():
+    ap = argparse.ArgumentParser(prog="mkbdiso")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build"); b.add_argument("--label", required=True); b.add_argument("--quiet", action="store_true")
+    b.add_argument("src"); b.add_argument("out")
+    c = sub.add_parser("check"); c.add_argument("image"); c.add_argument("--no-list", action="store_true")
+    a = ap.parse_args()
+    if a.cmd == "build":
+        if not os.path.isdir(a.src): raise SystemExit(f"not a directory: {a.src}")
+        if len(a.label) > 30 or not a.label: raise SystemExit("label must be 1-30 characters")
+        r = build_image(a.src, a.out, a.label, a.quiet)
+        if not a.quiet:
+            print(f"mkbdiso: wrote {a.out}: {r['bytes']:,} bytes")
+    else:
+        sys.exit(check_image(a.image, listing=not a.no_list))
+
+if __name__ == "__main__":
+    main()

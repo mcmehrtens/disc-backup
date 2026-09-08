@@ -1,0 +1,5 @@
+.DS_Store
+*.iso
+*.partial
+*.sha256
+logs/
