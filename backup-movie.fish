@@ -402,7 +402,8 @@ function __backup_movie_verify --argument-names src image kind
             end
             # Structural walk of every descriptor, CRC and extent (independent of the OS reader).
             if test $rc -eq 0
-                if not (__backup_movie_tool) check --no-list "$image"
+                set -l tool (__backup_movie_tool)
+                if test -z "$tool"; or not "$tool" check --no-list "$image"
                     echo "Error: mkbdiso structural check failed." >&2
                     set rc 1
                 end
