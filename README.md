@@ -42,10 +42,16 @@ volume when its metadata partition grows mid-copy, and (c) stores small files in
 MakeMKV's parser rejects. Linux has no UDF 2.50 writer at all; ImgBurn on Windows is the de-facto
 tool. `mkbdiso` reproduces ImgBurn's layout in user space.
 
-Validated readers (Batman Begins Special Features disc, 315 files):
-MakeMKV 1.18 (title info byte-identical to the ImgBurn image), libbluray 1.5 `bd_info`
-(identical output), macOS UDF driver (all files, byte-identical samples), Linux 6.12 kernel UDF
-driver, and `mkbdiso check`.
+Validation (2026-09-07), each disc rebuilt from its ImgBurn-made ISO and compared against it:
+
+| Disc | Files | Notes | Result |
+|---|---|---|---|
+| Batman Begins (2005) Special Features [BD] | 315 | HDMV menus | MakeMKV title/stream info identical, `bd_info` identical, macOS mount: all files listed, samples byte-identical; Linux 6.12 kernel mounts it (315 files) |
+| WALL-E (2008) [UHD] | 96 | single 45 GB stream (multi-extent) | all of the above; the 45 GB stream byte-identical |
+| White Collar (2009) S01 Disc 03 [BD] | 1,238 | BD-J: 17 JARs, 89 BD-J titles; metadata partition 1,344 blocks | all of the above; **every one of the 1,238 files byte-identical** |
+
+Readers used: MakeMKV 1.18, libbluray 1.5 (`bd_info`, the parser in Kodi/VLC), Apple's UDF
+driver (read-only), Linux 6.12 UDF driver, and `mkbdiso check`.
 
 ## Format stability
 
