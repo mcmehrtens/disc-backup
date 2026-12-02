@@ -77,7 +77,12 @@ RESUMABILITY
 
     # -rlt, not -a: don't push Mac owners/permissions onto the NAS; new files
     # inherit the dataset's ACLs instead.
-    set -l opts -rlt --checksum --partial-dir=.rsync-partial --fsync \
+    # --omit-dir-times: a movie folder that's already in the library (e.g.
+    # adding a 480p next to an existing 1080p) is root:root after
+    # nas-fix-perms, and only the owner may set a directory's mtime, so
+    # rsync would fail with "failed to set times ... Operation not permitted"
+    # (exit 23). Folder mtimes don't matter to Jellyfin; file mtimes are kept.
+    set -l opts -rlt --omit-dir-times --checksum --partial-dir=.rsync-partial --fsync \
         --remove-source-files --human-readable --info=progress2,stats1 \
         --exclude=.DS_Store --exclude='._*' --exclude=.localized \
         --exclude=.Spotlight-V100 --exclude=.fseventsd --exclude=.Trashes \
