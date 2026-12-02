@@ -1,0 +1,84 @@
+#!/bin/sh
+# nas-fix-perms — give files just copied to the NAS the owner and permissions
+# the rest of the library has.
+#
+#   nas-fix-perms <host> <library root> <path> [<path> ...]
+#   nas-fix-perms nas /mnt/tank/media/movies "/mnt/tank/media/movies/Dune (2021) [tmdbid-438631]"
+#
+# Each <path> (recursively) is chowned to root:root and its NFSv4 ACL is reset
+# to what it would have inherited from <library root>, which also sets the
+# mode bits. rsync can't do this itself: it writes files as the ssh user, and
+# pushing a Mac mode (e.g. 644) through chmod rewrites the inherited ACL,
+# dropping entries such as user:jellyfin.
+#
+# Root can't ssh into the NAS and sudo there needs a password, so everything
+# runs in one `sudo sh` over `ssh -t`: one password prompt per call.
+
+set -eu
+
+if [ $# -lt 3 ]; then
+    echo "usage: nas-fix-perms <host> <library root> <path> [<path> ...]" >&2
+    exit 2
+fi
+host=$1
+root=$2
+shift 2
+
+# Runs on the NAS as root: $1 = library root, the rest = paths under it.
+remote='set -eu
+root=$1; shift
+for p in "$@"; do
+    case "$p" in
+        */../*|*/..|*/./*|*/.) echo "nas-fix-perms: refusing $p: use a plain path" >&2; exit 1 ;;
+        "$root"/?*) ;;
+        *) echo "nas-fix-perms: refusing $p: not inside $root" >&2; exit 1 ;;
+    esac
+    test -e "$p" || { echo "nas-fix-perms: $p does not exist" >&2; exit 1; }
+done
+# ACEs of the root, one per line, e.g. owner@:rwxpDdaARWcCos:fd----I:allow
+aces=$(nfs4xdr_getfacl "$root" | sed -n "/^[^#]/s/^ *//p")
+# What NFSv4 inheritance gives a new directory (kind=d) or file (kind=f).
+# Flags are the second-to-last field, positions f d i n S F I. Applying the
+# directory rule again gives the same ACL, so it holds at every depth (only
+# no-propagate "n" entries would differ, and the library uses none).
+inherit() {
+    printf "%s\n" "$aces" | awk -F: -v OFS=: -v kind="$1" '"'"'
+        NF < 4 { next }
+        {
+            fl = $(NF-1); f = index(fl, "f"); d = index(fl, "d"); n = index(fl, "n")
+            if (kind == "f") {
+                if (!f) next
+                $(NF-1) = "------I"
+            } else if (d) {
+                $(NF-1) = n ? "------I" : ((f ? "f" : "-") "d----I")
+            } else if (f && !n) {
+                $(NF-1) = "f-i---I"
+            } else next
+            out = out sep $0; sep = ","
+        }
+        END { print out }'"'"'
+}
+dacl=$(inherit d)
+facl=$(inherit f)
+if [ -z "$dacl" ] || [ -z "$facl" ]; then
+    echo "nas-fix-perms: could not derive an ACL from $root" >&2
+    exit 1
+fi
+for p in "$@"; do
+    chown -R -h root:root "$p"
+    find "$p" -type d -exec nfs4xdr_setfacl -s "$dacl" {} +
+    find "$p" -type f -exec nfs4xdr_setfacl -s "$facl" {} +
+done'
+
+# Single-quote for the remote shell.
+q() {
+    printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+cmd="sudo -p '[sudo] password for %u on %H: ' sh -c $(q "$remote") nas-fix-perms $(q "$root")"
+for p in "$@"; do
+    cmd="$cmd $(q "$p")"
+done
+
+echo "--- Setting owner root:root and inherited permissions on $host ---"
+exec ssh -t -o ConnectTimeout=10 "$host" "$cmd"

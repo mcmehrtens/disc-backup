@@ -33,12 +33,16 @@ WHAT IT DOES (in order)
     4. Sync     Both files are rsync'd to nas:/mnt/tank/media/backup/ (falls
                 back to 10.0.0.21). LOCAL FILES ARE DELETED after a verified
                 transfer (rsync --remove-source-files). Skipped with --local.
+    5. Perms    nas-fix-perms makes both files on the NAS root:root with the
+                ACL (and so the mode) they inherit from the backup folder,
+                using sudo over ssh: you're asked for your NAS password once.
 
 RESUMABILITY — safe to re-run after any failure or Ctrl-C
     An existing .iso skips imaging, a valid .sha256 skips hashing, rsync
     resumes partial transfers. Half-written .partial files and stale disk
     image attachments from a killed run are cleaned up automatically. If
-    nothing is left locally, the NAS is checked to confirm both files arrived.
+    nothing is left locally, the NAS is checked to confirm both files arrived
+    and their permissions are set again (e.g. after a mistyped sudo password).
 
 NOTES
     Building needs free space equal to the source size on the same volume.
@@ -194,7 +198,10 @@ NOTES
         ssh -o ConnectTimeout=10 "$nas_host" "test -f '$esc_target' && test -f '$esc_sha'"
         set -l rc $status
         if test $rc -eq 0
-            echo "--- Verified "(basename -- "$target_file")" and "(basename -- "$sha_file")" on $nas_host; backup already complete ---"
+            echo "--- Verified "(basename -- "$target_file")" and "(basename -- "$sha_file")" on $nas_host ---"
+            __backup_movie_fix_owner "$nas_host" "$remote_dir/"(basename -- "$target_file") "$remote_dir/"(basename -- "$sha_file")
+            or return 1
+            echo "--- Backup already complete ---"
             return 0
         else if test $rc -eq 255
             echo "Error: failed to connect to $nas_host for verification. Check network/VPN." >&2
@@ -207,10 +214,15 @@ NOTES
     end
 
     echo "--- Syncing to $nas_host:$remote_dir ---"
-    if not rsync -av --partial --progress --append-verify --remove-source-files -- $to_send "$nas_host":$remote_dir/
+    # -rlt, not -a: pushing the Mac's mode would chmod the NAS files and
+    # rewrite their inherited ACLs; nas-fix-perms sets owner and ACL after.
+    if not rsync -rltv --partial --progress --append-verify --remove-source-files -- $to_send "$nas_host":$remote_dir/
         echo "Error: rsync failed. Source files retained locally; re-run to resume." >&2
         return 1
     end
+
+    __backup_movie_fix_owner "$nas_host" "$remote_dir/"(basename -- "$target_file") "$remote_dir/"(basename -- "$sha_file")
+    or return 1
 
     echo "--- Backup complete ---"
 end
@@ -247,6 +259,21 @@ function __backup_movie_detect --argument-names dir
     end
     echo "Error: '$dir' has neither BDMV/index.bdmv nor VIDEO_TS; not a disc backup." >&2
     return 1
+end
+
+function __backup_movie_fix_owner --argument-names host
+    # rsync creates files as the ssh user with Mac-derived modes; give them the
+    # library's root:root owner and inherited ACL (one sudo password prompt).
+    set -l tool (command -s nas-fix-perms; or echo "$HOME/.local/bin/nas-fix-perms")[1]
+    if not test -x "$tool"
+        echo "Error: nas-fix-perms not found; run install.fish from the disc-backup repo, then re-run." >&2
+        return 1
+    end
+    if not "$tool" "$host" /mnt/tank/media/backup $argv[2..-1]
+        echo "Error: fixing permissions on $host failed; the files are on the NAS but not yet root-owned." >&2
+        echo "       Re-run the same command to retry." >&2
+        return 1
+    end
 end
 
 function __backup_movie_tool
