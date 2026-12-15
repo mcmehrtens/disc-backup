@@ -6,8 +6,9 @@ Tools for archiving optical-disc rips as spec-correct ISO images on macOS and sh
 |---|---|
 | `mkbdiso` | Self-contained Python 3 writer for **UDF 2.50 Blu-ray images** (metadata partition + mirror, extended file entries, long allocation descriptors), laid out like ImgBurn's BD-ROM images. Also has a `check` mode that walks every descriptor, CRC and extent. No dependencies beyond the Python that ships with Xcode CLT. |
 | `backup-movie.fish` | Fish function: detects UHD / BD / DVD, refuses encrypted MakeMKV backups, images the folder (`mkbdiso` for Blu-ray, `hdiutil makehybrid` for DVD), verifies, hashes, deletes the folder, rsyncs to `nas:/mnt/tank/media/backup/`, fixes owner/permissions there. Resumable. |
-| `transfer-movie.fish` | Fish function: rsyncs staged movie folders into `nas:/mnt/tank/media/movies/`, checksum-verified, deleting local files as they land. Resumable. |
-| `nas-fix-perms` | Shell script both functions run after a sync: chowns the new NAS files to `root:root` and resets their NFSv4 ACL (and so their mode) to what they inherit from the library root, in one `sudo` over `ssh -t`. |
+| `transfer-movie.fish` | Fish function: rsyncs movie folders to a hidden staging area on the NAS, checksum-verified, deleting local files as they land, then publishes each complete folder into `/mnt/tank/media/movies/`. Reconnects by itself; resumable. |
+| `nas-stage` | Python script `transfer-movie` uses to manage that staging area (`movies/.staging/`) and rename finished folders into the library, so Jellyfin never scans a half-copied movie. |
+| `nas-fix-perms` | Shell script both functions run after a sync (for movies, before publishing): chowns the new NAS files to `root:root` and resets their NFSv4 ACL (and so their mode) to what they inherit from the library root, in one `sudo` over `ssh -t`. |
 | `install.fish` | Symlinks the above into `~/.local/bin` and `~/.config/fish/functions`. |
 | `tools/udfdump.py` | Dumps a BD ISO's UDF structure (used to reverse-engineer ImgBurn's layout; handy if a player ever rejects an image). |
 | `legacy/` | The one-off Windows-VM batch that decrypted the original 102 encrypted backups in Sep 2026, kept for the record. |
@@ -27,6 +28,9 @@ backup-movie <folder>           # MakeMKV backup folder, made with "Decrypt vide
 backup-movie --local <folder>   # build + verify + hash only; keep the folder, don't sync
 backup-movie <file.iso>         # ship an existing ISO
 backup-movie --help
+
+transfer-movie <movie dir> ...  # send to the NAS, then publish; re-run to resume
+transfer-movie -n <movie dir>   # dry run
 ```
 
 Standalone:

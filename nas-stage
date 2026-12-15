@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+"""nas-stage — stage movie folders inside the NAS library, hidden from Jellyfin,
+and publish each one with a rename once it is complete.
+
+    nas-stage <host> <library> begin   <folder name>
+    nas-stage <host> <library> publish <folder name>
+    nas-stage <host> <library> list
+    nas-stage <host> <library> path    <folder name>   # where begin stages it
+
+Why: Jellyfin watches the library. If it scans a movie folder before the movie
+is in it, it records a plain folder, and later drops that record along with
+whatever it had filed under it (Edge of Tomorrow lost its 1080p version this
+way on 2026-12-15). So nothing may appear in the library until it's complete.
+
+Layout, for a movie folder called NAME:
+
+    <library>/.staging/.ignore        empty: tells Jellyfin to skip all of this
+    <library>/.staging/KEY/new/NAME/  the files rsync has delivered
+    <library>/.staging/KEY/tmp/       rsync's temp files (--temp-dir)
+
+KEY is NAME with only shell-safe characters, plus a hash to keep it unique:
+rsync leaves wildcards in a destination path for the remote shell to expand,
+and the NAS's zsh rejects the [..] in "[tmdbid-123]" as a glob without a match.
+
+It has to be inside the library because the library is its own ZFS dataset, and
+a rename only works within one dataset. os.rename is used rather than mv since
+mv silently falls back to a slow copy; os.rename fails instead.
+
+Every command can be re-run at any point, including after being cut off halfway.
+The script sends itself to python3 on the NAS over ssh; nothing is installed
+there.
+"""
+
+import fcntl
+import hashlib
+import os
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import time
+
+STAGING = ".staging"
+PARTIAL = ".rsync-partial"  # must match --partial-dir in transfer-movie.fish
+VIDEO_EXTS = {".mkv", ".mp4", ".m4v", ".mov", ".avi", ".ts", ".m2ts", ".webm", ".iso"}
+DISC_DIRS = {"BDMV", "VIDEO_TS"}
+
+
+def die(msg):
+    sys.exit("nas-stage: " + msg)
+
+
+def stage_path(library, name):
+    safe = re.sub(r"[^A-Za-z0-9.-]+", "_", name).strip("_")[:100]
+    digest = hashlib.sha256(os.fsencode(name)).hexdigest()[:8]
+    return os.path.join(library, STAGING, safe + "-" + digest)
+
+
+# ---------------------------------------------------------------- on the NAS
+
+
+def real_dir(path):
+    return os.path.isdir(path) and not os.path.islink(path)
+
+
+def kill_orphans(new):
+    """Stop rsync receivers that outlived a dropped connection.
+
+    sshd can take a while to notice that the Mac is gone; until then the old
+    receiver could still write to the folder the new one is using. The caller
+    has checked that no rsync for this folder is running on the Mac.
+    """
+    if not os.path.isdir("/proc/self"):
+        return
+
+    def find():
+        pids = []
+        for pid in filter(str.isdigit, os.listdir("/proc")):
+            try:
+                if os.stat("/proc/" + pid).st_uid != os.getuid():
+                    continue
+                with open("/proc/%s/cmdline" % pid, "rb") as f:
+                    argv = os.fsdecode(f.read()).split("\0")[:-1]
+            except OSError:
+                continue
+            if (
+                argv
+                and os.path.basename(argv[0]) == "rsync"
+                and "--server" in argv
+                and argv[-1].rstrip("/") == new
+            ):
+                pids.append(int(pid))
+        return pids
+
+    # SIGTERM lets rsync keep the partial file, so it can still be resumed.
+    for sig, wait in ((signal.SIGTERM, 10), (signal.SIGKILL, 5)):
+        pids = find()
+        if not pids:
+            return
+        print("Stopping %d leftover rsync process(es) on the NAS" % len(pids))
+        for pid in pids:
+            try:
+                os.kill(pid, sig)
+            except ProcessLookupError:
+                pass
+        deadline = time.time() + wait
+        while find() and time.time() < deadline:
+            time.sleep(0.2)
+    if find():
+        die("a leftover rsync on the NAS won't stop; try again in a minute")
+
+
+def begin(library, name):
+    staging = os.path.join(library, STAGING)
+    stage = stage_path(library, name)
+    os.makedirs(staging, exist_ok=True)
+    # Must exist before anything else does.
+    with open(os.path.join(staging, ".ignore"), "a"):
+        pass
+    tmp = os.path.join(stage, "tmp")
+    os.makedirs(tmp, exist_ok=True)
+    os.makedirs(os.path.join(stage, "new"), exist_ok=True)
+    kill_orphans(os.path.join(stage, "new"))
+    # Only a crash or power cut leaves anything here; rsync can't resume it.
+    for entry in os.scandir(tmp):
+        if entry.is_file(follow_symlinks=False):
+            print("Removing abandoned temp file " + entry.name)
+            os.unlink(entry.path)
+
+
+def check_partials(new):
+    """Refuse to publish while part of a file is waiting to be resumed."""
+    for parent, dirs, _ in os.walk(new):
+        if PARTIAL not in dirs:
+            continue
+        dirs.remove(PARTIAL)
+        partial = os.path.join(parent, PARTIAL)
+        files = os.listdir(partial)
+        if files:
+            die(
+                "not publishing: %s is only partly sent, and the Mac no longer has it "
+                "under that name.\nIf it isn't needed, discard it on the NAS and re-run:\n"
+                "    rm -r %s" % (", ".join(files), shlex.quote(partial))
+            )
+        os.rmdir(partial)
+
+
+def conflicts(src, dst):
+    """Paths that are a folder on one side and a file on the other."""
+    found = []
+    for entry in os.scandir(src):
+        target = os.path.join(dst, entry.name)
+        if not os.path.lexists(target):
+            continue
+        is_dir = entry.is_dir(follow_symlinks=False)
+        if is_dir != real_dir(target):
+            found.append(target)
+        elif is_dir:
+            found += conflicts(entry.path, target)
+    return found
+
+
+def merge(src, dst):
+    """Rename everything in src into dst, replacing files of the same name.
+
+    Files go first so a movie's versions appear together. If this is cut off,
+    what hasn't moved is still in src and the next run moves it.
+    """
+    entries = sorted(
+        os.scandir(src), key=lambda e: (e.is_dir(follow_symlinks=False), e.name)
+    )
+    for entry in entries:
+        target = os.path.join(dst, entry.name)
+        if entry.is_dir(follow_symlinks=False) and os.path.lexists(target):
+            merge(entry.path, target)
+        else:
+            if os.path.lexists(target):
+                print("Replacing " + target)
+            os.replace(entry.path, target)
+    os.rmdir(src)
+
+
+def fsync_dir(path):
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def clean_up(stage):
+    for path in (os.path.join(stage, "new"), os.path.join(stage, "tmp"), stage):
+        try:
+            os.rmdir(path)
+        except FileNotFoundError:
+            pass
+        except OSError as e:
+            print("Note: left %s behind (%s)" % (path, e.strerror), file=sys.stderr)
+
+
+def publish(library, name):
+    stage = stage_path(library, name)
+    new = os.path.join(stage, "new")
+    src = os.path.join(new, name)
+    dst = os.path.join(library, name)
+
+    if real_dir(src):
+        check_partials(src)
+        if os.path.lexists(dst):
+            if not real_dir(dst):
+                die("%s exists and is not a folder" % dst)
+            bad = conflicts(src, dst)
+            if bad:
+                die("not publishing: folder/file mismatch with the library at\n    "
+                    + "\n    ".join(bad))
+            merge(src, dst)
+            print("Merged into " + dst)
+        else:
+            if not any(files for _, _, files in os.walk(src)):
+                for parent, _, _ in os.walk(src, topdown=False):
+                    os.rmdir(parent)
+                clean_up(stage)
+                die("nothing to publish for '%s': no files were sent" % name)
+            top = list(os.scandir(src))
+            if not any(
+                e.name in DISC_DIRS
+                or (e.is_file() and os.path.splitext(e.name)[1].lower() in VIDEO_EXTS)
+                for e in top
+            ):
+                die(
+                    "not publishing '%s': it's new to the library and has no movie file "
+                    "yet,\nwhich Jellyfin would record as a plain folder. What was sent "
+                    "stays staged; add the\nmovie to the local folder and re-run." % name
+                )
+            os.rename(src, dst)
+            print("Published " + dst)
+        fsync_dir(library)
+    elif real_dir(dst):
+        print("Already published: " + dst)
+    else:
+        die("nothing staged for '%s'" % name)
+
+    clean_up(stage)
+
+
+def list_staged(library):
+    try:
+        keys = sorted(os.listdir(os.path.join(library, STAGING)))
+    except FileNotFoundError:
+        return
+    for key in keys:
+        new = os.path.join(library, STAGING, key, "new")
+        if real_dir(new):
+            for name in os.listdir(new):
+                print(name)
+
+
+def remote(library, command, names):
+    library = library.rstrip("/")
+    if not os.path.isdir(library):
+        die("%s is not there; is the pool mounted?" % library)
+    if command == "list":
+        return list_staged(library)
+    # One nas-stage at a time; released when the process ends, however it ends.
+    lock = os.open(library, os.O_RDONLY)
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    {"begin": begin, "publish": publish}[command](library, names[0])
+
+
+# ---------------------------------------------------------------- on the Mac
+
+
+def local(host, library, command, names):
+    with open(os.path.realpath(__file__), "rb") as f:
+        script = f.read()
+    cmd = " ".join(
+        map(shlex.quote, ["python3", "-", "--on-nas", library, command] + names)
+    )
+    ssh = ["ssh", "-T", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15",
+           "-o", "ServerAliveCountMax=4", host, cmd]
+    # ssh exits 255 when the connection fails. Every command is safe to repeat.
+    for wait in (5, 10, 20, 30, None):
+        status = subprocess.run(ssh, input=script).returncode
+        if status != 255 or wait is None:
+            return status
+        print("nas-stage: connection to %s failed; retrying in %ds" % (host, wait),
+              file=sys.stderr)
+        time.sleep(wait)
+
+
+def main(argv):
+    on_nas = argv[:1] == ["--on-nas"]
+    if on_nas:
+        argv = argv[1:]
+        host = None
+    elif argv:
+        host, argv = argv[0], argv[1:]
+    if len(argv) < 2 or (argv[1], len(argv)) not in (
+        ("begin", 3), ("publish", 3), ("path", 3), ("list", 2)
+    ):
+        print("usage: nas-stage <host> <library> begin|publish|path <folder name>\n"
+              "       nas-stage <host> <library> list", file=sys.stderr)
+        return 2
+    library, command, names = argv[0], argv[1], argv[2:]
+    for name in names:
+        if not name or "/" in name or name.startswith("."):
+            die("refusing '%s': need a plain folder name" % name)
+    if command == "path":
+        print(stage_path(library, names[0]))
+        return 0
+    if on_nas:
+        try:
+            return remote(library, command, names)
+        except OSError as e:
+            die("%s failed: %s" % (command, e))
+    return local(host, library, command, names)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)
