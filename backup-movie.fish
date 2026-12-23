@@ -407,7 +407,11 @@ function __backup_movie_verify --argument-names src image kind
     set -l want (mktemp -t bdiso-want)
     set -l have (mktemp -t bdiso-have)
     pushd "$src" >/dev/null
-    find . -type f -not -name '._*' -exec stat -f '%z %N' {} + | sort -k2 > "$want"
+    # Skip the same macOS junk the builders skip. Finder can write a fresh
+    # .DS_Store into the source while a long build runs, after
+    # __backup_movie_clean_source has already removed the old one. The image
+    # side is listed in full, so junk that reaches the image still fails.
+    find . -type f -not -name '._*' -not -name '.DS_Store' -exec stat -f '%z %N' {} + | sort -k2 > "$want"
     popd >/dev/null
     pushd "$mnt" >/dev/null
     find . -type f -exec stat -f '%z %N' {} + | sort -k2 > "$have"
