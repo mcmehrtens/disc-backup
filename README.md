@@ -22,9 +22,27 @@ functions stay until it has handled a real movie and a real show.
 git clone git@github.com:mcmehrtens/disc-backup.git ~/Developer/disc-backup
 fish ~/Developer/disc-backup/install.fish
 brew install libbluray      # optional: bd_info validator
+cargo install --locked --path ~/Developer/disc-backup --root ~/.local
 ```
 
-## Use
+## Use `disc`
+
+Work in progress: it reads the discs and works out what's on them, then stops before ripping.
+
+1. In MakeMKV, back up each disc with "Decrypt video files" ticked, into `~/Movies/backup/` as
+   `Title (Year) [UHD]`. Shows: `Title (Year) S01 Disc 01 [BD]`. Other words go before the bracket:
+   `Title (Year) Special Features [BD]`, `Title (Year) Black and Chrome Edition [UHD]`.
+2. Run `disc add "Title (Year)"`.
+3. Copy the extras list from the disc's page on dvdcompare.net and press Enter, or type `s` to do without.
+4. Your editor opens a draft with a line per title on the discs. Settle every `?`, then save and close.
+
+The discs decide what exists; the list only suggests names. A name is filled in only if one title and one
+listed extra fit each other within 2 seconds. Anything else is a `?` with a note. The film plays straight
+from the ISO, unless Infuse, which starts a disc's longest title, would start something else.
+
+The draft and the list are kept in `~/Movies/disc/Title (Year)/`, so running it again keeps your answers.
+
+## Use the fish functions
 
 ```
 backup-movie <folder>           # MakeMKV backup folder, made with "Decrypt video files" ticked
