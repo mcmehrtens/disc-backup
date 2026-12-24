@@ -1,0 +1,10 @@
+target-version = "py311" # nas-stage runs on the NAS's Python
+extend-include = ["mkbdiso", "nas-stage"]
+
+[per-file-target-version]
+"mkbdiso" = "py39" # the Python that ships with Xcode's command line tools
+
+# Bugs, not style: mkbdiso's output has been validated against real discs, so it stays
+# exactly as it is until the Rust port replaces it.
+[lint]
+select = ["E9", "F", "B", "BLE", "PLE"]

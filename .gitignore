@@ -2,4 +2,6 @@
 *.iso
 *.partial
 *.sha256
-logs/
+/.tools/
+/logs/
+/target/

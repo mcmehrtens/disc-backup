@@ -2,6 +2,10 @@
 
 Tools for archiving optical-disc rips as spec-correct ISO images on macOS and shipping them to the NAS.
 
+A Rust program, `disc`, is replacing the fish functions below: one command that names the extras,
+rips them, builds the ISOs and publishes everything to the library, for movies and shows. The fish
+functions stay until it has handled a real movie and a real show.
+
 | File | What it is |
 |---|---|
 | `mkbdiso` | Self-contained Python 3 writer for **UDF 2.50 Blu-ray images** (metadata partition + mirror, extended file entries, long allocation descriptors), laid out like ImgBurn's BD-ROM images. Also has a `check` mode that walks every descriptor, CRC and extent. No dependencies beyond the Python that ships with Xcode CLT. |
@@ -11,13 +15,12 @@ Tools for archiving optical-disc rips as spec-correct ISO images on macOS and sh
 | `nas-fix-perms` | Shell script both functions run after a sync (for movies, before publishing): chowns the new NAS files to `root:root` and resets their NFSv4 ACL (and so their mode) to what they inherit from the library root, in one `sudo` over `ssh -t`. |
 | `install.fish` | Symlinks the above into `~/.local/bin` and `~/.config/fish/functions`. |
 | `tools/udfdump.py` | Dumps a BD ISO's UDF structure (used to reverse-engineer ImgBurn's layout; handy if a player ever rejects an image). |
-| `legacy/` | The one-off Windows-VM batch that decrypted the original 102 encrypted backups in Sep 2026, kept for the record. |
 
 ## Install
 
 ```
-git clone git@github.com:mcmehrtens/disc-backup.git ~/code/disc-backup
-fish ~/code/disc-backup/install.fish
+git clone git@github.com:mcmehrtens/disc-backup.git ~/Developer/disc-backup
+fish ~/Developer/disc-backup/install.fish
 brew install libbluray      # optional: bd_info validator
 ```
 
@@ -58,6 +61,18 @@ Validation (2026-09-07), each disc rebuilt from its ImgBurn-made ISO and compare
 
 Readers used: MakeMKV 1.18, libbluray 1.5 (`bd_info`, the parser in Kodi/VLC), Apple's UDF
 driver (read-only), Linux 6.12 UDF driver, and `mkbdiso check`.
+
+## Development
+
+`scripts/verify.sh` runs every check, and is what CI and the pre-push hook run. It needs rustup, uv
+and Docker (`brew install rustup uv`). Turn the hook on once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+CI also runs the tests on a Mac, where they build a made-up disc into an ISO and read it back through
+macOS's own UDF driver. No test uses content from a real disc.
 
 ## Format stability
 

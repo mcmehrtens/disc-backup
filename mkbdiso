@@ -326,7 +326,6 @@ def build_image(src: str, out: str, label: str, quiet: bool = False):
     lvid = build_lvid(64, now, P, len(files), len(dirs))
     vrs = block(b"\0" + b"BEA01" + b"\x01") + block(b"\0" + b"NSR03" + b"\x01") + block(b"\0" + b"TEA01" + b"\x01")
 
-    zero = bytes(BS)
     def log(msg):
         if not quiet:
             print(msg, flush=True)

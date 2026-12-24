@@ -101,7 +101,7 @@ for pm in pmaps:
             dump_efe(blk(pd_start+pm[3]), "metaBitmap", f"phys+{pm[3]}")
 # resolve metadata partition block -> physical block
 def meta2phys(mb):
-    for ln, typ, lbn in meta_extents:
+    for ln, _typ, lbn in meta_extents:
         nblk = ln // BS
         if mb < nblk: return pd_start + lbn + mb
         mb -= nblk
@@ -147,9 +147,9 @@ while off + 38 <= len(d):
 print(f"   total FIDs: {shown}")
 # dump a couple of file EFEs: index.bdmv inside BDMV, and one m2ts
 def find(children, name):
-    for nm, ch, icb in children:
+    for nm, _ch, icb in children:
         if nm == name: return icb
-for nm, ch, icb in children:
+for nm, _ch, icb in children:
     if nm == "BDMV":
         bb = blk(resolve(icb)); ft, adt, ads, lad = dump_efe(bb, "BDMV dir", resolve(icb)); info = struct.unpack_from("<Q", bb, 56)[0]
         dd = read_extents(adt, ads, lad, info, icb[3]); off = 0; kids = []
