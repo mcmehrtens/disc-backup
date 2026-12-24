@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Run CI's gates before anything leaves this machine (needs Docker running).
+# Enable per clone: git config core.hooksPath .githooks
+set -euo pipefail
+exec "$(git rev-parse --show-toplevel)/scripts/verify.sh"

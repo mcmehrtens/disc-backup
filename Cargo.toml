@@ -1,0 +1,28 @@
+[package]
+name = "disc"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Turn MakeMKV disc backups into ISOs and a tidy Jellyfin library on the NAS"
+repository = "https://github.com/mcmehrtens/disc-backup"
+publish = false
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3.27"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# A panic halfway through a rip or an upload is never the right answer.
+expect_used = "warn"
+panic = "warn"
+unwrap_used = "warn"
+
+[profile.release]
+lto = "thin"

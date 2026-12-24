@@ -1,0 +1,50 @@
+name: ci
+
+# Gates every PR into main (Renovate's automerge waits on both jobs) and every push to
+# main. `verify` is the same script the pre-push hook runs. `macos` is there because the
+# tool only ever runs on a Mac, and only macOS can mount the UDF images it builds.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20 # a new cargo-deny version is compiled from source once
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tools
+          key: tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/verify.sh') }}
+      - run: scripts/verify.sh
+        env:
+          GH_TOKEN: ${{ github.token }} # read-only; for zizmor's online checks
+
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Includes building a made-up disc into an ISO and reading it back through macOS.
+      - run: cargo test --locked
+      - run: cargo build --locked --release
