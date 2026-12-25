@@ -44,7 +44,7 @@ pub fn run(options: &Options) -> Result<()> {
     }
     let nas = Nas::find(&options.host);
     let tools = state::tools()?;
-    let work = state::folder()?.join("isos");
+    let work = state::work()?.join("isos");
     fs::create_dir_all(&work)?;
     ship::stay_awake();
 

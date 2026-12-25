@@ -61,6 +61,10 @@ reads them.
 **Videos that only play in a row** get a line each, such as `00014.mpls part 2`: episodes on a disc whose
 menu only has "Play All", or trailers that play before the film.
 
+**Its own files** are in `~/.local/state/disc` (your answers and extras lists, a few small files a title)
+and `~/.cache/disc` (rips and ISOs until the NAS has them), or wherever `XDG_STATE_HOME` and
+`XDG_CACHE_HOME` say. Don't clear the second while a title is unfinished, or it starts over.
+
 A show's extras go in the folder of the season their disc is from, as Jellyfin's documentation has it. To
 put one elsewhere, write the season in front: `Season 02/featurettes/Some Name`.
 
@@ -135,7 +139,7 @@ CI runs them on Linux and on a Mac. Only the Mac can mount the ISOs that the end
 ### When `disc` gets a title wrong
 
 1. Correct the draft and finish. `disc` leaves the discs' titles, the extras list and your answers in
-   `~/Movies/disc/Title (Year)/case.txt`.
+   `~/.local/state/disc/Title (Year)/case.txt`.
 2. Copy that file to `tests/cases/title-year.txt`, with a `#` line at the top saying what's special.
    It holds runtimes, sizes and names, and nothing from the disc itself.
 3. `cargo test cases` now fails and shows the wrong names. Fix the rule in `src/suggest.rs` until it

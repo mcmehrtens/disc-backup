@@ -84,6 +84,8 @@ impl World {
         command
             .env("PATH", path)
             .env("HOME", self.path("home"))
+            .env_remove("XDG_STATE_HOME")
+            .env_remove("XDG_CACHE_HOME")
             .env("FAKE_LOG", self.path("log"))
             .env("TMPDIR", self.path("tmp"))
             .env("DISC_MEDIA", self.path("nas"))
