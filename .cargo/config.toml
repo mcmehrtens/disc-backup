@@ -1,0 +1,5 @@
+# Supply-chain cooldown: never resolve a crate version published less than three days ago
+# (matches Renovate's minimumReleaseAge). Renovate's lock file maintenance merges itself
+# and has no cooldown of its own; this is what gives it one.
+[registry]
+global-min-publish-age = "3 days"
