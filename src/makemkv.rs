@@ -155,14 +155,15 @@ fn message(line: &str) -> Option<&str> {
     message.split("\",\"").next()
 }
 
-/// Lists everything on the disc in a backup folder.
-pub fn scan(folder: &Path) -> Result<Vec<Title>> {
-    scan_source(&format!("file:{}", folder.display()))
+/// How `MakeMKV` wants to hear about a backup.
+fn source(backup: &Path) -> String {
+    let kind = if backup.is_dir() { "file" } else { "iso" };
+    format!("{kind}:{}", backup.display())
 }
 
-/// Lists everything on the disc in an ISO.
-pub fn scan_iso(iso: &Path) -> Result<Vec<Title>> {
-    scan_source(&format!("iso:{}", iso.display()))
+/// Lists everything on the disc in a backup.
+pub fn scan(folder: &Path) -> Result<Vec<Title>> {
+    scan_source(&source(folder))
 }
 
 fn scan_source(source: &str) -> Result<Vec<Title>> {
@@ -224,7 +225,7 @@ pub fn rip(folder: &Path, title: &Title, to: &Path) -> Result<()> {
         .args(["-r", "--noscan", "--progress=-same"])
         .arg(format!("--minlength={MIN_SECONDS}"))
         .arg("mkv")
-        .arg(format!("file:{}", folder.display()))
+        .arg(source(folder))
         .arg(title.index.to_string())
         .arg(scratch.path())
         .stdout(Stdio::piped())

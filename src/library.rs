@@ -65,7 +65,15 @@ impl Shelf {
 }
 
 /// Where a title goes, relative to the movies or shows folder.
-pub fn destination(shelf: &Shelf, choice: &Choice, extension: &str) -> Option<String> {
+///
+/// As Jellyfin's documentation has it, extras are in the folder of their season, or in the show's
+/// own folder if there's no `season`. Season 00 is for special episodes.
+pub fn destination(
+    shelf: &Shelf,
+    season: Option<u32>,
+    choice: &Choice,
+    extension: &str,
+) -> Option<String> {
     let folder = &shelf.folder;
     match choice {
         Choice::Undecided(_) | Choice::Skip => None,
@@ -73,11 +81,17 @@ pub fn destination(shelf: &Shelf, choice: &Choice, extension: &str) -> Option<St
         Choice::Film {
             label: Some(label), ..
         } => Some(format!("{folder}/{folder} - {label}.{extension}")),
-        Choice::Extra { kind, name } => {
+        Choice::Extra {
+            season: chosen,
+            kind,
+            name,
+        } => {
             let kind = kind.folder();
-            Some(match shelf.library {
-                Library::Movies => format!("{folder}/{kind}/{name}.{extension}"),
-                Library::Shows => format!("{folder}/Season 00/{kind}/{name}.{extension}"),
+            Some(match (shelf.library, chosen.or(season)) {
+                (Library::Shows, Some(season)) => {
+                    format!("{folder}/Season {season:02}/{kind}/{name}.{extension}")
+                }
+                _ => format!("{folder}/{kind}/{name}.{extension}"),
             })
         }
         Choice::Episode { season, .. } => Some(format!(
@@ -149,16 +163,25 @@ mod tests {
     }
 
     #[test]
-    fn shows_keep_extras_in_season_00() {
-        let path = |text: &str| destination(&show(&[]), &text.parse().unwrap(), "mkv");
+    fn shows_keep_extras_with_their_season() {
+        let path =
+            |text: &str, season| destination(&show(&[]), season, &text.parse().unwrap(), "mkv");
         assert_eq!(
-            path("S01E02").unwrap(),
+            path("S01E02", Some(1)).unwrap(),
             "Show (2009) [tmdbid-1]/Season 01/Show (2009) [tmdbid-1] S01E02.mkv"
         );
         assert_eq!(
-            path("trailers/Teaser").unwrap(),
-            "Show (2009) [tmdbid-1]/Season 00/trailers/Teaser.mkv"
+            path("trailers/Teaser", Some(2)).unwrap(),
+            "Show (2009) [tmdbid-1]/Season 02/trailers/Teaser.mkv"
         );
-        assert_eq!(path("skip"), None);
+        assert_eq!(
+            path("trailers/Teaser", None).unwrap(),
+            "Show (2009) [tmdbid-1]/trailers/Teaser.mkv"
+        );
+        assert_eq!(
+            path("Season 01/trailers/Teaser", Some(2)).unwrap(),
+            "Show (2009) [tmdbid-1]/Season 01/trailers/Teaser.mkv"
+        );
+        assert_eq!(path("skip", None), None);
     }
 }

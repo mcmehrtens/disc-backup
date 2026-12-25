@@ -7,6 +7,7 @@ mod case;
 mod choice;
 mod disc;
 mod draft;
+mod dvd;
 mod extras;
 mod iso;
 mod library;

@@ -15,10 +15,20 @@ folder: Spirited Away (2001) [tmdbid-129]
 00303.mpls           |    3:58 |    152125440 |  10 | 8 | trailers/Original Japanese TV Spots
 00006.m2ts           |    5:43 |    234067968 |   0 | 6 | featurettes/Behind the Microphone
 
+[disc Spirited Away (2001) [DVD]]
+title 02             | 2:04:36 |   6520516608 |  27 |  | skip
+title 02 angle 2     | 2:04:36 |   6520514560 |  27 |  | skip
+title 03             |   41:54 |    745017344 |  10 |  | featurettes/Nippon Television Special
+title 04             |    5:43 |    101386240 |   2 |  | skip
+title 05             |   17:59 |    354940928 |   9 |  | skip
+title 06             |    3:58 |     70785024 |  11 |  | skip
+title 07             |    0:18 |      8542208 |   1 |  | skip
+
 [extras list]
 Featurettes:
 - "Complete Storyboards" (2:04:35)
 - "Behind the Microphone" (5:43)
+- "Nippon Television Special" (41:54)
 Trailers:
 - "Original Japanese Trailers" (17:59)
 - "Original Japanese TV Spots" (3:58)
@@ -29,3 +39,4 @@ Spirited Away (2001) [tmdbid-129]/featurettes/Complete Storyboards.mkv
 Spirited Away (2001) [tmdbid-129]/trailers/Original Japanese Trailers.mkv
 Spirited Away (2001) [tmdbid-129]/trailers/Original Japanese TV Spots.mkv
 Spirited Away (2001) [tmdbid-129]/featurettes/Behind the Microphone.mkv
+Spirited Away (2001) [tmdbid-129]/featurettes/Nippon Television Special.mkv

@@ -14,20 +14,20 @@ folder: Howl's Moving Castle (2004) [tmdbid-4935]
 00302.mpls           |   16:25 |    684441600 |   4 | 6 | featurettes/Hello Mr. Lasseter
 00303.mpls           |   27:48 |   1157769216 |   6 | 13 | featurettes/The Birth Story of the Film Soundtrack
 00305.mpls           |   19:37 |    546428928 |   4 | 7 | featurettes/Explanation of CG How to Move Howls Castle
-00306.mpls           |    8:17 |    348536832 |   6 | 12 | ? trailers/Original Theatrical Trailers
+00306.mpls           |    8:17 |    348536832 |   6 | 12 | trailers/Original Theatrical Trailers
 00307.mpls           |    8:24 |    336334848 |  16 | 11 | trailers/TV Spots
 00009.m2ts           |    7:34 |    314984448 |   0 | 9 | interviews/Interview with Diana Wynne Jones
-00010.m2ts           |    9:02 |    374636544 |   0 | 10 | ? featurettes/Behind the Microphone
+00010.m2ts           |    9:02 |    374636544 |   0 | 10 | featurettes/Behind the Microphone
 
 [disc Howl's Moving Castle (2004) [DVD]]
-title 02             | 1:59:13 |   5930997760 |  25 |  | skip
-title 02 angle 2     | 1:59:13 |   5930995712 |  25 |  | skip
-title 03             |    9:00 |    194672640 |   2 |  | ? skip
-title 04             |   16:24 |    354041856 |   5 |  | skip
+title 02             | 1:59:27 |   5930997760 |  25 |  | skip
+title 02 angle 2     | 1:59:27 |   5930995712 |  25 |  | skip
+title 03             |    9:02 |    194672640 |   2 |  | skip
+title 04             |   16:25 |    354041856 |   5 |  | skip
 title 05             |    7:34 |    163328000 |   2 |  | skip
-title 06             |   19:36 |    424943616 |   5 |  | skip
-title 07             |    8:15 |    178442240 |   7 |  | ? skip
-title 08             |    8:18 |    182028288 |  19 |  | skip
+title 06             |   19:37 |    424943616 |   5 |  | skip
+title 07             |    8:17 |    178442240 |   7 |  | skip
+title 08             |    8:24 |    182028288 |  19 |  | skip
 title 09             |    0:18 |      8652800 |   1 |  | skip
 
 [extras list]

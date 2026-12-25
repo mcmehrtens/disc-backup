@@ -444,6 +444,8 @@ impl<'a> Work<'a> {
         let usual_gap = gaps.get(gaps.len() / 2).copied().unwrap_or_default();
         let shortest = typical.saturating_sub((usual_gap * 6).max(typical / 10));
 
+        // Without a season in the disc's name it's the first, unless the library has only others.
+        let unclear = next(1) <= 1 && (2..100).any(|season| next(season) > 1);
         let mut counters: BTreeMap<u32, u32> = BTreeMap::new();
         for (at, title) in candidates {
             let strung_together = title.clips.len() >= 4 && title.seconds * 10 >= typical * 13;
@@ -479,6 +481,13 @@ impl<'a> Work<'a> {
                 notes: Vec::new(),
                 minor: false,
             };
+            if name.season.is_none() && unclear {
+                suggestion.choice = Choice::Undecided(None);
+                suggestion.notes.push(
+                    "Check: the disc's name doesn't say which season this is, as in S02 Disc 01"
+                        .to_owned(),
+                );
+            }
             if title.seconds * 10 >= typical * 17 {
                 suggestion
                     .notes

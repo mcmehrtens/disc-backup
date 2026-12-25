@@ -6,15 +6,16 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 use clap::Args;
 
-use crate::disc::{DiscName, check_backup, iso_name};
+use crate::disc::{DiscName, backup_name, check_backup, iso_name, remove_backup};
 use crate::nas::{Nas, media};
 use crate::ship::{self, Backup, Sent};
 use crate::state;
 
 #[derive(Args)]
 pub struct Options {
-    /// `MakeMKV` backup folders, made with "Decrypt video files" ticked
-    #[arg(required = true, value_name = "FOLDER")]
+    /// `MakeMKV` backups: folders of Blu-rays, made with "Decrypt video files" ticked, or .iso
+    /// files of DVDs
+    #[arg(required = true, value_name = "BACKUP")]
     folders: Vec<PathBuf>,
 
     /// The NAS, as ssh knows it
@@ -28,11 +29,8 @@ pub fn run(options: &Options) -> Result<()> {
     for folder in &options.folders {
         let folder = fs::canonicalize(folder)
             .with_context(|| format!("couldn't open {}", folder.display()))?;
-        let name = folder
-            .file_name()
-            .context("that isn't a backup folder")?
-            .to_string_lossy()
-            .into_owned();
+        let name = backup_name(&folder)
+            .with_context(|| format!("{} is no folder or .iso", folder.display()))?;
         let format = check_backup(&folder).with_context(|| format!("can't use {name}"))?;
         // Bonus discs of a box set have no year, so any name will do here.
         if let Some(parsed) = DiscName::parse(&name) {
@@ -63,7 +61,7 @@ pub fn run(options: &Options) -> Result<()> {
     nas.fix_permissions(&tools, &[(format!("{}/backup", media()), paths)])?;
     for (backup, sent) in done {
         if sent == Sent::Checked {
-            fs::remove_dir_all(&backup.folder)?;
+            remove_backup(&backup.folder)?;
             fs::remove_file(work.join(format!("{}.sha256", backup.iso)))?;
             println!("Done: {}", backup.iso);
         } else {

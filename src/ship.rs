@@ -12,7 +12,7 @@ use std::process::{self, Command, Stdio};
 use anyhow::{Context, Result, bail};
 
 use crate::ask;
-use crate::disc::Format;
+use crate::disc::{Format, backup_path, remove_backup};
 use crate::draft::Item;
 use crate::extras::Kind;
 use crate::iso;
@@ -93,7 +93,6 @@ fn make_layout(shelf: &Shelf, root: &Path, items: &[Item]) -> Result<()> {
     match shelf.library {
         Library::Movies => parents.push(root.join(&shelf.folder)),
         Library::Shows => {
-            parents.push(root.join(&shelf.folder).join("Season 00"));
             for item in items {
                 // folder/Season 01/episode.mkv
                 let mut parts = item.path.split('/');
@@ -156,7 +155,7 @@ impl Job<'_> {
         // ISOs are made one at a time, and removed once sent.
         let mut largest = 0;
         for disc in self.discs {
-            largest = largest.max(iso::folder_size(&self.root.join(&disc.folder))?);
+            largest = largest.max(iso::backup_size(&backup_path(self.root, &disc.folder))?);
         }
         needed += largest;
         let free = free_space(self.state)?;
@@ -199,7 +198,7 @@ impl Job<'_> {
                 clock(title.seconds)
             );
             makemkv::rip(
-                &self.root.join(&disc.folder),
+                &backup_path(self.root, &disc.folder),
                 title,
                 &self.local(&item.path),
             )?;
@@ -210,7 +209,7 @@ impl Job<'_> {
         let mut sent = Vec::new();
         for disc in self.discs {
             let backup = Backup {
-                folder: self.root.join(&disc.folder),
+                folder: backup_path(self.root, &disc.folder),
                 iso: disc.iso(),
                 format: disc.name.format.context("no disc format")?,
             };
@@ -287,7 +286,7 @@ impl Job<'_> {
     fn clean_up(&self, sent: &[(Backup, Sent)]) -> Result<()> {
         for (backup, outcome) in sent {
             if *outcome == Sent::Checked {
-                fs::remove_dir_all(&backup.folder)?;
+                remove_backup(&backup.folder)?;
             } else {
                 println!(
                     "Kept {}, because the NAS had its ISO before this",
@@ -348,11 +347,11 @@ mod tests {
         };
         let items = [
             item("Show/Season 02/Show S02E01.mkv"),
-            item("Show/Season 00/trailers/Teaser.mkv"),
+            item("Show/Season 02/trailers/Teaser.mkv"),
         ];
         make_layout(&shelf, dir.path(), &items).unwrap();
         let show = dir.path().join("Show");
-        assert_eq!(folders(&show), ["Season 00", "Season 02"]);
+        assert_eq!(folders(&show), ["Season 02"]);
         assert_eq!(folders(&show.join("Season 02")), kinds);
     }
 

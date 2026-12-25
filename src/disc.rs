@@ -1,14 +1,15 @@
 //! What a backup folder's name and contents say about the disc.
 
 use std::fs::{self, File};
-use std::io::Read;
-use std::path::Path;
+use std::io::{Read, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::{Duration, SystemTime};
 
 use anyhow::{Context, Result, bail};
 use regex::Regex;
 
+use crate::iso;
 use crate::text::pattern;
 
 /// Ordered best first.
@@ -120,10 +121,97 @@ impl DiscName {
     }
 }
 
-/// Checks that `folder` is a finished, decrypted backup, and says what kind of disc it is.
-pub fn check_backup(folder: &Path) -> Result<Format> {
-    if folder.join("VIDEO_TS").is_dir() {
-        check_settled(&folder.join("VIDEO_TS"))?;
+/// What a backup is called: `MakeMKV` makes a folder of a Blu-ray, and an `.iso` of a DVD.
+pub fn backup_name(path: &Path) -> Option<String> {
+    let name = if path.is_dir() {
+        path.file_name()
+    } else if path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("iso"))
+    {
+        path.file_stem()
+    } else {
+        None
+    };
+    name.and_then(|name| name.to_str()).map(ToOwned::to_owned)
+}
+
+/// Finds the backup with that name, in whichever form it is.
+pub fn backup_path(root: &Path, name: &str) -> PathBuf {
+    let folder = root.join(name);
+    if folder.is_dir() {
+        folder
+    } else {
+        root.join(format!("{name}.iso"))
+    }
+}
+
+/// Deletes a backup in either form.
+pub fn remove_backup(path: &Path) -> Result<()> {
+    if path.is_dir() {
+        fs::remove_dir_all(path)?;
+    } else {
+        fs::remove_file(path)?;
+    }
+    Ok(())
+}
+
+/// Checks that `path` is a finished, decrypted backup, and says what kind of disc it is.
+pub fn check_backup(path: &Path) -> Result<Format> {
+    if path.is_dir() {
+        return check_folder(path);
+    }
+    check_age(path)?;
+    iso::check_length(path)?;
+    iso::with_files(path, check_folder)
+}
+
+/// Fails if a DVD's video is still scrambled, going by samples from all over it.
+fn check_descrambled(video_ts: &Path) -> Result<()> {
+    const SECTOR: usize = 2048;
+    const SAMPLES: u64 = 50;
+    for file in fs::read_dir(video_ts)? {
+        let path = file?.path();
+        if path
+            .extension()
+            .is_none_or(|e| !e.eq_ignore_ascii_case("vob"))
+        {
+            continue;
+        }
+        let mut video = File::open(&path)?;
+        let sectors = video.metadata()?.len() / SECTOR as u64;
+        for sample in 0..SAMPLES.min(sectors) {
+            let start = sectors * sample / SAMPLES.min(sectors) * SECTOR as u64;
+            video.seek(SeekFrom::Start(start))?;
+            let mut data = Vec::new();
+            (&mut video)
+                .take(16 * SECTOR as u64)
+                .read_to_end(&mut data)?;
+            if data.as_chunks::<SECTOR>().0.iter().any(|s| is_scrambled(s)) {
+                bail!(
+                    "its video is still copy-protected ({}): make the backup with MakeMKV",
+                    path.file_name().unwrap_or_default().display()
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Reads the scrambling bits of a sector with video or sound in it.
+fn is_scrambled(sector: &[u8]) -> bool {
+    let has_stream = matches!(sector.get(17), Some(0xbd | 0xc0..=0xef));
+    sector.starts_with(&[0, 0, 1, 0xba])
+        && sector.get(14..17) == Some(&[0, 0, 1])
+        && has_stream
+        && sector.get(20).is_some_and(|flags| flags & 0x30 != 0)
+}
+
+fn check_folder(folder: &Path) -> Result<Format> {
+    let video_ts = folder.join("VIDEO_TS");
+    if video_ts.is_dir() {
+        check_settled(&video_ts)?;
+        check_descrambled(&video_ts)?;
         return Ok(Format::Dvd);
     }
     let bdmv = folder.join("BDMV");
@@ -164,11 +252,18 @@ fn check_settled(folder: &Path) -> Result<()> {
         if start.starts_with(b"This file was not properly final") {
             bail!("{name} is only partly written, so the backup isn't finished");
         }
-        let changed = path.metadata()?.modified()?;
-        let age = SystemTime::now().duration_since(changed);
-        if age.is_ok_and(|age| age < Duration::from_mins(1)) {
-            bail!("{name} changed less than a minute ago; is MakeMKV still busy?");
-        }
+        check_age(&path)?;
+    }
+    Ok(())
+}
+
+fn check_age(path: &Path) -> Result<()> {
+    let age = SystemTime::now().duration_since(path.metadata()?.modified()?);
+    if age.is_ok_and(|age| age < Duration::from_mins(1)) {
+        bail!(
+            "{} changed less than a minute ago; is MakeMKV still busy?",
+            path.file_name().unwrap_or_default().display()
+        );
     }
     Ok(())
 }
@@ -179,6 +274,20 @@ mod tests {
 
     fn name(text: &str) -> DiscName {
         DiscName::parse(text).unwrap()
+    }
+
+    #[test]
+    fn scrambled_video_is_noticed() {
+        let mut sector = [0; 2048];
+        sector[..4].copy_from_slice(&[0, 0, 1, 0xba]);
+        sector[14..18].copy_from_slice(&[0, 0, 1, 0xe0]);
+        sector[20] = 0x81;
+        assert!(!is_scrambled(&sector));
+        sector[20] = 0xb1;
+        assert!(is_scrambled(&sector));
+        // Navigation data has no such bits, whatever is in that place.
+        sector[17] = 0xbf;
+        assert!(!is_scrambled(&sector));
     }
 
     #[test]

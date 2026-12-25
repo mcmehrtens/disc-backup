@@ -31,6 +31,7 @@ impl World {
             "nas/movies",
             "nas/shows",
             "log",
+            "tmp",
         ] {
             fs::create_dir_all(world.path(folder)).unwrap();
         }
@@ -82,6 +83,7 @@ impl World {
             .env("PATH", path)
             .env("HOME", self.path("home"))
             .env("FAKE_LOG", self.path("log"))
+            .env("TMPDIR", self.path("tmp"))
             .env("DISC_MEDIA", self.path("nas"))
             .env("DISC_MAKEMKVCON", fakes.join("makemkvcon"))
             .output()

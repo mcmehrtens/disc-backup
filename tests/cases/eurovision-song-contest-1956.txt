@@ -1,0 +1,66 @@
+# A show on DVD, whose disc names don't say the season, so disc has to ask.
+# The only extras are on DVD, and two pairs of them have the same name in different seasons.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: shows
+folder: Eurovision Song Contest (1956) [tmdbid-28032]
+
+[disc Eurovision Song Contest (1956) Basel 2025 Disc 1 [DVD]]
+title 01             | 2:29:09 |   7353239552 |  58 |  | ? S69E01
+title 02             |   29:48 |    887703552 |  38 |  | extras/Postcards
+
+[disc Eurovision Song Contest (1956) Basel 2025 Disc 2 [DVD]]
+title 01             | 2:28:12 |   7298111488 |  60 |  | ? S69E02
+title 02             |    2:13 |    106860544 |   2 |  | interviews/Winners Interview
+title 03             |    2:51 |    137754624 |   2 |  | behind the scenes/Behind the Scenes with Rylan
+
+[disc Eurovision Song Contest (1956) Basel 2025 Disc 3 [DVD]]
+title 01             | 4:09:30 |   8264110080 |  77 |  | ? S69E03
+
+[disc Eurovision Song Contest (1956) Vienna 2026 Disc 1 [DVD]]
+title 01             | 2:20:59 |   7478114304 |  52 |  | ? S70E01
+title 02             |   27:01 |    663246848 |  36 |  | extras/Postcards
+
+[disc Eurovision Song Contest (1956) Vienna 2026 Disc 2 [DVD]]
+title 01             | 2:17:01 |   7269298176 |  53 |  | ? S70E02
+title 02             |    2:31 |    127471616 |   2 |  | interviews/Winners Interview
+title 03             |    1:20 |     66568192 |   2 |  | featurettes/On Stage Hero Shots
+
+[disc Eurovision Song Contest (1956) Vienna 2026 Disc 3 [DVD]]
+title 01             | 4:06:41 |   8185581568 |  77 |  | ? S70E03
+
+[episodes there before]
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 69/Eurovision Song Contest S69E01.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 69/Eurovision Song Contest S69E02.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 69/Eurovision Song Contest S69E03.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 70/Eurovision Song Contest S70E01.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 70/Eurovision Song Contest S70E02.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 70/Eurovision Song Contest S70E03.mkv
+
+[extras list]
+Extras:
+- "Postcards" (29:48)
+- "Postcards" (27:01)
+Interviews:
+- "Winners Interview" (2:13)
+- "Winners Interview" (2:31)
+Behind The Scenes:
+- "Behind the Scenes with Rylan" (2:51)
+Featurettes:
+- "On Stage Hero Shots" (1:20)
+
+[library]
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 69/Eurovision Song Contest (1956) [tmdbid-28032] S69E01.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 69/extras/Postcards.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 69/Eurovision Song Contest (1956) [tmdbid-28032] S69E02.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 69/interviews/Winners Interview.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 69/behind the scenes/Behind the Scenes with Rylan.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 69/Eurovision Song Contest (1956) [tmdbid-28032] S69E03.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 70/Eurovision Song Contest (1956) [tmdbid-28032] S70E01.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 70/extras/Postcards.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 70/Eurovision Song Contest (1956) [tmdbid-28032] S70E02.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 70/interviews/Winners Interview.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 70/featurettes/On Stage Hero Shots.mkv
+Eurovision Song Contest (1956) [tmdbid-28032]/Season 70/Eurovision Song Contest (1956) [tmdbid-28032] S70E03.mkv
