@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::fs::{self, File};
-use std::io::{Read, Write};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::thread::sleep;
@@ -42,8 +42,30 @@ fn files(root: &Path) -> Result<BTreeMap<PathBuf, u64>> {
     Ok(found)
 }
 
-pub fn folder_size(root: &Path) -> Result<u64> {
-    Ok(files(root)?.values().sum())
+/// The size of a backup, whether it's a folder or an image.
+pub fn backup_size(path: &Path) -> Result<u64> {
+    if path.is_file() {
+        return Ok(path.metadata()?.len());
+    }
+    Ok(files(path)?.values().sum())
+}
+
+/// Fails if `image` is shorter than its own header says.
+pub fn check_length(image: &Path) -> Result<()> {
+    let mut file = File::open(image)?;
+    file.seek(SeekFrom::Start(16 * 2048))?;
+    let mut header = [0; 84];
+    // Images without an ISO 9660 header, like those of Blu-rays, don't say.
+    if file.read_exact(&mut header).is_ok()
+        && header.starts_with(b"\x01CD001")
+        && let Some(sectors) = header.last_chunk::<4>()
+    {
+        let expected = u64::from(u32::from_le_bytes(*sectors)) * 2048;
+        if file.metadata()?.len() < expected {
+            bail!("the ISO is cut short, so the backup isn't finished");
+        }
+    }
+    Ok(())
 }
 
 /// When anything in the folder last changed.
@@ -96,63 +118,72 @@ fn run(command: &mut Command) -> Result<String> {
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-/// The `/dev/diskN` that `image` is attached to, if any.
-fn attached_device(image: &Path) -> Result<Option<String>> {
+/// The `/dev/diskN` that an earlier, interrupted run left `image` attached to, if any.
+fn left_attached(image: &Path) -> Result<Option<String>> {
     let image = fs::canonicalize(image)?;
-    let info = run(Command::new("hdiutil").arg("info"))?;
-    let mut ours = false;
-    for line in info.lines() {
-        if let Some((_, path)) = line
-            .split_once(':')
-            .filter(|(key, _)| key.trim() == "image-path")
-        {
-            ours = Path::new(path.trim()) == image;
-        } else if ours && line.starts_with("/dev/disk") {
-            return Ok(line.split_whitespace().next().map(ToOwned::to_owned));
+    // While any other image comes or goes, the list can be cut short without an error. So one
+    // look proves nothing if the image isn't on it.
+    for look in 0..5 {
+        if look > 0 {
+            sleep(Duration::from_millis(300));
+        }
+        let info = run(Command::new("hdiutil").arg("info"))?;
+        let mut ours = false;
+        for line in info.lines() {
+            if let Some((_, path)) = line
+                .split_once(':')
+                .filter(|(key, _)| key.trim() == "image-path")
+            {
+                ours = Path::new(path.trim()) == image;
+            } else if ours && line.starts_with("/dev/disk") {
+                return Ok(line.split_whitespace().next().map(ToOwned::to_owned));
+            }
         }
     }
     Ok(None)
 }
 
-/// Detaches `image`, and only succeeds once it's certain.
+/// Detaches a device, and only succeeds once it's certain.
 ///
 /// macOS has crashed when files were deleted from under a UDF volume that was still mounted, so
 /// nothing may be removed before this returns.
-fn detach(image: &Path) -> Result<()> {
+fn detach(device: &str) -> Result<()> {
+    let mut last = Ok(String::new());
     for attempt in 0..6 {
-        let Some(device) = attached_device(image)? else {
-            return Ok(());
-        };
+        if attempt > 0 {
+            sleep(Duration::from_secs(2));
+        }
         let mut command = Command::new("hdiutil");
-        command.args(["detach", &device]);
+        command.args(["detach", device]);
         if attempt >= 3 {
             command.arg("-force");
         }
-        _ = command.output();
-        sleep(Duration::from_secs(if attempt == 0 { 0 } else { 2 }));
+        last = run(&mut command);
+        if last.is_ok() {
+            return Ok(());
+        }
     }
-    match attached_device(image)? {
-        None => Ok(()),
-        Some(device) => bail!(
-            "couldn't detach {} from {device}. Run `hdiutil detach -force {device}`, then try again",
-            image.display()
-        ),
-    }
+    last.map(|_| ()).with_context(|| {
+        format!("couldn't detach {device}. Run `hdiutil detach -force {device}`, then try again")
+    })
 }
 
-/// Lists the files in an image through macOS's own UDF driver.
-fn files_in_image(image: &Path) -> Result<BTreeMap<PathBuf, u64>> {
+/// Does something with the files in an image, through macOS's own UDF driver.
+pub fn with_files<T>(image: &Path, look: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
     let mount = tempfile::tempdir()?;
     let attached = run(Command::new("hdiutil")
         .args(["attach", "-readonly", "-nomount"])
         .args(["-imagekey", "diskimage-class=CRawDiskImage"])
         .arg(image))?;
-    let device = attached.split_whitespace().next().unwrap_or_default();
+    let device = attached
+        .split_whitespace()
+        .next()
+        .with_context(|| format!("macOS didn't attach {}", image.display()))?;
     let found = run(Command::new("mount")
         .args(["-t", "udf", "-o", "rdonly,nobrowse", device])
         .arg(mount.path()))
-    .and_then(|_| files(mount.path()));
-    if let Err(error) = detach(image) {
+    .and_then(|_| look(mount.path()));
+    if let Err(error) = detach(device) {
         // Deleting the mount point now could take the Mac down.
         _ = mount.keep();
         return Err(error);
@@ -163,7 +194,7 @@ fn files_in_image(image: &Path) -> Result<BTreeMap<PathBuf, u64>> {
 fn verify(folder: &Path, image: &Path, format: Format, tools: &Tools) -> Result<()> {
     let mut expected = files(folder)?;
     expected.retain(|path, _| !path.file_name().is_some_and(is_clutter));
-    let found = files_in_image(image)?;
+    let found = with_files(image, files)?;
     if found != expected {
         let differs = |a: &BTreeMap<PathBuf, u64>, b: &BTreeMap<PathBuf, u64>| {
             a.iter()
@@ -183,7 +214,7 @@ fn verify(folder: &Path, image: &Path, format: Format, tools: &Tools) -> Result<
             .args(["check", "--no-list"])
             .arg(image))?;
     }
-    makemkv::scan_iso(image).context("MakeMKV can't read the ISO")?;
+    makemkv::scan(image).context("MakeMKV can't read the ISO")?;
     Ok(())
 }
 
@@ -197,8 +228,17 @@ pub fn build(folder: &Path, format: Format, iso: &Path, tools: &Tools) -> Result
     // It only gets its real name once it has been checked.
     let partial = join_name(iso, ".partial.iso");
     if partial.exists() {
-        detach(&partial)?;
+        if let Some(device) = left_attached(&partial)? {
+            detach(&device)?;
+        }
         fs::remove_file(&partial)?;
+    }
+    if folder.is_file() {
+        // It's an image of the disc already. On the same drive, this takes no time or space.
+        fs::copy(folder, &partial)?;
+        makemkv::scan(&partial).context("MakeMKV can't read the ISO")?;
+        fs::rename(&partial, iso)?;
+        return Ok(());
     }
     remove_clutter(folder)?;
     let mut command = if format == Format::Dvd {

@@ -28,7 +28,9 @@ pub enum Choice {
         way: FilmAs,
         label: Option<String>,
     },
+    /// `season` is only there to overrule the season that the disc is from.
     Extra {
+        season: Option<u32>,
         kind: Kind,
         name: String,
     },
@@ -54,6 +56,7 @@ impl Choice {
 impl From<&Extra> for Choice {
     fn from(extra: &Extra) -> Self {
         Self::Extra {
+            season: None,
             kind: extra.kind,
             name: extra.name.clone(),
         }
@@ -74,7 +77,12 @@ impl fmt::Display for Choice {
                 })?;
                 label.iter().try_for_each(|label| write!(f, "/{label}"))
             }
-            Self::Extra { kind, name } => write!(f, "{}/{name}", kind.folder()),
+            Self::Extra { season, kind, name } => {
+                if let Some(season) = season {
+                    write!(f, "Season {season:02}/")?;
+                }
+                write!(f, "{}/{name}", kind.folder())
+            }
             Self::Episode {
                 season,
                 first,
@@ -92,6 +100,9 @@ impl fmt::Display for Choice {
 
 static EPISODE: LazyLock<Regex> =
     LazyLock::new(|| pattern(r"(?i)^s(\d{1,2})\s?e(\d{1,3})(?:\s?-\s?e?(\d{1,3}))?$"));
+
+static IN_SEASON: LazyLock<Regex> =
+    LazyLock::new(|| pattern(r"(?i)^season\s?(\d{1,2})\s*/\s*(.*)$"));
 
 impl FromStr for Choice {
     /// Says what's wrong, for the person who typed it.
@@ -117,6 +128,21 @@ impl FromStr for Choice {
                 });
             }
         }
+        if let Some(found) = IN_SEASON.captures(text)
+            && let (Some(number), Some(rest)) = (found.get(1), found.get(2))
+        {
+            return match rest.as_str().parse()? {
+                Self::Extra { kind, name, .. } => Ok(Self::Extra {
+                    season: number.as_str().parse().ok(),
+                    kind,
+                    name,
+                }),
+                _ => Err(format!(
+                    "\"{text}\" needs a folder and a name after the season, as in \
+                     Season 01/featurettes/Some Name"
+                )),
+            };
+        }
         let (word, name) = match text.split_once('/') {
             Some((word, name)) => (word.trim().to_lowercase(), Some(file_name(name))),
             None => (text.to_lowercase(), None),
@@ -136,7 +162,11 @@ impl FromStr for Choice {
         }
         let kind = Kind::ALL.into_iter().find(|kind| kind.folder() == word);
         match (kind, name) {
-            (Some(kind), Some(name)) => Ok(Self::Extra { kind, name }),
+            (Some(kind), Some(name)) => Ok(Self::Extra {
+                season: None,
+                kind,
+                name,
+            }),
             (Some(_), None) => Err(format!("\"{text}\" needs a name, as in {text}/Some Name")),
             (None, _) => Err(format!(
                 "\"{text}\" isn't skip, film, an episode like S01E02, or a folder like \
@@ -161,6 +191,8 @@ mod tests {
             "film-mkv/Linear Cut",
             "film-iso",
             "behind the scenes/On Set",
+            "Season 02/featurettes/On Set",
+            "? Season 02/featurettes/On Set",
             "S01E02",
             "S01E02-E03",
         ] {
@@ -175,6 +207,7 @@ mod tests {
         assert_eq!(read("Featurettes / What's Next?"), "featurettes/Whats Next");
         assert_eq!(read("s1e2-3"), "S01E02-E03");
         assert_eq!(read("trailers/1/2"), "trailers/1-2");
+        assert_eq!(read("season 2 / Clips/A"), "Season 02/clips/A");
     }
 
     #[test]
@@ -185,5 +218,7 @@ mod tests {
         assert!(error("featurettes/").contains("no name"));
         assert!(error("S01E05-E02").contains("backwards"));
         assert!(error("").contains("isn't"));
+        assert!(error("Season 01/film").contains("after the season"));
+        assert!(error("Season 01/On Set").contains("isn't"));
     }
 }

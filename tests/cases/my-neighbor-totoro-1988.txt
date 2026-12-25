@@ -22,6 +22,21 @@ folder: My Neighbor Totoro (1988) [tmdbid-8392]
 00014.m2ts           |    1:58 |    394260480 |   0 | 14 | ? skip
 00105.m2ts           |    2:00 |    580392960 |   0 | 105 | ? skip
 
+[disc My Neighbor Totoro (1988) [DVD]]
+title 02             | 1:26:27 |   5095268352 |  19 |  | skip
+title 02 angle 2     | 1:26:27 |   5095268352 |  19 |  | skip
+title 03             |    5:43 |    245159936 |   2 |  | skip
+title 04             |    3:00 |    134252544 |   2 |  | skip
+title 05             |   28:53 |   1234511872 |   7 |  | skip
+title 06             |    4:25 |    197847040 |   2 |  | skip
+title 07             |    1:58 |     88303616 |   2 |  | skip
+title 08             |    1:25 |     63371264 |   2 |  | skip
+title 09             |    7:22 |    329730048 |   2 |  | skip
+title 10             |    4:10 |    178268160 |   3 |  | skip
+title 11             |    0:55 |     39297024 |   3 |  | skip
+title 12             |    0:18 |     12670976 |   1 |  | skip
+title 14             |    2:00 |    104292352 |   2 |  | skip
+
 [extras list]
 Featurettes:
 - "The Locations of Totoro" (28:53)

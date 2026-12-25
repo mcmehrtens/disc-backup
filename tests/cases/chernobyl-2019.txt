@@ -105,15 +105,15 @@ Featurettes:
 - "Pivotal Moment - The Trial" (2:12)
 
 [library]
-Chernobyl (2019) [tmdbid-87108]/Season 00/featurettes/Meet the Key Players.mkv
-Chernobyl (2019) [tmdbid-87108]/Season 00/featurettes/Inside the Episodes 1.mkv
+Chernobyl (2019) [tmdbid-87108]/Season 01/featurettes/Meet the Key Players.mkv
+Chernobyl (2019) [tmdbid-87108]/Season 01/featurettes/Inside the Episodes 1.mkv
 Chernobyl (2019) [tmdbid-87108]/Season 01/Chernobyl (2019) [tmdbid-87108] S01E01.mkv
 Chernobyl (2019) [tmdbid-87108]/Season 01/Chernobyl (2019) [tmdbid-87108] S01E02.mkv
 Chernobyl (2019) [tmdbid-87108]/Season 01/Chernobyl (2019) [tmdbid-87108] S01E03.mkv
-Chernobyl (2019) [tmdbid-87108]/Season 00/featurettes/What is Chernobyl.mkv
-Chernobyl (2019) [tmdbid-87108]/Season 00/featurettes/Inside the Episodes 2.mkv
+Chernobyl (2019) [tmdbid-87108]/Season 01/featurettes/What is Chernobyl.mkv
+Chernobyl (2019) [tmdbid-87108]/Season 01/featurettes/Inside the Episodes 2.mkv
 Chernobyl (2019) [tmdbid-87108]/Season 01/Chernobyl (2019) [tmdbid-87108] S01E04.mkv
 Chernobyl (2019) [tmdbid-87108]/Season 01/Chernobyl (2019) [tmdbid-87108] S01E05.mkv
-Chernobyl (2019) [tmdbid-87108]/Season 00/featurettes/Behind the Curtain - Director Johan Renck.mkv
-Chernobyl (2019) [tmdbid-87108]/Season 00/featurettes/Script to Screen - The Divers.mkv
-Chernobyl (2019) [tmdbid-87108]/Season 00/featurettes/Pivotal Moment - The Trial.mkv
+Chernobyl (2019) [tmdbid-87108]/Season 01/featurettes/Behind the Curtain - Director Johan Renck.mkv
+Chernobyl (2019) [tmdbid-87108]/Season 01/featurettes/Script to Screen - The Divers.mkv
+Chernobyl (2019) [tmdbid-87108]/Season 01/featurettes/Pivotal Moment - The Trial.mkv

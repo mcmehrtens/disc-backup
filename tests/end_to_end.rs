@@ -38,6 +38,71 @@ fn fake_disc(world: &World, folder: &str, titles: &[&str]) {
     file.set_modified(hour_ago).unwrap();
 }
 
+/// An index file with tables at the given sectors, whose numbers are written at the given places.
+fn index_file(tables: [(usize, usize, Vec<u8>); 2]) -> Vec<u8> {
+    let mut file = vec![0; 2048];
+    for (place, sector, table) in tables {
+        file.resize(sector * 2048, 0);
+        file[place..place + 4].copy_from_slice(&u32::try_from(sector).unwrap().to_be_bytes());
+        file.extend(table);
+    }
+    file
+}
+
+/// The index files of a DVD whose title 02 lasts 4:51, whatever `MakeMKV` says.
+fn write_dvd_index(world: &World, titles: &str) {
+    let mut list = vec![0, 2, 0, 0, 0, 0, 0, 0];
+    for title in 1..=2 {
+        list.extend([0, 1, 0, 1, 0, 0, 1, title, 0, 0, 0, 0]);
+    }
+    let main = index_file([(0xc4, 1, list), (0xc0, 2, titles.as_bytes().to_vec())]);
+    // Two titles of one chapter each, in chains 1 and 2.
+    let chapters = [
+        &[0, 2, 0, 0, 0, 0, 0, 23][..],
+        &[0, 0, 0, 16, 0, 0, 0, 20],
+        &[0, 1, 0, 1, 0, 2, 0, 1],
+    ];
+    let chains = [
+        &[0, 2, 0, 0, 0, 0, 0, 39][..],
+        &[0x81, 0, 0, 0, 0, 0, 0, 24, 0x82, 0, 0, 0, 0, 0, 0, 32],
+        &[0, 0, 1, 1, 0x02, 0x00, 0x00, 0x40],
+        &[0, 0, 1, 1, 0x00, 0x04, 0x51, 0x40],
+    ];
+    let set = index_file([(0xc8, 1, chapters.concat()), (0xcc, 2, chains.concat())]);
+    fs::create_dir_all(world.path("dvd/VIDEO_TS")).unwrap();
+    fs::write(world.path("dvd/VIDEO_TS/VIDEO_TS.IFO"), main).unwrap();
+    fs::write(world.path("dvd/VIDEO_TS/VTS_01_0.IFO"), set).unwrap();
+}
+
+/// An image of a DVD, like the ones `MakeMKV` makes. `flags` are those of its video.
+fn fake_dvd(world: &World, name: &str, titles: &[&str], flags: u8) {
+    let titles = format!("TITLES\n{}\nEND", titles.join("\n"));
+    write_dvd_index(world, &titles);
+    let mut video = vec![0; 2048 * 400];
+    for sector in video.as_chunks_mut::<2048>().0 {
+        sector[..4].copy_from_slice(&[0, 0, 1, 0xba]);
+        sector[14..18].copy_from_slice(&[0, 0, 1, 0xe0]);
+        sector[20] = flags;
+    }
+    fs::write(world.path("dvd/VIDEO_TS/VTS_01_1.VOB"), video).unwrap();
+    let hour_ago = SystemTime::now() - Duration::from_hours(1);
+    let age = |path| {
+        let file = File::options().write(true).open(path).unwrap();
+        file.set_modified(hour_ago).unwrap();
+    };
+    for file in world.files("dvd") {
+        age(world.path(&format!("dvd/{file}")));
+    }
+    let image = world.path(&format!("home/Movies/backup/{name}.iso"));
+    let made = Command::new("hdiutil")
+        .args(["makehybrid", "-quiet", "-iso", "-udf", "-udf-version"])
+        .args(["1.02", "-o"])
+        .args([&image, &world.path("dvd")])
+        .status();
+    assert!(made.unwrap().success());
+    age(image);
+}
+
 /// Runs `disc`, answering questions. The "editor" makes the given `sed` changes to the draft.
 fn disc(world: &World, args: &[&str], edits: &str, answers: &str) -> (bool, String) {
     let output = world.run(
@@ -47,6 +112,13 @@ fn disc(world: &World, args: &[&str], edits: &str, answers: &str) -> (bool, Stri
             .args(args)
             .args(["--host", HOST])
             .env("VISUAL", format!("sed -i '' '{edits}'")),
+    );
+    // Deleting a mounted image has crashed macOS, so nothing may stay behind, whatever happened.
+    let mounted = Command::new("mount").output().unwrap();
+    let home = world.path("");
+    assert!(
+        !String::from_utf8_lossy(&mounted.stdout).contains(home.to_str().unwrap()),
+        "an image is still mounted"
     );
     (output.status.success(), said(&output))
 }
@@ -214,6 +286,61 @@ fn it_goes_on_after_failing_to_set_permissions() {
     assert_eq!(world.files("home/Movies/backup"), [""; 0]);
 }
 
+const DVD_TITLES: [&str; 3] = [
+    "title 01 | 7200 | 5000000 | 1-20",
+    // Too short by more than a match allows. The disc's index has the exact runtime.
+    "title 02 | 284 | 1000000 | 1-2 | 291",
+    "title 03 | 17 | 60000 | 1",
+];
+
+#[test]
+fn a_movie_on_dvd() {
+    let world = World::new();
+    fake_dvd(&world, "Film (2024) [DVD]", &DVD_TITLES, 0x80);
+    let image = "home/Movies/backup/Film (2024) [DVD].iso";
+    let original = fs::read(world.path(image)).unwrap();
+    let list = list(&world);
+    let (ok, said) = disc(
+        &world,
+        &["add", "--extras", &list],
+        "",
+        &format!("{LINK}Go ahead? => y"),
+    );
+    assert!(ok, "{said}");
+    assert_eq!(
+        world.files("nas/movies"),
+        [
+            ".staging/.ignore".to_owned(),
+            format!("{FILM}/{FILM}.iso"),
+            format!("{FILM}/featurettes/The Making Of - Part One.mkv"),
+        ]
+    );
+    // It's the disc's own image, so it has to arrive as it was.
+    let arrived = fs::read(world.path("nas/backup/Film (2024) [DVD].iso")).unwrap();
+    assert!(arrived == original);
+    assert_eq!(world.read("log/rips"), "title 02\n");
+    assert!(!world.exists(image), "{said}");
+}
+
+#[test]
+fn a_dvd_that_is_no_use_is_refused() {
+    let world = World::new();
+    fake_dvd(&world, "Film (2024) [DVD]", &DVD_TITLES, 0xb0);
+    let image = "home/Movies/backup/Film (2024) [DVD].iso";
+    let path = world.path(image);
+    let (ok, said) = disc(&world, &["backup", path.to_str().unwrap()], "", "");
+    assert!(!ok && said.contains("copy-protected"), "{said}");
+
+    let file = File::options().write(true).open(&path).unwrap();
+    file.set_len(file.metadata().unwrap().len() / 2).unwrap();
+    file.set_modified(SystemTime::now() - Duration::from_hours(1))
+        .unwrap();
+    let (ok, said) = disc(&world, &["backup", path.to_str().unwrap()], "", "");
+    assert!(!ok && said.contains("cut short"), "{said}");
+    assert!(world.exists(image));
+    assert_eq!(world.files("nas/backup"), [""; 0]);
+}
+
 #[test]
 fn a_show_across_two_discs() {
     let world = World::new();
@@ -246,10 +373,10 @@ fn a_show_across_two_discs() {
         world.files("nas/shows"),
         [
             ".staging/.ignore".to_owned(),
-            format!("{show}/Season 00/interviews/The Writer.mkv"),
             format!("{show}/Season 01/{show} S01E01.mkv"),
             format!("{show}/Season 01/{show} S01E02.mkv"),
             format!("{show}/Season 01/{show} S01E03.mkv"),
+            format!("{show}/Season 01/interviews/The Writer.mkv"),
         ]
     );
     assert_eq!(world.files("nas/backup").len(), 4);

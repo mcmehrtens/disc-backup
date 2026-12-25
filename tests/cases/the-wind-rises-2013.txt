@@ -1,0 +1,43 @@
+# The storyboards are as long as the film. Everything on the DVD is on the Blu-ray too.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: The Wind Rises (2013) [tmdbid-149870]
+
+[disc The Wind Rises (2013) [BD]]
+00001.mpls           |    0:16 |      9474048 |   1 | 3,4 | skip
+00200.mpls           | 2:06:33 |  32151355392 |  26 | 12,14,15 | film
+00200.mpls angle 2   | 2:06:33 |  32151349248 |  26 | 13,14,16 | skip
+00300.mpls           |   10:47 |    700262400 |   2 | 6 | featurettes/Behind the Microphone
+00301.mpls           |    9:30 |    620759040 |  12 | 7 | trailers/Trailers and TV Spots
+00302.mpls           | 1:22:47 |   5414356992 |  18 | 8 | interviews/Press Conference for the Announcement of the Completion of the Film
+00303.mpls           | 2:06:33 |   5475876864 |  26 | 9 | featurettes/Complete Storyboards
+00304.mpls           |   49:32 |   3225593856 |  10 | 10 | featurettes/10 Years with Hayao Miyazaki
+
+[disc The Wind Rises (2013) [DVD]]
+title 02             | 2:06:33 |   4453586944 |  26 |  | skip
+title 02 angle 2     | 2:06:33 |   4453586944 |  26 |  | skip
+title 03             |    0:15 |     13531136 |   1 |  | skip
+title 05             |   10:47 |    362913792 |   3 |  | skip
+title 06             |    9:30 |    320667648 |  13 |  | skip
+title 07             | 1:22:47 |   2789763072 |  18 |  | skip
+
+[extras list]
+Featurettes:
+- "Behind the Microphone" (10:47)
+- "Complete Storyboards" (2:06:33)
+- "10 Years with Hayao Miyazaki" (49:32)
+Trailers:
+- "Trailers and TV Spots" (9:30)
+Interviews:
+- "Press Conference for the Announcement of the Completion of the Film" (1:22:47)
+
+[library]
+The Wind Rises (2013) [tmdbid-149870]/The Wind Rises (2013) [tmdbid-149870].mkv
+The Wind Rises (2013) [tmdbid-149870]/featurettes/Behind the Microphone.mkv
+The Wind Rises (2013) [tmdbid-149870]/trailers/Trailers and TV Spots.mkv
+The Wind Rises (2013) [tmdbid-149870]/interviews/Press Conference for the Announcement of the Completion of the Film.mkv
+The Wind Rises (2013) [tmdbid-149870]/featurettes/Complete Storyboards.mkv
+The Wind Rises (2013) [tmdbid-149870]/featurettes/10 Years with Hayao Miyazaki.mkv

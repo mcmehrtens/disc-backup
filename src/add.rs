@@ -11,8 +11,9 @@ use regex::Regex;
 
 use crate::ask;
 use crate::case::Case;
-use crate::disc::{DiscName, check_backup};
+use crate::disc::{DiscName, Format, backup_name, backup_path, check_backup};
 use crate::draft::{self, Choices, Item};
+use crate::dvd;
 use crate::extras::{self, Extra};
 use crate::library::{self, Shelf};
 use crate::makemkv;
@@ -55,14 +56,19 @@ fn backups(root: &Path) -> Result<Vec<(String, DiscName)>> {
     let mut found = Vec::new();
     for entry in entries {
         let entry = entry?;
-        if let Ok(folder) = entry.file_name().into_string()
-            && entry.file_type()?.is_dir()
+        if let Some(folder) = backup_name(&entry.path())
             && let Some(name) = DiscName::parse(&folder)
         {
             found.push((folder, name));
         }
     }
     found.sort_by(|a, b| a.0.cmp(&b.0));
+    if let Some(twice) = found.windows(2).find(|pair| pair[0].0 == pair[1].0) {
+        bail!(
+            "{} is there as a folder and as an .iso; remove one",
+            twice[0].0
+        );
+    }
     Ok(found)
 }
 
@@ -102,12 +108,15 @@ fn scan(root: &Path, backups: Vec<(String, DiscName)>) -> Result<Vec<Disc>> {
     let mut discs = Vec::new();
     for (folder, mut name) in backups {
         println!("Reading {folder}");
-        let path = root.join(&folder);
+        let path = backup_path(root, &folder);
         let format = check_backup(&path).with_context(|| format!("can't use {folder}"))?;
         name.check_format(format)
             .with_context(|| format!("can't use {folder}"))?;
         name.format = Some(format);
-        let titles = makemkv::scan(&path).with_context(|| format!("couldn't read {folder}"))?;
+        let mut titles = makemkv::scan(&path).with_context(|| format!("couldn't read {folder}"))?;
+        if format == Format::Dvd {
+            dvd::correct_runtimes(&path, &mut titles);
+        }
         discs.push(Disc {
             folder,
             name,

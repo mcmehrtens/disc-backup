@@ -83,6 +83,11 @@ impl Kind {
             Some(Self::DeletedScenes)
         } else if has(&["interview"]) {
             Some(Self::Interviews)
+        } else if bare
+            .trim_start_matches(|c: char| !c.is_alphanumeric())
+            .starts_with("behind the scenes")
+        {
+            Some(Self::BehindTheScenes)
         } else if has(&["short film", "animated short"]) {
             Some(Self::Shorts)
         } else if has(&[
@@ -240,12 +245,13 @@ DISC TWO
         assert_eq!(
             list(
                 "\"Gag Reel\" (3:00)\n\"Concept Art\" gallery (1:00)\n\"Additional Scenes\" (25:01)\n\
-                 \"Lost\" deleted scene (2:00)\n\"The Making Of\" (9:00)\nOther:\n\"Soundtrack\" (38:40)"
+                 \"Behind the Scenes with Rylan\" (2:51)\n\"Lost\" deleted scene (2:00)\n\"The Making Of\" (9:00)\nOther:\n\"Soundtrack\" (38:40)"
             ),
             [
                 "180 extras/Gag Reel",
                 "60 extras/Concept Art",
                 "1501 scenes/Additional Scenes",
+                "171 behind the scenes/Behind the Scenes with Rylan",
                 "120 deleted scenes/Lost",
                 "540 featurettes/The Making Of",
                 "2320 other/Soundtrack",

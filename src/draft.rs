@@ -18,6 +18,8 @@ const HELP: &str = "\
 #
 #   featurettes/Some Name    an extra. Other folders: trailers, deleted scenes, interviews,
 #                            behind the scenes, shorts, scenes, clips, extras, other, samples
+#                            A show's extras go with the season of their disc. To overrule that:
+#                            Season 02/featurettes/Some Name
 #   film                     the film. Use film/Some Cut if there are several versions
 #   S01E02                   an episode (S01E02-E03 if it holds two)
 #   skip                     leave it out
@@ -45,8 +47,17 @@ pub fn render(
     shelf: &Shelf,
 ) -> String {
     let mut text = format!("# {}\n#\n{HELP}", shelf.folder);
+    let mut settled = earlier.clone();
+    for (disc, suggested) in discs.iter().zip(&suggestions.titles) {
+        for (title, suggestion) in disc.titles.iter().zip(suggested) {
+            settled
+                .entry((disc.folder.clone(), title.key.clone()))
+                .or_insert_with(|| suggestion.choice.clone());
+        }
+    }
     for (disc, suggested) in discs.iter().zip(&suggestions.titles) {
         let folder = root.join(&disc.folder);
+        let season = season_of(disc, discs, &settled);
         _ = write!(text, "\n\n[{}]\n", disc.folder);
         if folder.join("BDMV").is_dir() {
             _ = writeln!(
@@ -69,7 +80,7 @@ pub fn render(
                 if before.is_some_and(|before| *before != suggestion.choice) {
                     notes.clear();
                 }
-                if destination(shelf, choice, "mkv").is_some_and(|path| shelf.has(&path)) {
+                if destination(shelf, season, choice, "mkv").is_some_and(|path| shelf.has(&path)) {
                     notes.push(match choice {
                         Choice::Film { .. } => "The library has it as an MKV now".to_owned(),
                         _ => "Already in the library, so it won't be ripped again".to_owned(),
@@ -191,6 +202,26 @@ pub struct Item {
     pub from_iso: bool,
 }
 
+/// The season that a disc's extras belong to: the one in its name, or else that of the episodes
+/// on it, or else that of all the episodes. Nothing if that leaves it open.
+fn season_of(disc: &Disc, discs: &[Disc], choices: &Choices) -> Option<u32> {
+    let only_season = |discs: &[&Disc]| {
+        let mut found = BTreeSet::new();
+        for ((folder, _), choice) in choices {
+            if let Choice::Episode { season, .. } = choice
+                && discs.iter().any(|disc| disc.folder == *folder)
+            {
+                found.insert(*season);
+            }
+        }
+        found.first().copied().filter(|_| found.len() == 1)
+    };
+    disc.name
+        .season
+        .or_else(|| only_season(&[disc]))
+        .or_else(|| only_season(&discs.iter().collect::<Vec<_>>()))
+}
+
 /// What the choices amount to, or what still has to be settled first.
 pub fn resolve(discs: &[Disc], choices: &Choices, shelf: &Shelf) -> Result<Vec<Item>, Vec<String>> {
     let mut items: Vec<Item> = Vec::new();
@@ -199,6 +230,7 @@ pub fn resolve(discs: &[Disc], choices: &Choices, shelf: &Shelf) -> Result<Vec<I
     let mut unlabelled = 0;
     for (d, disc) in discs.iter().enumerate() {
         let choice = |key: &str| choices.get(&(disc.folder.clone(), key.to_owned()));
+        let season = season_of(disc, discs, choices);
         let films_here = disc
             .titles
             .iter()
@@ -229,7 +261,8 @@ pub fn resolve(discs: &[Disc], choices: &Choices, shelf: &Shelf) -> Result<Vec<I
                 Some(_) => false,
             };
             let extension = if from_iso { "iso" } else { "mkv" };
-            let path = choice(&title.key).and_then(|choice| destination(shelf, choice, extension));
+            let path =
+                choice(&title.key).and_then(|choice| destination(shelf, season, choice, extension));
             if let Some(path) = path {
                 items.push(Item {
                     disc: d,

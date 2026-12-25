@@ -30,6 +30,7 @@ cargo install --locked --path ~/Developer/disc-backup --root ~/.local
 1. In MakeMKV, back up each disc with "Decrypt video files" ticked, into `~/Movies/backup/` as
    `Title (Year) [UHD]`. Shows: `Title (Year) S01 Disc 01 [BD]`. Other words go before the bracket:
    `Title (Year) Special Features [BD]`, `Title (Year) Black and Chrome Edition [UHD]`.
+   A Blu-ray becomes a folder, and a DVD an `.iso` file: `Title (Year) [DVD].iso`.
 2. Run `disc add "Title (Year)"`.
 3. Copy the extras list from the disc's page on dvdcompare.net and press Enter, or type `s` to do without.
 4. Your editor opens a draft with a line per title on the discs. Settle every `?`, then save and close.
@@ -44,6 +45,12 @@ from the ISO, unless Infuse, which starts a disc's longest title, would start so
 If anything goes wrong, run the same command again: it keeps your answers and goes on from where it
 stopped. Backup folders are deleted at the very end, once the NAS has checked its copy of the ISO against
 the checksum. An ISO that's already on the NAS is never replaced. `--plan` stops after step 4.
+
+A show's extras go in the folder of the season their disc is from, as Jellyfin's documentation has it. To
+put one elsewhere, write the season in front: `Season 02/featurettes/Some Name`.
+
+DVDs have less to go on: titles have no file names, so copies on the same disc aren't recognized, and some
+menus will be a `?`. A DVD whose video is still copy-protected, or whose `.iso` is cut short, is refused.
 
 Photo galleries that last a second or two aren't found, because MakeMKV doesn't list them.
 
