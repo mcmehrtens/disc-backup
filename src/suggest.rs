@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::choice::{Choice, FilmAs};
-use crate::disc::{DiscName, Format, iso_name};
+use crate::disc::{self, DiscName, Format, iso_name};
 use crate::extras::Extra;
 use crate::makemkv::{Title, clock};
 
@@ -396,6 +396,47 @@ impl<'a> Work<'a> {
         }
     }
 
+    /// Sorts episodes the way they're meant to be watched.
+    fn in_playing_order(&self, candidates: &mut [(At, &Title)]) {
+        // Playlists are nearly always numbered in order, but the parts of a split one say nothing
+        // about where they go. Their video files do, if those are in order for all the others.
+        let clips_in_order: Vec<bool> = (0..self.discs.len())
+            .map(|disc| {
+                let mut whole: Vec<_> = candidates
+                    .iter()
+                    .filter(|((d, _), title)| *d == disc && !title.key.contains('('))
+                    .map(|(_, title)| (title.key.as_str(), title.clips.first()))
+                    .collect();
+                whole.sort_unstable();
+                whole.is_sorted_by_key(|(_, clip)| *clip)
+            })
+            .collect();
+        // Best of all is a playlist that plays all of them, because it has to do so in order.
+        let play_all: Vec<Option<&Title>> = (0..self.discs.len())
+            .map(|disc| {
+                let titles = &self.discs[disc].titles;
+                titles.iter().find(|all| {
+                    is_play_all(all, titles)
+                        && candidates
+                            .iter()
+                            .filter(|((d, _), _)| *d == disc)
+                            .all(|(_, title)| {
+                                title.clips.first().is_some_and(|c| all.clips.contains(c))
+                            })
+                })
+            })
+            .collect();
+        candidates.sort_by_key(|&((d, _), title)| {
+            let first = title.clips.first().copied();
+            let turn = play_all[d].and_then(|all| {
+                let turn = all.clips.iter().position(|clip| Some(*clip) == first)?;
+                u32::try_from(turn).ok()
+            });
+            let clip = first.filter(|_| clips_in_order[d]);
+            (d, turn, clip, title.key.clone())
+        });
+    }
+
     /// Numbers the episodes in disc order, going on from `next` in each season.
     fn episodes(&mut self, next: &dyn Fn(u32) -> u32, listed: &[Extra]) {
         let is_episode_like = |((d, _), title): &(At, &Title)| {
@@ -418,23 +459,7 @@ impl<'a> Work<'a> {
             // A pilot can run long; a bonus documentary usually runs short.
             title.seconds * 10 >= typical * 7 && title.seconds * 10 <= typical * 21
         });
-        // Playlists are nearly always numbered in order, but the parts of a split one say nothing
-        // about where they go. Their video files do, if those are in order for all the others.
-        let clips_in_order: Vec<bool> = (0..self.discs.len())
-            .map(|disc| {
-                let mut whole: Vec<_> = candidates
-                    .iter()
-                    .filter(|((d, _), title)| *d == disc && !title.key.contains('('))
-                    .map(|(_, title)| (title.key.as_str(), title.clips.first()))
-                    .collect();
-                whole.sort_unstable();
-                whole.is_sorted_by_key(|(_, clip)| *clip)
-            })
-            .collect();
-        candidates.sort_by_key(|&((d, _), title)| {
-            let clip = title.clips.first().copied().filter(|_| clips_in_order[d]);
-            (d, clip, title.key.clone())
-        });
+        self.in_playing_order(&mut candidates);
         // How much runtimes usually vary: seconds for a cartoon, minutes for some dramas.
         let mut gaps: Vec<_> = candidates
             .iter()
@@ -466,7 +491,8 @@ impl<'a> Work<'a> {
             }
             let name = &self.discs[at.0].name;
             let season = name.season.unwrap_or(1);
-            let from_start = name.number == Some(1) && name.detail.is_none();
+            let from_start =
+                name.number == Some(1) && name.detail.as_deref().is_none_or(disc::is_only_a_book);
             let counter = counters
                 .entry(season)
                 .or_insert_with(|| if from_start { 1 } else { next(season) });

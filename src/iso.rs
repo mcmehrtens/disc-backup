@@ -11,9 +11,10 @@ use std::time::{Duration, SystemTime};
 
 use anyhow::{Context, Result, bail};
 use sha2::{Digest, Sha256};
+use tempfile::TempDir;
 
 use crate::disc::Format;
-use crate::makemkv;
+use crate::makemkv::{self, Source};
 use crate::text::join_name;
 use crate::tools::Tools;
 
@@ -168,26 +169,73 @@ fn detach(device: &str) -> Result<()> {
     })
 }
 
-/// Does something with the files in an image, through macOS's own UDF driver.
-pub fn with_files<T>(image: &Path, look: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
-    let mount = tempfile::tempdir()?;
-    let attached = run(Command::new("hdiutil")
-        .args(["attach", "-readonly", "-nomount"])
-        .args(["-imagekey", "diskimage-class=CRawDiskImage"])
-        .arg(image))?;
-    let device = attached
-        .split_whitespace()
-        .next()
-        .with_context(|| format!("macOS didn't attach {}", image.display()))?;
-    let found = run(Command::new("mount")
-        .args(["-t", "udf", "-o", "rdonly,nobrowse", device])
-        .arg(mount.path()))
-    .and_then(|_| look(mount.path()));
-    if let Err(error) = detach(device) {
-        // Deleting the mount point now could take the Mac down.
-        _ = mount.keep();
-        return Err(error);
+/// An image whose files can be read, through macOS's own UDF driver.
+pub struct Mounted {
+    device: String,
+    folder: Option<TempDir>,
+}
+
+impl Mounted {
+    pub fn new(image: &Path) -> Result<Self> {
+        let folder = tempfile::tempdir()?;
+        let attached = run(Command::new("hdiutil")
+            .args(["attach", "-readonly", "-nomount"])
+            .args(["-imagekey", "diskimage-class=CRawDiskImage"])
+            .arg(image))?;
+        let device = attached
+            .split_whitespace()
+            .next()
+            .with_context(|| format!("macOS didn't attach {}", image.display()))?;
+        // Dropping this detaches it, if it can't be mounted.
+        let mounted = Self {
+            device: device.to_owned(),
+            folder: Some(folder),
+        };
+        run(Command::new("mount")
+            .args(["-t", "udf", "-o", "rdonly,nobrowse", device])
+            .arg(mounted.folder()))?;
+        Ok(mounted)
     }
+
+    /// Fails if an earlier, interrupted run or another program has the image open.
+    pub fn check_unused(image: &Path) -> Result<()> {
+        if let Some(device) = left_attached(image)? {
+            bail!(
+                "{} is open already. Run `hdiutil detach {device}`, then try again",
+                image.display()
+            );
+        }
+        Ok(())
+    }
+
+    pub fn folder(&self) -> &Path {
+        self.folder.as_ref().map_or(Path::new(""), TempDir::path)
+    }
+
+    fn close(&mut self) -> Result<()> {
+        let Some(folder) = self.folder.take() else {
+            return Ok(());
+        };
+        detach(&self.device).inspect_err(|_| {
+            // Deleting the mount point now could take the Mac down.
+            _ = folder.keep();
+        })
+    }
+}
+
+impl Drop for Mounted {
+    fn drop(&mut self) {
+        if let Err(error) = self.close() {
+            eprintln!("disc: {error:#}");
+        }
+    }
+}
+
+/// Does something with the files in an image.
+pub fn with_files<T>(image: &Path, look: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
+    let mut mounted = Mounted::new(image)?;
+    let found = look(mounted.folder());
+    mounted.close()?;
     found
 }
 
@@ -214,7 +262,7 @@ fn verify(folder: &Path, image: &Path, format: Format, tools: &Tools) -> Result<
             .args(["check", "--no-list"])
             .arg(image))?;
     }
-    makemkv::scan(image).context("MakeMKV can't read the ISO")?;
+    makemkv::scan(&Source::new(image)).context("MakeMKV can't read the ISO")?;
     Ok(())
 }
 
@@ -236,7 +284,7 @@ pub fn build(folder: &Path, format: Format, iso: &Path, tools: &Tools) -> Result
     if folder.is_file() {
         // It's an image of the disc already. On the same drive, this takes no time or space.
         fs::copy(folder, &partial)?;
-        makemkv::scan(&partial).context("MakeMKV can't read the ISO")?;
+        makemkv::scan(&Source::new(&partial)).context("MakeMKV can't read the ISO")?;
         fs::rename(&partial, iso)?;
         return Ok(());
     }

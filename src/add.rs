@@ -1,13 +1,16 @@
 //! `disc add`: from finished `MakeMKV` backups to a movie or show in the library.
 
 use std::collections::BTreeSet;
+use std::env;
 use std::fs;
+use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use anyhow::{Context, Result, bail};
 use clap::Args;
 use regex::Regex;
+use tempfile::TempDir;
 
 use crate::ask;
 use crate::case::Case;
@@ -15,9 +18,11 @@ use crate::disc::{DiscName, Format, backup_name, backup_path, check_backup};
 use crate::draft::{self, Choices, Item};
 use crate::dvd;
 use crate::extras::{self, Extra};
+use crate::iso::Mounted;
+use crate::known::{self, Videos};
 use crate::library::{self, Shelf};
-use crate::makemkv;
-use crate::nas::Nas;
+use crate::makemkv::{self, Source};
+use crate::nas::{Nas, media};
 use crate::ship::Job;
 use crate::state;
 use crate::suggest::{self, Disc, Library};
@@ -113,7 +118,8 @@ fn scan(root: &Path, backups: Vec<(String, DiscName)>) -> Result<Vec<Disc>> {
         name.check_format(format)
             .with_context(|| format!("can't use {folder}"))?;
         name.format = Some(format);
-        let mut titles = makemkv::scan(&path).with_context(|| format!("couldn't read {folder}"))?;
+        let mut titles = makemkv::scan(&Source::with_parts(&path)?)
+            .with_context(|| format!("couldn't read {folder}"))?;
         if format == Format::Dvd {
             dvd::correct_runtimes(&path, &mut titles);
         }
@@ -124,6 +130,53 @@ fn scan(root: &Path, backups: Vec<(String, DiscName)>) -> Result<Vec<Disc>> {
         });
     }
     Ok(discs)
+}
+
+/// The ISOs on the NAS, opened over the network so that they look like backups on this Mac.
+struct OnNas {
+    /// Links to the discs, under their names.
+    root: TempDir,
+    /// Closes them again in the end.
+    _open: Vec<Mounted>,
+}
+
+impl OnNas {
+    /// Opens the discs of one title, or returns nothing if the NAS has none.
+    fn open(nas: &Nas, title: &str) -> Result<Option<Self>> {
+        let list = nas.run(&format!("ls {}/backup", media()))?;
+        let isos: Vec<_> = list
+            .lines()
+            .filter_map(|file| Some((file, DiscName::parse(file.strip_suffix(".iso")?)?)))
+            .filter(|(_, name)| name.title.eq_ignore_ascii_case(title.trim()))
+            .collect();
+        if isos.is_empty() {
+            return Ok(None);
+        }
+        println!("There's no backup of it on this Mac, so this uses the ISOs on the NAS");
+        let share = env::var("DISC_SHARE").unwrap_or_else(|_| "/Volumes/media".to_owned());
+        let share = Path::new(&share).join("backup");
+        let root = tempfile::tempdir()?;
+        let mut open = Vec::new();
+        for (file, name) in isos {
+            let iso = share.join(file);
+            if !iso.is_file() {
+                bail!(
+                    "{} isn't there. Connect to the NAS's media folder in Finder, then try again",
+                    iso.display()
+                );
+            }
+            let stem = file.strip_suffix(".iso").unwrap_or(file);
+            if name.format == Some(Format::Dvd) {
+                symlink(iso, root.path().join(file))?;
+                continue;
+            }
+            Mounted::check_unused(&iso)?;
+            let disc = Mounted::new(&iso)?;
+            symlink(disc.folder(), root.path().join(stem))?;
+            open.push(disc);
+        }
+        Ok(Some(Self { root, _open: open }))
+    }
 }
 
 static TMDB: LazyLock<Regex> = LazyLock::new(|| pattern(r"themoviedb\.org/(movie|tv)/(\d+)"));
@@ -235,15 +288,16 @@ fn settle(draft: &Path, discs: &[Disc], shelf: &Shelf) -> Result<(Choices, Vec<I
     }
 }
 
-fn print_plan(items: &[Item], discs: &[Disc], shelf: &Shelf) {
+/// Says what will happen. `on_nas` are the ISOs that are there already.
+fn print_plan(items: &[Item], discs: &[Disc], shelf: &Shelf, on_nas: &BTreeSet<String>) {
     println!("\nFor the library:");
     let mut rips = 0;
     for item in items {
         let title = &discs[item.disc].titles[item.title];
-        let how = if item.from_iso {
-            "link to the ISO"
-        } else if shelf.has(&item.path) {
+        let how = if shelf.has(&item.path) {
             "already there"
+        } else if item.from_iso {
+            "link to the ISO"
         } else {
             rips += 1;
             "rip"
@@ -255,7 +309,18 @@ fn print_plan(items: &[Item], discs: &[Disc], shelf: &Shelf) {
             item.path
         );
     }
-    println!("{rips} to rip, and {} ISOs to make", discs.len());
+    println!("\nFull discs:");
+    let mut to_make = 0;
+    for iso in discs.iter().map(Disc::iso) {
+        let how = if on_nas.contains(&iso) {
+            "already there"
+        } else {
+            to_make += 1;
+            "make the ISO"
+        };
+        println!("  {how:<16}{:>8}  backup/{iso}", "");
+    }
+    println!("\n{rips} to rip, {to_make} ISOs to make");
 }
 
 /// Keeps what was decided in the form of a test, for `tests/cases/`.
@@ -278,11 +343,25 @@ fn save_case(state: &Path, case: &Case) -> Result<()> {
 }
 
 pub fn run(options: &Add) -> Result<()> {
-    let root = match &options.from {
+    let nas = Nas::find(&options.host);
+    let mut root = match &options.from {
         Some(folder) => folder.clone(),
         None => state::movies()?.join("backup"),
     };
-    let chosen = choose(backups(&root)?, options.title.as_deref(), &root)?;
+    let mut found = backups(&root)?;
+    let is_here = |title: &str| {
+        let mut names = found.iter().map(|(_, name)| &name.title);
+        names.any(|name| name.eq_ignore_ascii_case(title.trim()))
+    };
+    let on_nas = match options.title.as_deref() {
+        Some(title) if options.from.is_none() && !is_here(title) => OnNas::open(&nas, title)?,
+        _ => None,
+    };
+    if let Some(on_nas) = &on_nas {
+        on_nas.root.path().clone_into(&mut root);
+        found = backups(&root)?;
+    }
+    let chosen = choose(found, options.title.as_deref(), &root)?;
     let title = chosen
         .first()
         .map(|(_, name)| name.title.clone())
@@ -290,15 +369,18 @@ pub fn run(options: &Add) -> Result<()> {
     let state = state::folder()?.join(&title);
     fs::create_dir_all(&state)?;
 
-    let mut discs = scan(&root, chosen)?;
-    let nas = Nas::find(&options.host);
     let shelf = shelf(&nas, &title, &state)?;
+    let mut discs = scan(&root, chosen)?;
     suggest::sort_discs(&mut discs, shelf.library);
     let listed = listed_extras(options, &state)?;
 
-    let suggestions = suggest::suggest(&discs, shelf.library, &listed, &|season| {
+    let mut suggestions = suggest::suggest(&discs, shelf.library, &listed, &|season| {
         shelf.next_episode(season)
     });
+    let videos = Videos::read(&nas, &shelf)?;
+    let mut known = videos.find(&nas, shelf.library, &root, &discs)?;
+    videos.find_by_name(&mut known, &shelf, &discs, &suggestions);
+    known::apply(&known, &shelf, &discs, &mut suggestions);
     let earlier = earlier_choices(&state, &discs);
     let render = |choices: &Choices| draft::render(&root, &discs, &suggestions, choices, &shelf);
     let draft = state.join("draft.txt");
@@ -306,11 +388,14 @@ pub fn run(options: &Add) -> Result<()> {
     fs::write(&draft, render(&earlier))?;
 
     let (answers, items) = settle(&draft, &discs, &shelf)?;
-    print_plan(&items, &discs, &shelf);
+    let isos = nas.run(&format!("ls {}/backup", media()))?;
+    let isos = isos.lines().map(ToOwned::to_owned).collect();
+    print_plan(&items, &discs, &shelf, &isos);
     let case = Case {
         about: String::new(),
         shelf,
         discs,
+        known,
         list: fs::read_to_string(state.join("extras.txt"))?,
         answers,
         known_wrong: BTreeSet::new(),
@@ -328,6 +413,7 @@ pub fn run(options: &Add) -> Result<()> {
             discs: &case.discs,
             items: &items,
             root: &root,
+            from_nas: on_nas.is_some(),
             state: &state,
         };
         job.run()?;

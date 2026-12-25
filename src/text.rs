@@ -1,6 +1,7 @@
 //! Small helpers for text.
 
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use regex::Regex;
 
@@ -13,15 +14,21 @@ pub fn pattern(pattern: &str) -> Regex {
     Regex::new(pattern).expect("the pattern should be valid")
 }
 
+static Q_AND_A: LazyLock<Regex> = LazyLock::new(|| pattern(r"(?i)\bQ ?[&+] ?A\b"));
+static PLUS_AT_END: LazyLock<Regex> = LazyLock::new(|| pattern(r"(\w)\+(\s|$)"));
+
 /// Turns a title into a file name in the library's style: `Captain's Log: Part 1/2` becomes
 /// `Captains Log - Part 1-2`.
 pub fn file_name(title: &str) -> String {
+    let title = Q_AND_A.replace_all(title, "Q and A");
+    let title = PLUS_AT_END.replace_all(&title, "$1 Plus$2");
     let mut name = String::with_capacity(title.len());
     for c in title.chars() {
         match c {
             ':' => name.push_str(" - "),
+            '+' => name.push_str(" and "),
             '/' | '\\' | '|' => name.push('-'),
-            '\'' | '’' | '‘' | '"' | '“' | '”' | '?' | '*' | '<' | '>' => {}
+            '\'' | '’' | '‘' | '"' | '“' | '”' | '?' | '*' | '<' | '>' | '#' => {}
             '…' => name.push_str("..."),
             c if c.is_control() => name.push(' '),
             c => name.push(c),
@@ -60,6 +67,12 @@ mod tests {
             "Deeper Into the Desert - The Sounds of Dune"
         );
         assert_eq!(file_name("Captain’s Log"), "Captains Log");
+        assert_eq!(file_name("Trailer #1"), "Trailer 1");
+        assert_eq!(file_name("Q+A with the Cast"), "Q and A with the Cast");
+        assert_eq!(file_name("Cast Q&A"), "Cast Q and A");
+        assert_eq!(file_name("Sound + Vision"), "Sound and Vision");
+        assert_eq!(file_name("Disney+ Promo"), "Disney Plus Promo");
+        assert_eq!(file_name("Black & White"), "Black & White");
         assert_eq!(file_name("  Who's There? 1/2 "), "Whos There 1-2");
         assert_eq!(file_name("…and Then"), "and Then");
     }
