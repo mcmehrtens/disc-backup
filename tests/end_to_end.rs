@@ -172,6 +172,13 @@ fn a_new_movie() {
             .is_dir()
     );
 
+    // Rips lose their cover image before they get their name.
+    let covers = world.read("log/covers");
+    assert_eq!(
+        covers,
+        "title.mkv --delete-attachment name:cover.jpg\n".repeat(2)
+    );
+
     // Everything new got its permissions, without a password.
     let acl = world.read("log/acl");
     for name in [
@@ -590,4 +597,27 @@ fn it_goes_on_when_the_connection_dropped_mid_upload() {
     assert!(!said.contains("left as it is"), "it's our own: {said}");
     assert!(world.exists("nas/backup/Film (2024) [BD].iso"));
     assert!(!folder.exists());
+}
+
+#[test]
+fn a_cover_image_never_stops_a_rip() {
+    for (outcome, is_mentioned) in [("no-covers", false), ("covers-fail", true)] {
+        let world = World::new();
+        fake_disc(&world, "Film (2024) [UHD]", &TITLES);
+        world.write(&format!("log/{outcome}"), "");
+        let list = list(&world);
+        let (ok, said) = disc(
+            &world,
+            &["add", "--extras", &list],
+            "s|= ?.*|= trailers/Teaser|",
+            &format!("{LINK}Go ahead? => y"),
+        );
+        assert!(ok, "{said}");
+        assert_eq!(
+            said.contains("Kept the cover image"),
+            is_mentioned,
+            "{said}"
+        );
+        assert!(world.exists(&format!("nas/movies/{FILM}/trailers/Teaser.mkv")));
+    }
 }

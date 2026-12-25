@@ -21,6 +21,7 @@ real movie and a real show.
 ```
 git clone git@github.com:mcmehrtens/disc-backup.git ~/Developer/disc-backup
 fish ~/Developer/disc-backup/install.fish
+brew install ffmpeg mkvtoolnix
 brew install libbluray      # optional: bd_info validator
 cargo install --locked --path ~/Developer/disc-backup --root ~/.local
 ```

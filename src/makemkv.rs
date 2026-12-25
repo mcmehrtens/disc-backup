@@ -314,7 +314,26 @@ pub fn rip(source: &Source, title: &Title, to: &Path) -> Result<()> {
             messages.join("\n  ")
         );
     }
+    if let Err(error) = remove_cover(&file.path()) {
+        println!("Kept the cover image in this one, which does no harm: {error:#}");
+    }
     fs::rename(file.path(), to)?;
+    Ok(())
+}
+
+/// Removes the picture of the disc's cover that `MakeMKV` attaches on some discs. Jellyfin reads
+/// the whole video to get at it, and gives up after ten seconds. Only the file's header changes.
+fn remove_cover(file: &Path) -> Result<()> {
+    let output = Command::new("mkvpropedit")
+        .arg(file)
+        .args(["--delete-attachment", "name:cover.jpg"])
+        .output()
+        .context("couldn't run mkvpropedit; is mkvtoolnix installed?")?;
+    // 1 means that there was none.
+    if !matches!(output.status.code(), Some(0 | 1)) {
+        let said = String::from_utf8_lossy(&output.stdout);
+        bail!("{}", said.lines().last().unwrap_or("mkvpropedit failed"));
+    }
     Ok(())
 }
 

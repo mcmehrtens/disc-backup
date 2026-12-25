@@ -1,0 +1,6 @@
+#!/bin/sh
+# Notes what it was asked to do. Like the real one, 1 means that there was nothing to remove.
+echo "$(basename "$1") $2 $3" >>"$FAKE_LOG/covers"
+[ -e "$FAKE_LOG/no-covers" ] && echo "Warning: No attachment matched the spec." && exit 1
+[ -e "$FAKE_LOG/covers-fail" ] && echo "Error: It can't be written." && exit 2
+exit 0
