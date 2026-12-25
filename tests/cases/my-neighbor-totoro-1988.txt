@@ -1,0 +1,44 @@
+# A same-length extra that is a second shorter than the film.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: My Neighbor Totoro (1988) [tmdbid-8392]
+
+[disc My Neighbor Totoro (1988) [BD]]
+00001.mpls           |    0:18 |      6469632 |   1 | 3,4 | skip
+00200.mpls           | 1:26:27 |  26866470912 |  18 | 100,102,103 | film
+00200.mpls angle 2   | 1:26:27 |  26866483200 |  18 | 101,102,104 | skip
+00300.mpls           | 1:26:27 |   7188264960 |  17 | 16 | ? skip
+00303.mpls           |   28:53 |   5313318912 |   6 | 12 | featurettes/The Locations of Totoro
+00308.mpls           |    4:10 |    882788352 |   2 | 11 | extras/Textless Opening and Closing
+00309.mpls           |    0:55 |    160917504 |   2 | 15 | skip
+00006.m2ts           |    7:22 |   1559408640 |   0 | 6 | behind the scenes/Scoring Miyazaki
+00008.m2ts           |    5:43 |    235057152 |   0 | 8 | interviews/Behind the Microphone - Interviews with the English Dub Cast
+00009.m2ts           |    3:00 |    609318912 |   0 | 9 | behind the scenes/Creating My Neighbor Totoro
+00010.m2ts           |    4:25 |    922398720 |   0 | 10 | behind the scenes/Creating the Characters
+00013.m2ts           |    1:25 |    264972288 |   0 | 13 | ? skip
+00014.m2ts           |    1:58 |    394260480 |   0 | 14 | ? skip
+00105.m2ts           |    2:00 |    580392960 |   0 | 105 | ? skip
+
+[extras list]
+Featurettes:
+- "The Locations of Totoro" (28:53)
+Extras:
+- "Textless Opening and Closing" (4:10)
+Behind The Scenes:
+- "Scoring Miyazaki" (7:22)
+- "Creating My Neighbor Totoro" (3:00)
+- "Creating the Characters" (4:25)
+Interviews:
+- "Behind the Microphone - Interviews with the English Dub Cast" (5:43)
+
+[library]
+My Neighbor Totoro (1988) [tmdbid-8392]/My Neighbor Totoro (1988) [tmdbid-8392].mkv
+My Neighbor Totoro (1988) [tmdbid-8392]/featurettes/The Locations of Totoro.mkv
+My Neighbor Totoro (1988) [tmdbid-8392]/extras/Textless Opening and Closing.mkv
+My Neighbor Totoro (1988) [tmdbid-8392]/behind the scenes/Scoring Miyazaki.mkv
+My Neighbor Totoro (1988) [tmdbid-8392]/interviews/Behind the Microphone - Interviews with the English Dub Cast.mkv
+My Neighbor Totoro (1988) [tmdbid-8392]/behind the scenes/Creating My Neighbor Totoro.mkv
+My Neighbor Totoro (1988) [tmdbid-8392]/behind the scenes/Creating the Characters.mkv

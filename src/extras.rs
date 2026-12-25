@@ -61,15 +61,18 @@ impl Kind {
     fn from_words(line: &str) -> Option<Self> {
         let line = line.to_lowercase();
         let has = |words: &[&str]| words.iter().any(|word| line.contains(word));
+        // A heading that is simply a folder's name.
+        let bare = line.trim_end_matches(':').trim();
+        if let Some(kind) = Self::ALL.into_iter().find(|kind| kind.folder() == bare) {
+            return Some(kind);
+        }
         if has(&["trailer", "teaser", "tv spot"]) {
             Some(Self::Trailers)
-        } else if has(&[
-            "deleted",
-            "extended scene",
-            "alternate",
-            "outtake",
-            "gag reel",
-        ]) {
+        } else if has(&["gag reel", "outtake", "blooper", "gallery", "textless"]) {
+            Some(Self::Extras)
+        } else if has(&["additional scene"]) {
+            Some(Self::Scenes)
+        } else if has(&["deleted", "extended scene", "alternate"]) {
             Some(Self::DeletedScenes)
         } else if has(&["interview"]) {
             Some(Self::Interviews)
@@ -223,6 +226,24 @@ DISC TWO
         assert_eq!(runtime("Gallery - 12m 5s"), Some(725));
         assert_eq!(runtime("Gallery (1080p)"), None);
         assert_eq!(runtime("5 Featurettes (Dolby Digital 2.0)"), None);
+    }
+
+    #[test]
+    fn kinds_follow_the_library() {
+        assert_eq!(
+            list(
+                "\"Gag Reel\" (3:00)\n\"Concept Art\" gallery (1:00)\n\"Additional Scenes\" (25:01)\n\
+                 \"Lost\" deleted scene (2:00)\n\"The Making Of\" (9:00)\nOther:\n\"Soundtrack\" (38:40)"
+            ),
+            [
+                "180 extras/Gag Reel",
+                "60 extras/Concept Art",
+                "1501 scenes/Additional Scenes",
+                "120 deleted scenes/Lost",
+                "540 featurettes/The Making Of",
+                "2320 other/Soundtrack",
+            ]
+        );
     }
 
     #[test]

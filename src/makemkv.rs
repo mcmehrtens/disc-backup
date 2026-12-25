@@ -103,6 +103,17 @@ fn parse_titles(output: &str) -> Vec<Title> {
                 .insert(attribute, unquote(value));
         }
     }
+    // `MakeMKV` splits some playlists into several titles, as in `00008.mpls(1)`. The suffix is only
+    // needed then; on its own, as in `00214.mpls(13)`, it says nothing.
+    let mut sources: BTreeMap<(String, String), u32> = BTreeMap::new();
+    let source = |attributes: &BTreeMap<u32, String>| {
+        let text = |id| attributes.get(&id).cloned().unwrap_or_default();
+        let name = text(16).split('(').next().unwrap_or_default().to_owned();
+        (name, text(15))
+    };
+    for attributes in raw.values() {
+        *sources.entry(source(attributes)).or_default() += 1;
+    }
     raw.into_iter()
         .map(|(index, attributes)| {
             let text = |id| attributes.get(&id).map_or("", String::as_str);
@@ -111,9 +122,10 @@ fn parse_titles(output: &str) -> Vec<Title> {
             let angle = number(15).max(1);
             let mut key = if on_dvd {
                 format!("title {}", text(24))
+            } else if sources.get(&source(&attributes)).is_some_and(|&n| n > 1) {
+                text(16).to_owned()
             } else {
-                // Playlists can carry a suffix like `00214.mpls(13)`.
-                text(16).split('(').next().unwrap_or_default().to_owned()
+                source(&attributes).0
             };
             if angle > 1 {
                 key = format!("{key} angle {angle}");
@@ -301,6 +313,16 @@ TINFO:1,26,0,"76"
             message(r#"MSG:5036,260,1,"Copy complete. 1 titles saved.","Copy %1","1""#),
             Some("Copy complete. 1 titles saved.")
         );
+    }
+
+    #[test]
+    fn keeps_the_parts_of_a_split_playlist_apart() {
+        let titles = parse_titles(
+            "TINFO:0,16,0,\"00008.mpls(1)\"\nTINFO:1,16,0,\"00008.mpls(3)\"\n\
+             TINFO:2,16,0,\"00214.mpls(13)\"\n",
+        );
+        let keys: Vec<_> = titles.iter().map(|title| title.key.as_str()).collect();
+        assert_eq!(keys, ["00008.mpls(1)", "00008.mpls(3)", "00214.mpls"]);
     }
 
     #[test]

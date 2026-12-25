@@ -1,0 +1,92 @@
+# Extras that are 2 seconds apart.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Dune (2021) [tmdbid-438631]
+
+[disc Dune (2021) [UHD]]
+00053.mpls           |    0:50 |     84750336 |   5 | 10 | skip
+00054.mpls           |    0:30 |     54147072 |   3 | 12 | skip
+00055.mpls           |    5:40 |    627671040 |  34 | 4 | ? skip
+00120.mpls           |    1:50 |    652216320 |   3 | 9 | ? skip
+00800.mpls           | 2:35:26 |  95367972864 |  18 | 14 | film
+00000.m2ts           |    0:19 |     23715840 |   0 | 0 | skip
+00001.m2ts           |    0:20 |     59947008 |   0 | 1 | skip
+00004.m2ts           |    5:40 |    627671040 |   0 | 4 | skip
+00006.m2ts           |    0:10 |       860160 |   0 | 6 | skip
+00007.m2ts           |    0:30 |     33681408 |   0 | 7 | skip
+00009.m2ts           |    1:50 |    652216320 |   0 | 9 | skip
+00010.m2ts           |    0:50 |     84750336 |   0 | 10 | skip
+00011.m2ts           |    0:12 |    100718592 |   0 | 11 | skip
+00012.m2ts           |    0:30 |     54147072 |   0 | 12 | skip
+00014.m2ts           | 2:35:26 |  95367972864 |   0 | 14 | skip
+
+[disc Dune (2021) [BD]]
+00053.mpls           |    0:50 |     53932032 |   5 | 1073 | skip
+00054.mpls           |    0:29 |     35948544 |   3 | 1071 | skip
+00055.mpls           |    5:40 |    178225152 |  34 | 1072 | skip
+00120.mpls           |    0:10 |     11157504 |   5 | 1231,1236 | skip
+00120.mpls(1)        |    5:31 |    790622208 |   4 | 1232,1233,1234 | ? skip
+00140.mpls           |    1:50 |    120158208 |   2 | 1235 | skip
+00201.mpls           |   10:27 |   1037764608 |   5 | 1237,1238,1239,1240,1241 | featurettes/Filmbooks
+00207.mpls           |   12:24 |   1261750272 |   3 | 1242,1243,1244 | featurettes/Inside Dune
+00301.mpls           |   10:27 |   1037764608 |   5 | 1237,1238,1239,1240,1241 | skip
+00307.mpls           |   12:24 |   1261750272 |   3 | 1242,1243,1244 | skip
+00800.mpls           | 2:35:26 |  39562432512 |  18 | 1218 | skip
+00801.mpls           | 2:35:26 |  39562432512 |  18 | 1218 | skip
+01310.mpls           |    1:50 |    264376320 |   2 | 1232 | ? skip
+01007.m2ts           |    0:13 |     46516224 |   0 | 1007 | skip
+01065.m2ts           |    0:19 |     14751744 |   0 | 1065 | skip
+01070.m2ts           |    0:23 |     29712384 |   0 | 1070 | skip
+01074.m2ts           |    0:10 |       196608 |   0 | 1074 | skip
+01086.m2ts           |    0:10 |       196608 |   0 | 1086 | skip
+01218.m2ts           | 2:35:26 |  39562432512 |   0 | 1218 | skip
+01223.m2ts           |    2:02 |      7520256 |   0 | 1223 | skip
+01224.m2ts           |    2:02 |      7796736 |   0 | 1224 | skip
+01225.m2ts           |    2:02 |      7790592 |   0 | 1225 | skip
+01227.m2ts           |    8:12 |    842213376 |   0 | 1227 | featurettes/The Royal Houses
+01233.m2ts           |    1:50 |    264450048 |   0 | 1233 | skip
+01234.m2ts           |    1:50 |    261795840 |   0 | 1234 | skip
+01237.m2ts           |    2:08 |    211722240 |   0 | 1237 | skip
+01238.m2ts           |    1:51 |    185180160 |   0 | 1238 | skip
+01239.m2ts           |    2:23 |    236875776 |   0 | 1239 | skip
+01240.m2ts           |    2:12 |    220403712 |   0 | 1240 | skip
+01241.m2ts           |    1:51 |    183582720 |   0 | 1241 | skip
+01242.m2ts           |    5:07 |    522362880 |   0 | 1242 | skip
+01243.m2ts           |    3:12 |    328384512 |   0 | 1243 | skip
+01244.m2ts           |    4:04 |    411002880 |   0 | 1244 | skip
+01245.m2ts           |    6:26 |    651104256 |   0 | 1245 | featurettes/Building the Ancient Future
+01246.m2ts           |    4:50 |    482985984 |   0 | 1246 | featurettes/My Desert My Dune
+01247.m2ts           |    5:38 |    567392256 |   0 | 1247 | ? featurettes/Constructing the Ornithopters
+01248.m2ts           |    5:40 |    578205696 |   0 | 1248 | ? featurettes/Designing the Sandworm
+01249.m2ts           |    5:00 |    506019840 |   0 | 1249 | featurettes/Beware the Baron
+01250.m2ts           |    2:52 |    303169536 |   0 | 1250 | featurettes/Wardrobe From Another World
+01251.m2ts           |   11:12 |   1133936640 |   0 | 1251 | featurettes/A New Soundscape
+
+[extras list]
+Featurettes:
+- "Filmbooks" (10:27)
+- "Inside Dune" (12:24)
+- "The Royal Houses" (8:12)
+- "Building the Ancient Future" (6:26)
+- "My Desert My Dune" (4:50)
+- "Constructing the Ornithopters" (5:38)
+- "Designing the Sandworm" (5:40)
+- "Beware the Baron" (5:00)
+- "Wardrobe From Another World" (2:52)
+- "A New Soundscape" (11:12)
+
+[library]
+Dune (2021) [tmdbid-438631]/Dune (2021) [tmdbid-438631].iso -> Dune (2021) [UHD].iso
+Dune (2021) [tmdbid-438631]/featurettes/Filmbooks.mkv
+Dune (2021) [tmdbid-438631]/featurettes/Inside Dune.mkv
+Dune (2021) [tmdbid-438631]/featurettes/The Royal Houses.mkv
+Dune (2021) [tmdbid-438631]/featurettes/Building the Ancient Future.mkv
+Dune (2021) [tmdbid-438631]/featurettes/My Desert My Dune.mkv
+Dune (2021) [tmdbid-438631]/featurettes/Constructing the Ornithopters.mkv
+Dune (2021) [tmdbid-438631]/featurettes/Designing the Sandworm.mkv
+Dune (2021) [tmdbid-438631]/featurettes/Beware the Baron.mkv
+Dune (2021) [tmdbid-438631]/featurettes/Wardrobe From Another World.mkv
+Dune (2021) [tmdbid-438631]/featurettes/A New Soundscape.mkv

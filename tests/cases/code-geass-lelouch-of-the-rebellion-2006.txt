@@ -1,0 +1,431 @@
+# A playlist that MakeMKV splits, and an episode that only exists as one of its parts.
+# Also a play-all of listed extras, a shorter finale, and songs of the same length on two discs.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: shows
+folder: Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]
+
+[disc Code Geass - Lelouch of the Rebellion (2006) S01 Disc 01 [BD]]
+00008.mpls           | 2:49:06 |  49158899712 |  41 | 14,15,16,17,18,19,20,25 | skip
+00009.mpls           |   24:09 |   7159087104 |   5 | 14 | S01E01
+00010.mpls           |   24:09 |   6873569280 |   6 | 15 | S01E02
+00011.mpls           |   24:09 |   6842333184 |   6 | 16 | S01E03
+00012.mpls           |   24:09 |   7185991680 |   6 | 17 | S01E04
+00013.mpls           |   24:09 |   7111225344 |   6 | 18 | S01E05
+00014.mpls           |   24:09 |   6967339008 |   6 | 19 | S01E06
+00015.mpls           |   24:09 |   7018807296 |   6 | 20 | S01E07
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00006.m2ts           |    0:10 |     15298560 |   0 | 6 | skip
+00008.m2ts           |    1:00 |    148162560 |   0 | 8 | ? skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8288256 |   0 | 36 | skip
+00037.m2ts           |    0:10 |      8288256 |   0 | 37 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Code Geass - Lelouch of the Rebellion (2006) S01 Disc 02]
+00008.mpls           | 2:49:06 |  49451040768 |  42 | 14,15,16,17,18,19,20,25 | skip
+00009.mpls           |   24:09 |   7203956736 |   6 | 14 | S01E08
+00010.mpls           |   24:09 |   6833620992 |   6 | 15 | S01E09
+00011.mpls           |   24:09 |   7029387264 |   6 | 16 | S01E10
+00012.mpls           |   24:09 |   7308933120 |   6 | 17 | S01E11
+00013.mpls           |   24:09 |   6866479104 |   6 | 18 | S01E12
+00014.mpls           |   24:09 |   7002402816 |   6 | 19 | S01E13
+00015.mpls           |   24:09 |   7205713920 |   6 | 20 | S01E14
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00006.m2ts           |    0:10 |     15298560 |   0 | 6 | skip
+00008.m2ts           |    1:00 |    148162560 |   0 | 8 | skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8288256 |   0 | 36 | skip
+00037.m2ts           |    0:10 |      8288256 |   0 | 37 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Code Geass - Lelouch of the Rebellion (2006) S01 Disc 03]
+00008.mpls           | 2:49:06 |  49059078144 |  42 | 14,15,16,17,18,19,20,25 | skip
+00009.mpls           |   24:09 |   6732754944 |   6 | 14 | S01E15
+00010.mpls           |   24:09 |   6839900160 |   6 | 15 | S01E16
+00011.mpls           |   24:09 |   6841393152 |   6 | 16 | S01E17
+00012.mpls           |   24:09 |   6942474240 |   6 | 17 | S01E18
+00013.mpls           |   24:09 |   7365414912 |   6 | 18 | S01E19
+00014.mpls           |   24:09 |   7046565888 |   6 | 19 | S01E20
+00015.mpls           |   24:09 |   7290028032 |   6 | 20 | S01E21
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00006.m2ts           |    0:10 |     15298560 |   0 | 6 | skip
+00008.m2ts           |    1:00 |    148162560 |   0 | 8 | skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8288256 |   0 | 36 | skip
+00037.m2ts           |    0:10 |      8288256 |   0 | 37 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Code Geass - Lelouch of the Rebellion (2006) S01 Disc 04]
+00008.mpls           | 1:34:47 |  29143228416 |  22 | 14,15,16,17,25 | skip
+00009.mpls           |   24:09 |   7403538432 |   6 | 14 | S01E22
+00010.mpls           |   24:09 |   7437821952 |   6 | 15 | S01E23
+00011.mpls           |   24:09 |   7404183552 |   6 | 16 | S01E24
+00012.mpls           |   22:18 |   6897137664 |   4 | 17 | S01E25
+00013.mpls           |    3:18 |    913797120 |   2 | 18 | ? skip
+00014.mpls           |    1:51 |    516900864 |   2 | 19 | ? skip
+00021.mpls           |    7:47 |   1114324992 |   5 | 26,27,30,31,32 | ? skip
+00031.mpls           |   38:18 |   9301880832 |   9 | 36,37,38,39,40,41,42,43,44 | ? skip
+00041.mpls           |    3:18 |    914343936 |   2 | 18,25 | skip
+00042.mpls           |    1:51 |    517447680 |   2 | 19,25 | skip
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00006.m2ts           |    0:10 |     15298560 |   0 | 6 | skip
+00008.m2ts           |    1:00 |    148162560 |   0 | 8 | skip
+00027.m2ts           |    2:06 |    300632064 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    1:09 |    165500928 |   0 | 30 | skip
+00031.m2ts           |    1:06 |    159553536 |   0 | 31 | skip
+00032.m2ts           |    1:48 |    259442688 |   0 | 32 | skip
+00033.m2ts           |    0:41 |     34136064 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    4:05 |    994916352 |   0 | 36 | featurettes/Episode 1
+00037.m2ts           |    4:23 |   1065971712 |   0 | 37 | ? featurettes/Turn 12.31
+00038.m2ts           |    3:36 |    877160448 |   0 | 38 | featurettes/Stage 4.33
+00039.m2ts           |    4:02 |    983285760 |   0 | 39 | featurettes/Stage 6.75
+00040.m2ts           |    5:23 |   1312327680 |   0 | 40 | ? featurettes/Turn 25.01
+00041.m2ts           |    4:12 |   1009373184 |   0 | 41 | featurettes/Turn 0.923
+00042.m2ts           |    3:09 |    768798720 |   0 | 42 | featurettes/Stage 9.75
+00043.m2ts           |    3:52 |    941807616 |   0 | 43 | featurettes/Stage 22.25
+00044.m2ts           |    5:34 |   1348239360 |   0 | 44 | featurettes/Stage 23.95
+00045.m2ts           |    7:56 |   1608474624 |   0 | 45 | interviews/Johnny Yong Bosch
+00047.m2ts           |    7:21 |   1502312448 |   0 | 47 | interviews/Yuri Lowenthal
+00048.m2ts           |    6:16 |   1271040000 |   0 | 48 | interviews/Kate Higgins
+00049.m2ts           |    5:11 |   1055354880 |   0 | 49 | interviews/Karen Strassman
+00050.m2ts           |    1:32 |    349483008 |   0 | 50 | ? extras/Colors Version 2
+00051.m2ts           |    1:32 |    349483008 |   0 | 51 | ? extras/02
+00052.m2ts           |    1:32 |    349421568 |   0 | 52 | ? extras/Colors Version 1
+00053.m2ts           |    1:32 |    349532160 |   0 | 53 | ? extras/Kaidokufunou Version 2
+00054.m2ts           |    1:33 |    353034240 |   0 | 54 | ? extras/World End Version 2
+00055.m2ts           |    1:32 |    349759488 |   0 | 55 | ? extras/Kaidokufunou Version 1
+00056.m2ts           |    1:32 |    348991488 |   0 | 56 | ? extras/Hitomi no Tsubasa
+00060.m2ts           |    1:31 |    237705216 |   0 | 60 | ? extras/Mosaic Kakera Version 2
+
+[disc Code Geass - Lelouch of the Rebellion (2006) S02 Disc 01 [BD]]
+00008.mpls(1)        |   48:16 |  13669847040 |  12 | 15,16 | skip
+00008.mpls(3)        |   24:08 |   6842118144 |   6 | 18 | S02E05
+00008.mpls(5)        |   24:08 |   6825615360 |   6 | 20,25 | skip
+00009.mpls           |   24:08 |   7265777664 |   6 | 14 | S02E01
+00010.mpls           |   24:08 |   6858768384 |   6 | 15 | S02E02
+00011.mpls           |   24:08 |   6811078656 |   6 | 16 | S02E03
+00012.mpls           |   24:08 |   7229392896 |   6 | 17 | S02E04
+00014.mpls           |   24:08 |   7270262784 |   6 | 19 | S02E06
+00015.mpls           |   24:08 |   6825068544 |   6 | 20 | S02E07
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00006.m2ts           |    0:10 |     15298560 |   0 | 6 | skip
+00008.m2ts           |    1:03 |    154257408 |   0 | 8 | ? skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8288256 |   0 | 36 | skip
+00037.m2ts           |    0:10 |      8288256 |   0 | 37 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Code Geass - Lelouch of the Rebellion (2006) S02 Disc 02 [BD]]
+00008.mpls           | 2:48:59 |  48557801472 |  42 | 14,15,16,17,18,19,20,25 | skip
+00009.mpls           |   24:08 |   7237496832 |   6 | 14 | S02E08
+00010.mpls           |   24:08 |   6839758848 |   6 | 15 | S02E09
+00011.mpls           |   24:08 |   6866847744 |   6 | 16 | S02E10
+00012.mpls           |   24:08 |   6856876032 |   6 | 17 | S02E11
+00013.mpls           |   24:08 |   7232022528 |   6 | 18 | S02E12
+00014.mpls           |   24:08 |   6746087424 |   6 | 19 | S02E13
+00015.mpls           |   24:08 |   6778165248 |   6 | 20 | S02E14
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00006.m2ts           |    0:10 |     15298560 |   0 | 6 | skip
+00008.m2ts           |    1:03 |    154257408 |   0 | 8 | skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8288256 |   0 | 36 | skip
+00037.m2ts           |    0:10 |      8288256 |   0 | 37 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Code Geass - Lelouch of the Rebellion (2006) S02 Disc 03 [BD]]
+00008.mpls           | 2:48:59 |  48634859520 |  42 | 14,15,16,17,18,19,20,25 | skip
+00009.mpls           |   24:08 |   7178852352 |   6 | 14 | S02E15
+00010.mpls           |   24:08 |   6734948352 |   6 | 15 | S02E16
+00011.mpls           |   24:08 |   6767271936 |   6 | 16 | S02E17
+00012.mpls           |   24:08 |   6797924352 |   6 | 17 | S02E18
+00013.mpls           |   24:08 |   7190077440 |   6 | 18 | S02E19
+00014.mpls           |   24:08 |   6759647232 |   6 | 19 | S02E20
+00015.mpls           |   24:08 |   7205591040 |   6 | 20 | S02E21
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00006.m2ts           |    0:10 |     15298560 |   0 | 6 | skip
+00008.m2ts           |    1:03 |    154257408 |   0 | 8 | skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8288256 |   0 | 36 | skip
+00037.m2ts           |    0:10 |      8288256 |   0 | 37 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Code Geass - Lelouch of the Rebellion (2006) S02 Disc 04 [BD]]
+00008.mpls           | 1:36:24 |  28816883712 |  23 | 14,15,16,17,25 | skip
+00009.mpls           |   24:08 |   6967683072 |   6 | 14 | S02E22
+00010.mpls           |   24:08 |   7015163904 |   6 | 15 | S02E23
+00011.mpls           |   24:08 |   6981113856 |   6 | 16 | S02E24
+00012.mpls           |   23:58 |   7852376064 |   5 | 17 | S02E25
+00021.mpls           |    9:20 |   1334550528 |   7 | 26,27,60,61,62,63,64 | ? skip
+00026.mpls           |   12:22 |   1487947776 |   9 | 32,33,34,35,47,48,49,50,51 | featurettes/Extra Flash - Baba Theater Redux
+00033.mpls           |   58:45 |  13382338560 |  10 | 39,40,41,42,43,44,45,28,29,30 | ? skip
+00046.mpls           |    6:02 |   1472735232 |   2 | 52 | featurettes/Broadcast Version of Next Turn 1-24
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00006.m2ts           |    0:10 |     15298560 |   0 | 6 | skip
+00008.m2ts           |    1:03 |    154263552 |   0 | 8 | ? skip
+00028.m2ts           |    5:03 |   1149806592 |   0 | 28 | featurettes/Turn 19.02
+00029.m2ts           |    6:21 |   1447514112 |   0 | 29 | featurettes/Turn 22.05
+00030.m2ts           |    5:23 |   1225488384 |   0 | 30 | ? featurettes/Stage 8.75
+00032.m2ts           |    0:42 |     43726848 |   0 | 32 | skip
+00033.m2ts           |    1:06 |     71147520 |   0 | 33 | skip
+00034.m2ts           |    1:07 |    114210816 |   0 | 34 | skip
+00035.m2ts           |    1:14 |    113664000 |   0 | 35 | skip
+00039.m2ts           |    4:11 |    954329088 |   0 | 39 | featurettes/Stage 9.33
+00040.m2ts           |    5:52 |   1338390528 |   0 | 40 | featurettes/Turn 0.56
+00041.m2ts           |    5:08 |   1169639424 |   0 | 41 | featurettes/Turn 7.19
+00042.m2ts           |    6:13 |   1418102784 |   0 | 42 | featurettes/Turn 9.34
+00043.m2ts           |   11:18 |   2577801216 |   0 | 43 | featurettes/Turn 12.06
+00044.m2ts           |    4:50 |   1101944832 |   0 | 44 | featurettes/Turn 12.59
+00045.m2ts           |    4:23 |    999321600 |   0 | 45 | ? featurettes/Stage 3.25
+00047.m2ts           |    1:04 |    192098304 |   0 | 47 | skip
+00048.m2ts           |    1:11 |    243523584 |   0 | 48 | skip
+00049.m2ts           |    1:36 |    293498880 |   0 | 49 | ? skip
+00050.m2ts           |    1:28 |    195710976 |   0 | 50 | ? skip
+00051.m2ts           |    2:49 |    220366848 |   0 | 51 | skip
+00053.m2ts           |    1:32 |    349083648 |   0 | 53 | ? extras/Yukyou Seishun Ka
+00054.m2ts           |    1:32 |    348954624 |   0 | 54 | ? extras/World End Version 1
+00055.m2ts           |    1:32 |    349022208 |   0 | 55 | ? extras/Mosaic Kakera Version 1
+00056.m2ts           |    1:35 |    361101312 |   0 | 56 | ? extras/Shiawase Neiro
+00057.m2ts           |    1:35 |    361285632 |   0 | 57 | ? extras/Waga Routashi Aku no Hana Version 2
+00058.m2ts           |    1:35 |    355356672 |   0 | 58 | ? extras/Waga Routashi Aku no Hana Version 1
+00059.m2ts           |    1:28 |    210149376 |   0 | 59 | ? trailers/U.S. Trailer
+
+[extras list]
+Featurettes:
+- "Episode 1" (4:05)
+- "Turn 12.31" (4:23)
+- "Stage 4.33" (3:36)
+- "Stage 6.75" (4:02)
+- "Turn 25.01" (5:23)
+- "Turn 0.923" (4:12)
+- "Stage 9.75" (3:09)
+- "Stage 22.25" (3:52)
+- "Stage 23.95" (5:34)
+- "Extra Flash - Baba Theater Redux" (12:22)
+- "Broadcast Version of Next Turn 1-24" (6:02)
+- "Turn 19.02" (5:03)
+- "Turn 22.05" (6:21)
+- "Stage 8.75" (5:23)
+- "Stage 9.33" (4:11)
+- "Turn 0.56" (5:52)
+- "Turn 7.19" (5:08)
+- "Turn 9.34" (6:13)
+- "Turn 12.06" (11:18)
+- "Turn 12.59" (4:50)
+- "Stage 3.25" (4:23)
+Interviews:
+- "Johnny Yong Bosch" (7:56)
+- "Yuri Lowenthal" (7:21)
+- "Kate Higgins" (6:16)
+- "Karen Strassman" (5:11)
+Extras:
+- "Colors Version 2" (1:32)
+- "02" (1:32)
+- "Colors Version 1" (1:32)
+- "Kaidokufunou Version 2" (1:32)
+- "World End Version 2" (1:33)
+- "Kaidokufunou Version 1" (1:32)
+- "Hitomi no Tsubasa" (1:32)
+- "Mosaic Kakera Version 2" (1:31)
+- "Yukyou Seishun Ka" (1:32)
+- "World End Version 1" (1:32)
+- "Mosaic Kakera Version 1" (1:32)
+- "Shiawase Neiro" (1:35)
+- "Waga Routashi Aku no Hana Version 2" (1:35)
+- "Waga Routashi Aku no Hana Version 1" (1:35)
+Trailers:
+- "U.S. Trailer" (1:28)
+
+[library]
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E01.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E02.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E03.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E04.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E05.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E06.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E07.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E08.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E09.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E10.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E11.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E12.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E13.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E14.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E15.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E16.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E17.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E18.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E19.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E20.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E21.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E22.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E23.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E24.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E25.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Episode 1.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 12.31.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Stage 4.33.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Stage 6.75.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 25.01.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 0.923.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Stage 9.75.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Stage 22.25.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Stage 23.95.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/interviews/Johnny Yong Bosch.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/interviews/Yuri Lowenthal.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/interviews/Kate Higgins.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/interviews/Karen Strassman.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Colors Version 2.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/02.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Colors Version 1.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Kaidokufunou Version 2.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/World End Version 2.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Kaidokufunou Version 1.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Hitomi no Tsubasa.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Mosaic Kakera Version 2.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E05.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E01.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E02.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E03.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E04.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E06.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E07.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E08.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E09.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E10.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E11.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E12.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E13.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E14.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E15.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E16.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E17.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E18.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E19.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E20.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E21.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E22.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E23.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E24.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E25.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Extra Flash - Baba Theater Redux.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Broadcast Version of Next Turn 1-24.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 19.02.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 22.05.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Stage 8.75.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Stage 9.33.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 0.56.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 7.19.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 9.34.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 12.06.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Turn 12.59.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/featurettes/Stage 3.25.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Yukyou Seishun Ka.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/World End Version 1.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Mosaic Kakera Version 1.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Shiawase Neiro.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Waga Routashi Aku no Hana Version 2.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/extras/Waga Routashi Aku no Hana Version 1.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 00/trailers/U.S. Trailer.mkv

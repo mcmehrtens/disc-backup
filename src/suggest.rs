@@ -112,6 +112,17 @@ fn clip_set(title: &Title) -> BTreeSet<u32> {
     title.clips.iter().copied().collect()
 }
 
+/// Whether two titles show the same thing. One may have a logo of a split second added.
+fn same_video(a: &Title, b: &Title) -> bool {
+    let (a_clips, b_clips) = (clip_set(a), clip_set(b));
+    !a_clips.is_empty()
+        && !b_clips.is_empty()
+        && (a.clips == b.clips
+            || a.angle == b.angle
+                && a.seconds.abs_diff(b.seconds) <= 1
+                && (a_clips.is_subset(&b_clips) || b_clips.is_subset(&a_clips)))
+}
+
 /// Strings together other titles that can also be played one by one.
 fn is_play_all(title: &Title, titles: &[Title]) -> bool {
     let clips = clip_set(title);
@@ -125,6 +136,20 @@ fn is_play_all(title: &Title, titles: &[Title]) -> bool {
         .collect();
     let covered: u32 = parts.iter().map(|part| part.seconds).sum();
     parts.len() >= 2 && covered.saturating_mul(5) >= title.seconds.saturating_mul(4)
+}
+
+/// Strings together video files that are on the list as extras of their own.
+fn strings_extras_together(title: &Title, titles: &[Title], listed: &[Extra]) -> bool {
+    let clips = clip_set(title);
+    let pieces = titles.iter().filter(|piece| {
+        piece.is_bare_clip()
+            && piece.seconds >= SHORT_SECONDS
+            && clip_set(piece).is_subset(&clips)
+            && listed
+                .iter()
+                .any(|extra| extra.seconds.abs_diff(piece.seconds) <= CLOSE_SECONDS)
+    });
+    pieces.count() >= 2
 }
 
 /// Whether two film-length titles are different versions, rather than the same one with, say,
@@ -269,10 +294,11 @@ impl<'a> Work<'a> {
     fn repeats(&mut self) {
         for (d, disc) in self.discs.iter().enumerate() {
             for (t, title) in disc.titles.iter().enumerate() {
+                // Playlists before bare clips, and whole ones before parts of a split one.
+                let rank =
+                    |t: usize, title: &Title| (title.is_bare_clip(), title.key.contains('('), t);
                 let same = disc.titles.iter().enumerate().find(|&(o, other)| {
-                    let first = (!other.is_bare_clip() && title.is_bare_clip())
-                        || (other.is_bare_clip() == title.is_bare_clip() && o < t);
-                    first && !title.clips.is_empty() && other.clips == title.clips
+                    rank(o, other) < rank(t, title) && !is_loop(other) && same_video(title, other)
                 });
                 let suggestion = if is_loop(title) {
                     Suggestion::minor("Repeats the same video, so it's a menu")
@@ -367,11 +393,12 @@ impl<'a> Work<'a> {
     }
 
     /// Numbers the episodes in disc order, going on from `next` in each season.
-    fn episodes(&mut self, next: &dyn Fn(u32) -> u32) {
+    fn episodes(&mut self, next: &dyn Fn(u32) -> u32, listed: &[Extra]) {
         let is_episode_like = |((d, _), title): &(At, &Title)| {
             !title.is_bare_clip()
                 && title.seconds >= 10 * 60
                 && !is_play_all(title, &self.discs[*d].titles)
+                && !strings_extras_together(title, &self.discs[*d].titles, listed)
                 && !self.discs[..*d]
                     .iter()
                     .any(|disc| disc.name.is_sibling_of(&self.discs[*d].name))
@@ -387,7 +414,23 @@ impl<'a> Work<'a> {
             // A pilot can run long; a bonus documentary usually runs short.
             title.seconds * 10 >= typical * 7 && title.seconds * 10 <= typical * 21
         });
-        candidates.sort_by_key(|&((d, _), title)| (d, title.key.clone()));
+        // Playlists are nearly always numbered in order, but the parts of a split one say nothing
+        // about where they go. Their video files do, if those are in order for all the others.
+        let clips_in_order: Vec<bool> = (0..self.discs.len())
+            .map(|disc| {
+                let mut whole: Vec<_> = candidates
+                    .iter()
+                    .filter(|((d, _), title)| *d == disc && !title.key.contains('('))
+                    .map(|(_, title)| (title.key.as_str(), title.clips.first()))
+                    .collect();
+                whole.sort_unstable();
+                whole.is_sorted_by_key(|(_, clip)| *clip)
+            })
+            .collect();
+        candidates.sort_by_key(|&((d, _), title)| {
+            let clip = title.clips.first().copied().filter(|_| clips_in_order[d]);
+            (d, clip, title.key.clone())
+        });
         // How much runtimes usually vary: seconds for a cartoon, minutes for some dramas.
         let mut gaps: Vec<_> = candidates
             .iter()
@@ -395,11 +438,12 @@ impl<'a> Work<'a> {
             .collect();
         gaps.sort_unstable();
         let usual_gap = gaps.get(gaps.len() / 2).copied().unwrap_or_default();
-        let shortest = typical.saturating_sub((usual_gap * 6).max(90));
+        let shortest = typical.saturating_sub((usual_gap * 6).max(typical / 10));
 
         let mut counters: BTreeMap<u32, u32> = BTreeMap::new();
         for (at, title) in candidates {
-            if title.seconds < shortest {
+            let strung_together = title.clips.len() >= 4 && title.seconds * 10 >= typical * 13;
+            if title.seconds < shortest || strung_together {
                 // Counting it as an episode would throw off all the numbers after it.
                 self.done.insert(
                     at,
@@ -441,9 +485,31 @@ impl<'a> Work<'a> {
     }
 
     /// Copies of what's on an earlier disc: a set's Blu-ray repeats most of its 4K disc.
-    fn copies(&mut self) {
+    fn copies(&mut self, listed: &[Extra]) {
         let mut used: BTreeSet<At> = BTreeSet::new();
-        for (at, title) in self.open() {
+        let open = self.open();
+        // The one listed extra that a title can be, if no other on its disc could be it.
+        let listed_as = |disc: usize, title: &Title| {
+            let close = |a: u32, b: u32| a.abs_diff(b) <= CLOSE_SECONDS;
+            let mut fits = (0..listed.len()).filter(|&l| close(listed[l].seconds, title.seconds));
+            let only = fits.next().filter(|_| fits.next().is_none())?;
+            let rivals = open
+                .iter()
+                .filter(|((d, _), rival)| *d == disc && close(listed[only].seconds, rival.seconds));
+            (rivals.count() == 1).then_some(only)
+        };
+        // Songs and trailers can share their length and size down to the byte, so those only prove
+        // a copy if nothing else on either disc looks the same.
+        let stands_out = |disc: usize, title: &Title| {
+            let alike = |other: &&Title| title.seconds.abs_diff(other.seconds) <= 1;
+            let titles = self.discs[disc].titles.iter();
+            titles
+                .filter(alike)
+                .filter(|other| !same_video(title, other))
+                .count()
+                <= usize::from(title.clips.is_empty())
+        };
+        for &(at, title) in &open {
             if title.seconds < SHORT_SECONDS {
                 continue;
             }
@@ -458,7 +524,12 @@ impl<'a> Work<'a> {
                         title.seconds.abs_diff(other.seconds) <= 1
                     } else {
                         title.seconds.abs_diff(other.seconds) <= 1
-                            && title.bytes.abs_diff(other.bytes) <= title.bytes / 1000
+                            && (title.bytes.abs_diff(other.bytes) <= title.bytes / 1000
+                                && stands_out(at.0, title)
+                                && stands_out(earlier.0, other)
+                                || listed_as(at.0, title).is_some_and(|extra| {
+                                    listed_as(earlier.0, other) == Some(extra)
+                                }))
                     }
             });
             if let Some((earlier, other)) = copy {
@@ -635,9 +706,9 @@ pub fn suggest(
     work.repeats();
     match library {
         Library::Movies => work.films(listed),
-        Library::Shows => work.episodes(next_episode),
+        Library::Shows => work.episodes(next_episode, listed),
     }
-    work.copies();
+    work.copies(listed);
     let unmatched = work.extras(listed);
     let titles = discs
         .iter()
@@ -1017,5 +1088,94 @@ mod tests {
             ],
         )];
         assert_eq!(choices(&film, Library::Movies, &[]), ["film", "skip", "?"]);
+    }
+
+    #[test]
+    fn parts_of_a_split_play_all_are_episodes_in_the_right_place() {
+        // As on Code Geass: the third episode has no playlist of its own.
+        let season = [disc(
+            "Show (2000) S01 Disc 01 [BD]",
+            vec![
+                title("00008.mpls(1)", "48:16", 13_000, &[15, 14]),
+                title("00008.mpls(3)", "24:08", 6800, &[16]),
+                title("00008.mpls(5)", "24:08", 6800, &[17, 25]),
+                title("00009.mpls", "24:08", 7200, &[14]),
+                title("00010.mpls", "24:08", 6800, &[15]),
+                title("00015.mpls", "24:08", 6800, &[17]),
+            ],
+        )];
+        assert_eq!(
+            choices(&season, Library::Shows, &[]),
+            ["skip", "S01E03", "skip", "S01E01", "S01E02", "S01E04"]
+        );
+    }
+
+    #[test]
+    fn a_play_all_of_listed_extras_is_no_episode() {
+        let season = [disc(
+            "Show (2000) S01 Disc 01 [BD]",
+            vec![
+                title("00001.mpls", "24:08", 6800, &[1]),
+                title("00002.mpls", "22:18", 6800, &[2]),
+                title("00031.mpls", "38:18", 9000, &[36, 37, 38, 39]),
+                title("00036.m2ts", "14:05", 900, &[36]),
+                title("00037.m2ts", "14:23", 900, &[37]),
+            ],
+        )];
+        let listed = [extra("One", "14:05"), extra("Two", "14:23")];
+        assert_eq!(
+            choices(&season, Library::Shows, &listed),
+            [
+                "S01E01",
+                "S01E02",
+                "skip",
+                "featurettes/One",
+                "featurettes/Two"
+            ]
+        );
+        // Without the list it can't tell, so it asks.
+        assert_eq!(choices(&season, Library::Shows, &[])[2], "?");
+    }
+
+    #[test]
+    fn the_same_extra_on_two_discs_is_no_question() {
+        let film = [
+            disc(
+                "Film (2000) [UHD]",
+                vec![
+                    title("00800.mpls", "2:00:00", 60_000, &[1]),
+                    title("00077.m2ts", "11:13", 1098, &[77]),
+                ],
+            ),
+            disc(
+                "Film (2000) Black Edition [UHD]",
+                vec![
+                    title("00800.mpls", "2:00:00", 50_000, &[1]),
+                    title("00077.m2ts", "11:13", 1103, &[77]),
+                ],
+            ),
+        ];
+        assert_eq!(
+            choices(&film, Library::Movies, &[extra("On Set", "11:13")])[1..],
+            ["featurettes/On Set", "film/Black Edition", "skip"]
+        );
+    }
+
+    #[test]
+    fn songs_of_the_same_length_are_not_copies() {
+        let show = [
+            disc(
+                "Show (2000) S01 Disc 01 [BD]",
+                vec![
+                    title("00050.m2ts", "1:32", 349, &[50]),
+                    title("00051.m2ts", "1:32", 349, &[51]),
+                ],
+            ),
+            disc(
+                "Show (2000) S02 Disc 01 [BD]",
+                vec![title("00053.m2ts", "1:32", 349, &[53])],
+            ),
+        ];
+        assert_eq!(choices(&show, Library::Shows, &[]), ["?", "?", "?"]);
     }
 }

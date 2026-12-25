@@ -1,0 +1,45 @@
+# Two versions, on discs of different formats.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Mad Max Fury Road (2015) [tmdbid-76341]
+
+[disc Mad Max Fury Road (2015) [UHD]]
+00002.mpls           |    2:12 |    445052928 |   2 | 2 | ? skip
+00003.mpls           |    2:13 |    445310976 |   2 | 1,2 | skip
+00009.mpls           |    5:41 |    225122304 |  34 | 8 | ? skip
+00010.mpls           |    0:31 |     19427328 |   3 | 9 | skip
+00011.mpls           |    0:51 |     30732288 |   5 | 10 | skip
+00026.mpls           | 2:00:21 |  57546663936 |  13 | 25 | film/2160p
+00032.mpls           |    2:10 |      2451456 |   2 | 29 | skip
+00033.mpls           |    2:13 |    445304832 |   2 | 30 | ? skip
+00000.m2ts           |    0:10 |     53846016 |   0 | 0 | skip
+00006.m2ts           |    0:17 |     11102208 |   0 | 6 | skip
+00007.m2ts           |    0:23 |     25589760 |   0 | 7 | skip
+00011.m2ts           |    0:11 |      4036608 |   0 | 11 | skip
+00019.m2ts           |    0:10 |      2531328 |   0 | 19 | skip
+00021.m2ts           |    0:10 |      2101248 |   0 | 21 | skip
+00026.m2ts           |    0:31 |      7415808 |   0 | 26 | skip
+
+[disc Mad Max Fury Road (2015) Black and Chrome Edition [BD]]
+00053.mpls           |    0:50 |     53932032 |   5 | 16 | skip
+00054.mpls           |    0:29 |     35948544 |   3 | 17 | skip
+00100.mpls           | 2:00:23 |  29214455808 |  13 | 42 | film/Black and Chrome Edition
+00002.m2ts           |    0:11 |     14413824 |   0 | 2 | skip
+00003.m2ts           |    0:19 |     14751744 |   0 | 3 | skip
+00004.m2ts           |    0:11 |     14383104 |   0 | 4 | skip
+00013.m2ts           |    0:10 |       196608 |   0 | 13 | skip
+00014.m2ts           |    0:10 |       165888 |   0 | 14 | skip
+00015.m2ts           |    0:23 |     29712384 |   0 | 15 | skip
+00056.m2ts           |    1:37 |    196196352 |   0 | 56 | extras/Introduction to the Black and Chrome Edition of Mad Max Fury Road
+
+[extras list]
+Extras:
+- "Introduction to the Black and Chrome Edition of Mad Max Fury Road" (1:37)
+
+[library]
+Mad Max Fury Road (2015) [tmdbid-76341]/Mad Max Fury Road (2015) [tmdbid-76341] - 2160p.iso -> Mad Max Fury Road (2015) [UHD].iso
+Mad Max Fury Road (2015) [tmdbid-76341]/Mad Max Fury Road (2015) [tmdbid-76341] - Black and Chrome Edition.iso -> Mad Max Fury Road (2015) Black and Chrome Edition [BD].iso
+Mad Max Fury Road (2015) [tmdbid-76341]/extras/Introduction to the Black and Chrome Edition of Mad Max Fury Road.mkv

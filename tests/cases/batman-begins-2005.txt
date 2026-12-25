@@ -1,4 +1,4 @@
-# Extras on a disc of their own. Two are in folders that the list's headings can't tell.
+# Extras on a disc of their own.
 # Title | runtime | bytes | chapters | video files | what it is
 # A ? before what it is means that disc has to ask, because it can't be sure.
 # A ! means that disc gets it wrong. It's only for what a person alone can know.
@@ -40,8 +40,8 @@ folder: Batman Begins (2005) [tmdbid-272]
 00003.m2ts           |    0:19 |     14751744 |   0 | 3 | skip
 00004.m2ts           |    0:13 |     46516224 |   0 | 4 | skip
 00015.m2ts           |    0:23 |     29712384 |   0 | 15 | skip
-00182.m2ts           |    6:37 |   1249419264 |   0 | 182 | ! scenes/The Dark Knight IMAX Prologue
-00187.m2ts           |    5:12 |    267546624 |   0 | 187 | ! extras/Tankman Begins 2005 MTV Movie Awards Prologue
+00182.m2ts           |    6:37 |   1249419264 |   0 | 182 | scenes/The Dark Knight IMAX Prologue
+00187.m2ts           |    5:12 |    267546624 |   0 | 187 | extras/Tankman Begins 2005 MTV Movie Awards Prologue
 00205.m2ts           |   14:16 |    860971008 |   0 | 205 | featurettes/The Journey Begins
 00207.m2ts           |   12:49 |    686456832 |   0 | 207 | featurettes/Shaping Mind and Body
 00208.m2ts           |   12:48 |    682659840 |   0 | 208 | featurettes/Gotham City Rises
