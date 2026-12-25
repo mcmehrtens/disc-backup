@@ -101,7 +101,7 @@ fn a_new_movie() {
             .is_dir()
     );
 
-    // Everything new got its permissions, with one password.
+    // Everything new got its permissions, without a password.
     let acl = world.read("log/acl");
     for name in [
         "Teaser.mkv",
@@ -179,10 +179,10 @@ fn a_failed_rip_changes_nothing() {
 }
 
 #[test]
-fn it_goes_on_after_a_wrong_password() {
+fn it_goes_on_after_failing_to_set_permissions() {
     let world = World::new();
     fake_disc(&world, "Film (2024) [UHD]", &TITLES[..2]);
-    world.write("log/sudo-fails", "");
+    world.write("log/acl-fails", "");
     let list = list(&world);
     let args = ["add", "--extras", &list];
     let (ok, said) = disc(
@@ -198,7 +198,7 @@ fn it_goes_on_after_a_wrong_password() {
         "not published yet"
     );
 
-    fs::remove_file(world.path("log/sudo-fails")).unwrap();
+    fs::remove_file(world.path("log/acl-fails")).unwrap();
     let (ok, said) = disc(&world, &args, "", "Go ahead? => y");
     assert!(ok, "{said}");
     assert!(

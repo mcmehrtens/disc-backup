@@ -155,12 +155,9 @@ fn permissions_are_what_the_library_passes_on() {
     ];
     expected.sort();
     assert_eq!(set, expected, "links have no permissions of their own");
-    assert_eq!(world.read("log/chown").lines().count(), 2);
-    assert_eq!(
-        world.read("log/ssh").lines().count(),
-        1,
-        "one connection, one password"
-    );
+    assert_eq!(world.read("log/ssh").lines().count(), 1, "one connection");
+    // Asking for a password would stop everything until someone comes back.
+    assert_eq!(world.read("log/sudo"), "");
 }
 
 #[test]
@@ -178,5 +175,5 @@ fn permissions_are_only_set_inside_the_library() {
         let (ok, said) = world.script("nas-fix-perms", &[HOST, &path("nas/movies"), &target]);
         assert!(!ok, "{target}: {said}");
     }
-    assert_eq!(world.read("log/chown"), "");
+    assert_eq!(world.read("log/acl"), "");
 }
