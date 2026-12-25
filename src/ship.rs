@@ -17,7 +17,7 @@ use crate::draft::Item;
 use crate::extras::Kind;
 use crate::iso;
 use crate::library::Shelf;
-use crate::makemkv::{self, clock};
+use crate::makemkv::{self, Source, clock};
 use crate::nas::{Nas, Staged, media};
 use crate::suggest::{Disc, Library};
 use crate::text::{join_name, quote};
@@ -126,6 +126,8 @@ pub struct Job<'a> {
     pub items: &'a [Item],
     /// Where the backup folders are.
     pub root: &'a Path,
+    /// Whether these are the ISOs on the NAS, so there's nothing to make, send or delete.
+    pub from_nas: bool,
     /// This title's own folder for unfinished work.
     pub state: &'a Path,
 }
@@ -154,7 +156,7 @@ impl Job<'_> {
         }
         // ISOs are made one at a time, and removed once sent.
         let mut largest = 0;
-        for disc in self.discs {
+        for disc in self.discs.iter().filter(|_| !self.from_nas) {
             largest = largest.max(iso::backup_size(&backup_path(self.root, &disc.folder))?);
         }
         needed += largest;
@@ -198,7 +200,7 @@ impl Job<'_> {
                 clock(title.seconds)
             );
             makemkv::rip(
-                &backup_path(self.root, &disc.folder),
+                &Source::with_parts(&backup_path(self.root, &disc.folder))?,
                 title,
                 &self.local(&item.path),
             )?;
@@ -207,7 +209,7 @@ impl Job<'_> {
         let isos = self.state.join("isos");
         fs::create_dir_all(&isos)?;
         let mut sent = Vec::new();
-        for disc in self.discs {
+        for disc in self.discs.iter().filter(|_| !self.from_nas) {
             let backup = Backup {
                 folder: backup_path(self.root, &disc.folder),
                 iso: disc.iso(),

@@ -23,6 +23,10 @@ pub struct Shelf {
     pub files: BTreeSet<String>,
 }
 
+pub fn is_episode(path: &str) -> bool {
+    EPISODE_FILE.is_match(path)
+}
+
 impl Library {
     pub fn folder(self) -> &'static str {
         match self {
@@ -42,7 +46,7 @@ impl Shelf {
         self.files
             .iter()
             .map(String::as_str)
-            .filter(|path| EPISODE_FILE.is_match(path))
+            .filter(|path| is_episode(path))
     }
 
     /// The first episode number after those in the library.

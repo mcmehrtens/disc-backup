@@ -56,6 +56,10 @@ static NAME: LazyLock<Regex> = LazyLock::new(|| {
     pattern(r"^(?<title>.+? \(\d{4}\))(?<rest>.*?)(?: \[(?<format>UHD|BD|DVD)\])?$")
 });
 static SEASON: LazyLock<Regex> = LazyLock::new(|| pattern(r"\bS(?:eason )?(\d{1,2})\b"));
+/// Some shows call their seasons books. The words stay part of the name.
+static BOOK: LazyLock<Regex> = LazyLock::new(|| {
+    pattern(r"(?i)^\s*Book (?:(\d{1,2})|(one|two|three|four|five|six|seven|eight|nine|ten))\b")
+});
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| pattern(r"\bDisc (\d{1,2})\b"));
 
 /// Takes the first match out of `text` and returns the number in it.
@@ -67,11 +71,33 @@ fn take_number(pattern: &Regex, text: &mut String) -> Option<u32> {
     Some(number)
 }
 
+/// The season in a name such as `Book Two - Spirits`.
+fn book(text: &str) -> Option<u32> {
+    const WORDS: [&str; 10] = [
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    ];
+    let found = BOOK.captures(text)?;
+    if let Some(digits) = found.get(1) {
+        return digits.as_str().parse().ok();
+    }
+    let word = found.get(2)?.as_str().to_lowercase();
+    let at = WORDS.iter().position(|known| *known == word)?;
+    u32::try_from(at + 1).ok()
+}
+
+/// Whether a name's extra words only say which book it is, so that disc 1 starts the season.
+pub fn is_only_a_book(detail: &str) -> bool {
+    let has_part = detail
+        .split_whitespace()
+        .any(|word| word.eq_ignore_ascii_case("part"));
+    book(detail).is_some() && !has_part
+}
+
 impl DiscName {
     pub fn parse(name: &str) -> Option<Self> {
         let parts = NAME.captures(name)?;
         let mut rest = parts["rest"].to_owned();
-        let season = take_number(&SEASON, &mut rest);
+        let season = take_number(&SEASON, &mut rest).or_else(|| book(&rest));
         let number = take_number(&NUMBER, &mut rest);
         let detail = rest.split_whitespace().collect::<Vec<_>>().join(" ");
         Some(Self {
@@ -307,6 +333,13 @@ mod tests {
         let part = name("A Show (2015) Season 01 Part 02 Disc 01 [BD]");
         assert_eq!((part.season, part.number), (Some(1), Some(1)));
         assert_eq!(part.detail.as_deref(), Some("Part 02"));
+
+        let book = name("A Show (2012) Book Four - Balance Disc 02 [BD]");
+        assert_eq!((book.season, book.number), (Some(4), Some(2)));
+        assert_eq!(book.detail.as_deref(), Some("Book Four - Balance"));
+        assert_eq!(name("A Show (2012) Book 2 Disc 01 [BD]").season, Some(2));
+        assert_eq!(name("The Book One (2012) Disc 01 [BD]").season, None);
+        assert_eq!(name("A Show (2012) Bookworm Disc 01 [BD]").season, None);
     }
 
     #[test]

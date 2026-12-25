@@ -62,6 +62,11 @@ impl Nas {
 
     /// Runs a command on the NAS and returns what it prints.
     pub fn run(&self, command: &str) -> Result<String> {
+        let printed = self.run_for_bytes(command)?;
+        Ok(String::from_utf8_lossy(&printed).into_owned())
+    }
+
+    fn run_for_bytes(&self, command: &str) -> Result<Vec<u8>> {
         let output = Command::new("ssh")
             .args(SSH_OPTIONS)
             .args(["-o", "BatchMode=yes", &self.host, command])
@@ -75,7 +80,31 @@ impl Nas {
                 String::from_utf8_lossy(&output.stderr).trim()
             );
         }
-        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+        Ok(output.stdout)
+    }
+
+    /// The first part of each file, which are all in the movies or shows folder.
+    pub fn starts_of(&self, kind: &str, paths: &[String], length: usize) -> Result<Vec<Vec<u8>>> {
+        let files: Vec<_> = paths.iter().map(|path| quote(path)).collect();
+        // Each one follows its size, on a line of its own.
+        let printed = self.run_for_bytes(&format!(
+            "cd {}/{kind} && for f in {}; do head -c {length} \"$f\" | wc -c; \
+             head -c {length} \"$f\"; done",
+            media(),
+            files.join(" ")
+        ))?;
+        let mut rest = &printed[..];
+        let mut starts = Vec::new();
+        for path in paths {
+            let start = rest.iter().position(|&byte| byte == b'\n').and_then(|end| {
+                let size = str::from_utf8(&rest[..end]).ok()?.trim().parse().ok()?;
+                let (start, after) = rest[end + 1..].split_at_checked(size)?;
+                rest = after;
+                Some(start.to_vec())
+            });
+            starts.push(start.with_context(|| format!("couldn't read {path}"))?);
+        }
+        Ok(starts)
     }
 
     /// Runs rsync, resuming after a dropped connection.

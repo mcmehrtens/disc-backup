@@ -22,6 +22,13 @@ if kind == "iso":
 else:
     with open(source + "/BDMV/titles.txt") as f:
         lines = f.readlines()
+    # Playlists from 90000 are added by disc, and exist only while it shows them.
+    lines = [
+        line
+        for line in lines
+        if not line.startswith("9")
+        or os.path.exists(source + "/BDMV/PLAYLIST/" + line.split()[0])
+    ]
 titles = [[part.strip() for part in line.split("|")] for line in lines]
 if command == "info":
     for i, (key, seconds, size, clips, *_) in enumerate(titles):

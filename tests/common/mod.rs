@@ -9,6 +9,8 @@ use std::process::{Command, Output};
 
 use tempfile::TempDir;
 
+pub mod playlist;
+
 /// A name that can never exist (RFC 2606), so a mistake in the stand-ins can't reach a real NAS.
 pub const HOST: &str = "nas.invalid";
 
@@ -85,6 +87,7 @@ impl World {
             .env("FAKE_LOG", self.path("log"))
             .env("TMPDIR", self.path("tmp"))
             .env("DISC_MEDIA", self.path("nas"))
+            .env("DISC_SHARE", self.path("nas"))
             .env("DISC_MAKEMKVCON", fakes.join("makemkvcon"))
             .output()
             .unwrap()

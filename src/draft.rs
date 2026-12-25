@@ -361,7 +361,7 @@ mod tests {
             paths,
             [
                 "Film (2024) [tmdbid-1]/Film (2024) [tmdbid-1].iso",
-                "Film (2024) [tmdbid-1]/trailers/Teaser #1 = Best.mkv",
+                "Film (2024) [tmdbid-1]/trailers/Teaser 1 = Best.mkv",
                 "Film (2024) [tmdbid-1]/featurettes/On Set.mkv",
             ]
         );

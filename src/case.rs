@@ -11,6 +11,7 @@ use anyhow::{Context, Result};
 use crate::choice::Choice;
 use crate::draft::{Choices, Item, resolve};
 use crate::extras;
+use crate::known::{self, Known};
 use crate::library::Shelf;
 use crate::makemkv::clock;
 use crate::suggest::{Disc, suggest};
@@ -32,6 +33,8 @@ pub struct Case {
     pub about: String,
     pub shelf: Shelf,
     pub discs: Vec<Disc>,
+    /// What the library had of it already.
+    pub known: Known,
     /// The extras list as it was pasted.
     pub list: String,
     /// What every title really is, as settled by a person.
@@ -46,9 +49,10 @@ impl Case {
     /// Also returns the suggestions that are wrong. Asking is fine, but a wrong name isn't.
     pub fn render(&self) -> Result<(String, Vec<String>)> {
         let listed = extras::parse(&self.list);
-        let suggestions = suggest(&self.discs, self.shelf.library, &listed, &|season| {
+        let mut suggestions = suggest(&self.discs, self.shelf.library, &listed, &|season| {
             self.shelf.next_episode(season)
         });
+        known::apply(&self.known, &self.shelf, &self.discs, &mut suggestions);
         let mut wrong = Vec::new();
         let mut text = self.about.clone();
         _ = write!(
@@ -66,7 +70,10 @@ impl Case {
                     .get(&at)
                     .with_context(|| format!("no answer for {} on {}", title.key, disc.folder))?;
                 let asks = matches!(suggestion.choice, Choice::Undecided(_));
-                let is_wrong = !asks && suggestion.choice != *answer;
+                // Skipping what the library has comes to the same thing.
+                let is_there = matches!(self.known.get(&at), Some(Some(_)));
+                let is_same = suggestion.choice == *answer || is_there && *answer == Choice::Skip;
+                let is_wrong = !asks && !is_same;
                 let known = self.known_wrong.contains(&at);
                 if is_wrong && !known {
                     wrong.push(format!(
@@ -96,6 +103,13 @@ impl Case {
             text.push_str("\n[episodes there before]\n");
             for path in episodes {
                 _ = writeln!(text, "{path}");
+            }
+        }
+        if !self.known.is_empty() {
+            text.push_str("\n[known videos]\n");
+            for ((disc, key), path) in &self.known {
+                let path = path.as_deref().unwrap_or("another video has its name");
+                _ = writeln!(text, "{disc} | {key} | {path}");
             }
         }
         _ = write!(text, "\n[extras list]\n{}\n", self.list.trim());
@@ -133,6 +147,7 @@ impl Case {
         let mut list = String::new();
         let mut answers = Choices::new();
         let mut known_wrong = BTreeSet::new();
+        let mut known = Known::new();
         let mut section = "";
         for line in text.lines() {
             if let Some(name) = line.strip_prefix('[').and_then(|l| l.strip_suffix(']')) {
@@ -156,6 +171,13 @@ impl Case {
                     Some(("folder", name)) => folder = Some(name.to_owned()),
                     _ => anyhow::bail!("can't read the line: {line}"),
                 }
+            } else if section == "known videos" {
+                let fields: Vec<_> = line.splitn(3, " | ").collect();
+                let [disc, key, path] = fields[..] else {
+                    anyhow::bail!("there should be 3 columns: {line}");
+                };
+                let path = known::is_mkv(path).then(|| path.to_owned());
+                known.insert((disc.to_owned(), key.to_owned()), path);
             } else if section == "episodes there before" {
                 files.insert(line.to_owned());
             } else if let (true, Some(disc)) = (section.starts_with("disc "), discs.last_mut()) {
@@ -179,6 +201,7 @@ impl Case {
                 files,
             },
             discs,
+            known,
             list: list.trim().to_owned(),
             answers,
             known_wrong,

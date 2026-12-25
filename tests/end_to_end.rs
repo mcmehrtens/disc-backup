@@ -6,9 +6,11 @@
 mod common;
 
 use std::fs::{self, File};
+use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, SystemTime};
 
+use common::playlist::playlist;
 use common::{HOST, World, repo, said};
 
 const FILM: &str = "Film (2024) [tmdbid-7]";
@@ -30,10 +32,12 @@ fn fake_disc(world: &World, folder: &str, titles: &[&str]) {
     world.write(&format!("{root}/.DS_Store"), "clutter");
     let stream = format!("{root}/BDMV/STREAM/00001.m2ts");
     world.write(&stream, &"video ".repeat(5000));
-    let file = File::options()
-        .write(true)
-        .open(world.path(&stream))
-        .unwrap();
+    make_old(&world.path(&stream));
+}
+
+/// Makes a file look an hour old, because `disc` leaves discs alone that `MakeMKV` may be busy with.
+fn make_old(path: &Path) {
+    let file = File::options().write(true).open(path).unwrap();
     let hour_ago = SystemTime::now() - Duration::from_hours(1);
     file.set_modified(hour_ago).unwrap();
 }
@@ -85,13 +89,8 @@ fn fake_dvd(world: &World, name: &str, titles: &[&str], flags: u8) {
         sector[20] = flags;
     }
     fs::write(world.path("dvd/VIDEO_TS/VTS_01_1.VOB"), video).unwrap();
-    let hour_ago = SystemTime::now() - Duration::from_hours(1);
-    let age = |path| {
-        let file = File::options().write(true).open(path).unwrap();
-        file.set_modified(hour_ago).unwrap();
-    };
     for file in world.files("dvd") {
-        age(world.path(&format!("dvd/{file}")));
+        make_old(&world.path(&format!("dvd/{file}")));
     }
     let image = world.path(&format!("home/Movies/backup/{name}.iso"));
     let made = Command::new("hdiutil")
@@ -100,7 +99,7 @@ fn fake_dvd(world: &World, name: &str, titles: &[&str], flags: u8) {
         .args([&image, &world.path("dvd")])
         .status();
     assert!(made.unwrap().success());
-    age(image);
+    make_old(&image);
 }
 
 /// Runs `disc`, answering questions. The "editor" makes the given `sed` changes to the draft.
@@ -380,6 +379,111 @@ fn a_show_across_two_discs() {
         ]
     );
     assert_eq!(world.files("nas/backup").len(), 4);
+}
+
+#[test]
+fn episodes_that_only_play_all_together() {
+    let world = World::new();
+    let show = "Show (2009) [tmdbid-9]";
+    let name = "Show (2009) Disc 01 [BD]";
+    // The second one also has its own playlist, and the files aren't numbered in order.
+    fake_disc(
+        &world,
+        name,
+        &[
+            "00006.mpls | 1377 | 5000000000 | 2",
+            "90000.mpls | 1376 | 5000000001 | 12",
+            "90001.mpls | 1378 | 5000000002 | 0",
+            "00014.mpls | 4136 | 15000000000 | 12,2,0,11",
+        ],
+    );
+    let folder = world.path(&format!("home/Movies/backup/{name}/BDMV/PLAYLIST"));
+    fs::create_dir_all(&folder).unwrap();
+    let whole = playlist(&[(12, 1376), (2, 1377), (0, 1378), (11, 5)]);
+    fs::write(folder.join("00014.mpls"), whole).unwrap();
+    fs::write(folder.join("00006.mpls"), playlist(&[(2, 1377)])).unwrap();
+    let list = list(&world);
+    let (ok, said) = disc(
+        &world,
+        &["add", "--extras", &list],
+        "",
+        "themoviedb.org link => https://www.themoviedb.org/tv/9\nGo ahead? => y",
+    );
+    assert!(ok, "{said}");
+    let episode = |number: u32| {
+        world.read(&format!(
+            "nas/shows/{show}/Season 01/{show} S01E0{number}.mkv"
+        ))
+    };
+    assert_eq!(episode(1), "1376.5\n");
+    assert_eq!(episode(2), "1377.5\n");
+    assert_eq!(episode(3), "1378.5\n");
+    assert_eq!(world.files("nas/shows").len(), 4, "with .ignore");
+}
+
+#[test]
+fn an_extra_that_the_library_has_under_another_name() {
+    let world = World::new();
+    let name = "Film (2024) [UHD]";
+    fake_disc(&world, name, &TITLES[..3]);
+    let backup = format!("home/Movies/backup/{name}/BDMV/STREAM");
+    for (file, shows) in [("00076", "making"), ("00077", "teaser")] {
+        let file = format!("{backup}/{file}.m2ts");
+        world.write(&file, &format!("pictures={shows}"));
+        make_old(&world.path(&file));
+    }
+    let extra = |path: &str| format!("nas/movies/{FILM}/{path}.mkv");
+    // The first is the same video as one on the disc. The second only has the same name.
+    world.write(
+        &extra("interviews/How It Was Made"),
+        "format|duration=291.4\npictures=making\n",
+    );
+    world.write(
+        &extra("trailers/Teaser"),
+        "format|duration=30.0\npictures=other\n",
+    );
+    world.write(
+        "list.txt",
+        "\"The Making Of\" featurette (4:52)\n\"Teaser\" trailer (8:00)\n",
+    );
+    let list = world.path("list.txt");
+    let args = ["add", "--extras", list.to_str().unwrap(), "--plan"];
+    let (_, said) = disc(&world, &args, "s|^#||", "go on editing => q");
+    let draft = world.read("home/Movies/disc/Film (2024)/suggested.txt");
+    assert!(
+        draft.contains("= interviews/How It Was Made"),
+        "{said}{draft}"
+    );
+    assert!(
+        draft.contains("a different video with this name"),
+        "{draft}"
+    );
+    assert!(draft.contains("= ? trailers/Teaser"), "{draft}");
+}
+
+#[test]
+fn a_finished_disc_can_be_read_again_from_the_nas() {
+    let world = World::new();
+    fake_disc(&world, "Film (2024) [UHD]", &TITLES);
+    let list = list(&world);
+    let args = ["add", "Film (2024)", "--extras", &list];
+    let go = format!("{LINK}Go ahead? => y");
+    let (ok, said) = disc(&world, &args, "s|= ?.*|= skip|", &go);
+    assert!(ok, "{said}");
+    assert!(said.contains("make the ISO"), "{said}");
+    assert_eq!(world.files("home/Movies/backup"), [""; 0]);
+    let iso = world.path("nas/backup/Film (2024) [UHD].iso");
+    let made = fs::metadata(&iso).unwrap().modified().unwrap();
+
+    // This time, the extra that was skipped is wanted.
+    let edit = "s|^\\(00077.*\\)= .*|\\1= trailers/Teaser|";
+    let (ok, said) = disc(&world, &args, edit, "Go ahead? => y");
+    assert!(ok, "{said}");
+    assert!(said.contains("1 to rip, 0 ISOs to make"), "{said}");
+    assert!(world.exists(&format!("nas/movies/{FILM}/trailers/Teaser.mkv")));
+    assert_eq!(world.read("log/rips"), "00076.m2ts\n00077.m2ts\n");
+    assert_eq!(fs::metadata(&iso).unwrap().modified().unwrap(), made);
+    assert_eq!(world.files("nas/backup").len(), 2);
 }
 
 #[test]

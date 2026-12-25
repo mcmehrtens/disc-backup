@@ -28,7 +28,7 @@ cargo install --locked --path ~/Developer/disc-backup --root ~/.local
 ## Use `disc`
 
 1. In MakeMKV, back up each disc with "Decrypt video files" ticked, into `~/Movies/backup/` as
-   `Title (Year) [UHD]`. Shows: `Title (Year) S01 Disc 01 [BD]`. Other words go before the bracket:
+   `Title (Year) [UHD]`. Shows: `Title (Year) S01 Disc 01 [BD]`, or `Book One` for a season. Other words go before the bracket:
    `Title (Year) Special Features [BD]`, `Title (Year) Black and Chrome Edition [UHD]`.
    A Blu-ray becomes a folder, and a DVD an `.iso` file: `Title (Year) [DVD].iso`.
 2. Run `disc add "Title (Year)"`.
@@ -45,6 +45,21 @@ from the ISO, unless Infuse, which starts a disc's longest title, would start so
 If anything goes wrong, run the same command again: it keeps your answers and goes on from where it
 stopped. Backup folders are deleted at the very end, once the NAS has checked its copy of the ISO against
 the checksum. An ISO that's already on the NAS is never replaced. `--plan` stops after step 4.
+
+**One disc at a time is fine.** For a show, run `disc add` after each disc or two, in order: it goes on
+from the last episode in the library, and frees the space once the NAS has checked the ISO. For a movie,
+have the whole set there at once, so that the film gets linked to the best disc.
+
+**What the library has isn't ripped again**, whatever it's called there. MakeMKV writes a different file
+every time, so `disc` compares the pictures at the start of each video, and the times of the chapters for
+episodes. On DVDs it goes by name and runtime.
+
+**To add something you skipped**, run `disc add "Title (Year)"` again. If the backup isn't on the Mac
+anymore, it reads the ISOs on the NAS, which needs the NAS's `media` folder to be open in Finder. It only
+reads them.
+
+**Videos that only play in a row** get a line each, such as `00014.mpls part 2`: episodes on a disc whose
+menu only has "Play All", or trailers that play before the film.
 
 A show's extras go in the folder of the season their disc is from, as Jellyfin's documentation has it. To
 put one elsewhere, write the season in front: `Season 02/featurettes/Some Name`.

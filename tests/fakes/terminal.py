@@ -5,6 +5,7 @@ terminal.py ANSWERS COMMAND...   where ANSWERS has a line per question: "part of
 """
 import os
 import pty
+import select
 import sys
 
 answers = [line.split(" => ", 1) for line in sys.argv[1].splitlines()]
@@ -14,6 +15,10 @@ if pid == 0:
 said = b""
 seen = 0
 while True:
+    # A question without an answer would otherwise wait forever.
+    if not select.select([fd], [], [], 60)[0]:
+        os.write(fd, b"\x04")
+        said += b"\n(no answer was given)\n"
     try:
         data = os.read(fd, 65536)
     except OSError:

@@ -9,6 +9,8 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail};
 
+use crate::playlist::{self, View};
+
 /// `MakeMKV`'s command line. The tests use a stand-in.
 fn makemkvcon() -> String {
     env::var("DISC_MAKEMKVCON")
@@ -22,12 +24,17 @@ const MIN_SECONDS: u32 = 10;
 /// How far a rip's runtime may be from the disc's, in seconds.
 const RIP_TOLERANCE: f64 = 2.5;
 
+/// How much shorter it may be on a DVD if it has all the data. A DVD can hold a picture still for
+/// a while, which counts as runtime there but not in an MKV.
+const STILL_SECONDS: f64 = 30.0;
+
 /// One thing on the disc that can be played.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Title {
     /// `MakeMKV`'s number for it, which rips need.
     pub index: u32,
-    /// What it's called on the disc: `00800.mpls`, `00076.m2ts`, or `title 02` on a DVD.
+    /// What it's called on the disc: `00800.mpls`, `00076.m2ts`, or `title 02` on a DVD. A
+    /// video that's only in a longer playlist is `00014.mpls part 2`.
     pub key: String,
     /// More than 1 for alternate versions, such as on-screen text in another language.
     pub angle: u32,
@@ -39,6 +46,18 @@ pub struct Title {
 }
 
 impl Title {
+    fn is_on_dvd(&self) -> bool {
+        self.key.starts_with("title ")
+    }
+
+    /// Whether a rip is all there, going by its runtime and size.
+    fn is_whole(&self, seconds: f64, bytes: u64) -> bool {
+        let short = f64::from(self.seconds) - seconds;
+        let has_all_data = bytes.saturating_mul(10) >= self.bytes.saturating_mul(9);
+        short.abs() <= RIP_TOLERANCE
+            || self.is_on_dvd() && has_all_data && (0.0..=STILL_SECONDS).contains(&short)
+    }
+
     /// A video file listed by itself, rather than a playlist.
     pub fn is_bare_clip(&self) -> bool {
         self.key.contains(".m2ts")
@@ -155,34 +174,66 @@ fn message(line: &str) -> Option<&str> {
     message.split("\",\"").next()
 }
 
-/// How `MakeMKV` wants to hear about a backup.
-fn source(backup: &Path) -> String {
-    let kind = if backup.is_dir() { "file" } else { "iso" };
-    format!("{kind}:{}", backup.display())
+/// A backup, the way `MakeMKV` gets to see it.
+///
+/// Rips have to use the same kind of source as the scan, because it decides how `MakeMKV` numbers
+/// the titles.
+pub struct Source {
+    name: String,
+    view: Option<View>,
+}
+
+impl Source {
+    /// Takes the backup as it is.
+    pub fn new(backup: &Path) -> Self {
+        let kind = if backup.is_dir() { "file" } else { "iso" };
+        Self {
+            name: format!("{kind}:{}", backup.display()),
+            view: None,
+        }
+    }
+
+    /// Also offers videos one by one if the disc only plays them all together.
+    pub fn with_parts(backup: &Path) -> Result<Self> {
+        Ok(match playlist::view(backup)? {
+            Some(view) => Self {
+                name: Self::new(view.folder.path()).name,
+                view: Some(view),
+            },
+            None => Self::new(backup),
+        })
+    }
 }
 
 /// Lists everything on the disc in a backup.
-pub fn scan(folder: &Path) -> Result<Vec<Title>> {
-    scan_source(&source(folder))
-}
-
-fn scan_source(source: &str) -> Result<Vec<Title>> {
+pub fn scan(source: &Source) -> Result<Vec<Title>> {
     let program = makemkvcon();
     let output = Command::new(&program)
         // --noscan leaves the disc drive alone, which may be busy with another backup.
         .args(["-r", "--noscan", "--cache=1"])
         .arg(format!("--minlength={MIN_SECONDS}"))
-        .args(["info", source])
+        .args(["info", &source.name])
         .output()
         .with_context(|| format!("couldn't run {program}; is MakeMKV installed?"))?;
     let text = String::from_utf8_lossy(&output.stdout);
-    let titles = parse_titles(&text);
+    let mut titles = parse_titles(&text);
     if !output.status.success() || titles.is_empty() {
         let messages: Vec<_> = text.lines().filter_map(message).collect();
         bail!(
             "MakeMKV found nothing to play:\n  {}",
             messages.join("\n  ")
         );
+    }
+    if let Some(view) = &source.view {
+        for title in &mut titles {
+            let name = match title.clips[..] {
+                [clip] if title.is_bare_clip() => view.clips.get(&clip),
+                _ => view.names.get(&title.key),
+            };
+            if let Some(name) = name {
+                title.key.clone_from(name);
+            }
+        }
     }
     Ok(titles)
 }
@@ -211,7 +262,7 @@ fn progress(line: &str) -> Option<u64> {
 
 /// Rips one title from a backup folder. `to` only appears once it's complete and has been
 /// checked, so if it's there already, it was finished before.
-pub fn rip(folder: &Path, title: &Title, to: &Path) -> Result<()> {
+pub fn rip(source: &Source, title: &Title, to: &Path) -> Result<()> {
     if to.exists() {
         return Ok(());
     }
@@ -225,7 +276,7 @@ pub fn rip(folder: &Path, title: &Title, to: &Path) -> Result<()> {
         .args(["-r", "--noscan", "--progress=-same"])
         .arg(format!("--minlength={MIN_SECONDS}"))
         .arg("mkv")
-        .arg(source(folder))
+        .arg(&source.name)
         .arg(title.index.to_string())
         .arg(scratch.path())
         .stdout(Stdio::piped())
@@ -255,7 +306,7 @@ pub fn rip(folder: &Path, title: &Title, to: &Path) -> Result<()> {
         );
     };
     let seconds = file_seconds(&file.path())?;
-    if (seconds - f64::from(title.seconds)).abs() > RIP_TOLERANCE {
+    if !title.is_whole(seconds, file.metadata()?.len()) {
         bail!(
             "the rip of {} is {seconds:.0} s long, but it should be {} s:\n  {}",
             title.key,
@@ -270,6 +321,28 @@ pub fn rip(folder: &Path, title: &Title, to: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_rip_has_to_be_whole() {
+        // As on the DVD of The Big Short, which holds a picture still for five seconds.
+        let dvd = Title {
+            key: "title 03".to_owned(),
+            seconds: 531,
+            bytes: 358_346_752,
+            ..Title::default()
+        };
+        assert!(dvd.is_whole(526.1, 350_000_000));
+        assert!(dvd.is_whole(531.4, 350_000_000));
+        assert!(!dvd.is_whole(526.1, 300_000_000));
+        assert!(!dvd.is_whole(400.0, 350_000_000));
+        assert!(!dvd.is_whole(540.0, 350_000_000));
+        let blu_ray = Title {
+            key: "00076.m2ts".to_owned(),
+            ..dvd
+        };
+        assert!(blu_ray.is_whole(531.4, 300_000_000));
+        assert!(!blu_ray.is_whole(526.1, 350_000_000));
+    }
 
     #[test]
     fn reads_titles() {
