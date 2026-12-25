@@ -49,9 +49,7 @@ impl Case {
     /// Also returns the suggestions that are wrong. Asking is fine, but a wrong name isn't.
     pub fn render(&self) -> Result<(String, Vec<String>)> {
         let listed = extras::parse(&self.list);
-        let mut suggestions = suggest(&self.discs, self.shelf.library, &listed, &|season| {
-            self.shelf.next_episode(season)
-        });
+        let mut suggestions = suggest(&self.discs, &self.shelf, &self.known, &listed);
         known::apply(&self.known, &self.shelf, &self.discs, &mut suggestions);
         let mut wrong = Vec::new();
         let mut text = self.about.clone();

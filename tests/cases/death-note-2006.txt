@@ -1,5 +1,6 @@
 # Most episodes only exist as parts of a playlist that plays all of them. Its order is the right
 # one, and the numbers of the playlists and video files are not.
+# Episodes 1 and 17, 18 and 33, and 21 and 23 have the same chapters to within half a second.
 # Title | runtime | bytes | chapters | video files | what it is
 # A ? before what it is means that disc has to ask, because it can't be sure.
 # A ! means that disc gets it wrong. It's only for what a person alone can know.
@@ -25,6 +26,54 @@ folder: Death Note (2006) [tmdbid-13916]
 00040.m2ts           |   12:21 |   2786942976 |   0 | 40 | Season 01/featurettes/Disc 01 Featurette 03
 00041.m2ts           |    9:16 |   2091067392 |   0 | 41 | Season 01/featurettes/Disc 01 Featurette 02
 00042.m2ts           |   12:03 |   2718019584 |   0 | 42 | Season 01/featurettes/Disc 01 Featurette 01
+
+[disc Death Note (2006) Disc 03 [BD]]
+00006.mpls           |   22:57 |   5628499968 |   5 | 12 | S01E17
+00010.mpls           |   22:56 |   5662433280 |   5 | 2 | S01E23
+00014.mpls part 3    |   22:56 |   5739460608 |   5 | 14 | S01E19
+00014.mpls part 2    |   22:57 |   5655625728 |   5 | 13 | S01E18
+00007.mpls           |    0:21 |     36593664 |   2 | 9,11,3 | skip
+00014.mpls part 5    |   22:57 |   5658384384 |   5 | 0 | S01E21
+00014.mpls part 4    |   22:57 |   5688201216 |   5 | 15 | S01E20
+00014.mpls           | 2:40:36 |  39749130240 |  35 | 12,13,14,15,0,1,2 | skip
+00014.mpls part 6    |   22:54 |   5716525056 |   5 | 1 | S01E22
+00008.mpls           |    1:41 |    471435264 |   1 | 5,7 | ? skip
+00009.mpls           |    2:32 |    626429952 |   2 | 46,47 | skip
+00009.mpls part 1    |    1:21 |    336537600 |   0 | 46 | skip
+00009.mpls part 2    |    1:11 |    289892352 |   0 | 47 | skip
+00040.m2ts           |   10:58 |   2651332608 |   0 | 40 | Season 01/featurettes/Disc 03 Featurette 02
+00041.m2ts           |    8:18 |   2013960192 |   0 | 41 | Season 01/featurettes/Disc 03 Featurette 01
+
+[disc Death Note (2006) Disc 04 [BD]]
+00006.mpls           |   22:57 |   5699254272 |   5 | 13 | S01E25
+00010.mpls           |   22:58 |   5650636800 |   5 | 2 | S01E30
+00014.mpls part 5    |   22:57 |   5774014464 |   5 | 0 | S01E28
+00014.mpls part 4    |   22:57 |   5701797888 |   5 | 15 | S01E27
+00007.mpls           |    0:21 |     36593664 |   2 | 9,11,3 | skip
+00014.mpls part 6    |   22:56 |   5661720576 |   5 | 1 | S01E29
+00014.mpls           | 2:40:42 |  39929769984 |  35 | 12,13,14,15,0,1,2 | skip
+00014.mpls part 3    |   22:56 |   5734662144 |   5 | 14 | S01E26
+00008.mpls           |    1:41 |    472983552 |   1 | 5,7 | ? skip
+00014.mpls part 1    |   22:59 |   5707683840 |   5 | 12 | S01E24
+00040.m2ts           |   10:47 |   2606346240 |   0 | 40 | Season 01/featurettes/Disc 04 Featurette 02
+00041.m2ts           |   10:57 |   2645409792 |   0 | 41 | Season 01/featurettes/Disc 04 Featurette 01
+
+[disc Death Note (2006) Disc 05 [BD]]
+00006.mpls           |   22:35 |   4630167552 |   4 | 2 | S01E37
+00014.mpls part 4    |   22:56 |   4609394688 |   5 | 15 | S01E34
+00014.mpls part 3    |   22:57 |   4616945664 |   5 | 14 | S01E33
+00007.mpls           |    0:21 |     36593664 |   2 | 9,11,3 | skip
+00014.mpls part 6    |   22:57 |   4571240448 |   5 | 1 | S01E36
+00014.mpls part 5    |   22:58 |   4575811584 |   5 | 0 | S01E35
+00014.mpls           | 2:40:18 |  32363808768 |  34 | 12,13,14,15,0,1,2 | skip
+00014.mpls part 2    |   22:56 |   4619563008 |   5 | 13 | S01E32
+00008.mpls           |    1:41 |    475699200 |   1 | 5,7 | ? skip
+00014.mpls part 1    |   22:57 |   4740685824 |   5 | 12 | S01E31
+00037.m2ts           |   17:10 |   3070593024 |   0 | 37 | Season 01/featurettes/Disc 05 Featurette 04
+00040.m2ts           |   15:25 |   2996803584 |   0 | 40 | Season 01/featurettes/Disc 05 Featurette 01
+00016.m2ts           |   25:04 |   4889192448 |   0 | 16 | Season 01/featurettes/Disc 05 Featurette 03
+00041.m2ts           |   23:26 |   4200351744 |   0 | 41 | Season 01/featurettes/Disc 05 Featurette 02
+00036.m2ts           |    7:49 |   1521137664 |   0 | 36 | Season 01/featurettes/Disc 05 Featurette 05
 
 [episodes there before]
 Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E01.mkv
@@ -69,6 +118,8 @@ Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E
 Death Note (2006) Disc 01 [BD] | 00006.mpls | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E01.mkv
 Death Note (2006) Disc 01 [BD] | 00009.mpls | Death Note (2006) [tmdbid-13916]/Season 01/extras/Death Note Intro 01.mkv
 Death Note (2006) Disc 01 [BD] | 00010.mpls | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E07.mkv
+Death Note (2006) Disc 01 [BD] | 00014.mpls part 2 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E02.mkv
+Death Note (2006) Disc 01 [BD] | 00014.mpls part 3 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E03.mkv
 Death Note (2006) Disc 01 [BD] | 00014.mpls part 4 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E04.mkv
 Death Note (2006) Disc 01 [BD] | 00014.mpls part 5 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E05.mkv
 Death Note (2006) Disc 01 [BD] | 00014.mpls part 6 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E06.mkv
@@ -76,6 +127,37 @@ Death Note (2006) Disc 01 [BD] | 00014.mpls part 8 | Death Note (2006) [tmdbid-1
 Death Note (2006) Disc 01 [BD] | 00040.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 01 Featurette 03.mkv
 Death Note (2006) Disc 01 [BD] | 00041.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 01 Featurette 02.mkv
 Death Note (2006) Disc 01 [BD] | 00042.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 01 Featurette 01.mkv
+Death Note (2006) Disc 03 [BD] | 00006.mpls | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E17.mkv
+Death Note (2006) Disc 03 [BD] | 00009.mpls | Death Note (2006) [tmdbid-13916]/Season 01/extras/Death Note Intro 02.mkv
+Death Note (2006) Disc 03 [BD] | 00010.mpls | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E23.mkv
+Death Note (2006) Disc 03 [BD] | 00014.mpls part 2 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E18.mkv
+Death Note (2006) Disc 03 [BD] | 00014.mpls part 3 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E19.mkv
+Death Note (2006) Disc 03 [BD] | 00014.mpls part 4 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E20.mkv
+Death Note (2006) Disc 03 [BD] | 00014.mpls part 5 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E21.mkv
+Death Note (2006) Disc 03 [BD] | 00014.mpls part 6 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E22.mkv
+Death Note (2006) Disc 03 [BD] | 00040.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 03 Featurette 02.mkv
+Death Note (2006) Disc 03 [BD] | 00041.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 03 Featurette 01.mkv
+Death Note (2006) Disc 04 [BD] | 00006.mpls | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E25.mkv
+Death Note (2006) Disc 04 [BD] | 00010.mpls | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E30.mkv
+Death Note (2006) Disc 04 [BD] | 00014.mpls part 1 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E24.mkv
+Death Note (2006) Disc 04 [BD] | 00014.mpls part 3 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E26.mkv
+Death Note (2006) Disc 04 [BD] | 00014.mpls part 4 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E27.mkv
+Death Note (2006) Disc 04 [BD] | 00014.mpls part 5 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E28.mkv
+Death Note (2006) Disc 04 [BD] | 00014.mpls part 6 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E29.mkv
+Death Note (2006) Disc 04 [BD] | 00040.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 04 Featurette 02.mkv
+Death Note (2006) Disc 04 [BD] | 00041.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 04 Featurette 01.mkv
+Death Note (2006) Disc 05 [BD] | 00006.mpls | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E37.mkv
+Death Note (2006) Disc 05 [BD] | 00014.mpls part 1 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E31.mkv
+Death Note (2006) Disc 05 [BD] | 00014.mpls part 2 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E32.mkv
+Death Note (2006) Disc 05 [BD] | 00014.mpls part 3 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E33.mkv
+Death Note (2006) Disc 05 [BD] | 00014.mpls part 4 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E34.mkv
+Death Note (2006) Disc 05 [BD] | 00014.mpls part 5 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E35.mkv
+Death Note (2006) Disc 05 [BD] | 00014.mpls part 6 | Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E36.mkv
+Death Note (2006) Disc 05 [BD] | 00016.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 03.mkv
+Death Note (2006) Disc 05 [BD] | 00036.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 05.mkv
+Death Note (2006) Disc 05 [BD] | 00037.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 04.mkv
+Death Note (2006) Disc 05 [BD] | 00040.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 01.mkv
+Death Note (2006) Disc 05 [BD] | 00041.m2ts | Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 02.mkv
 
 [extras list]
 nothing here
@@ -92,3 +174,33 @@ Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E
 Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 01 Featurette 03.mkv
 Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 01 Featurette 02.mkv
 Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 01 Featurette 01.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E17.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E23.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E19.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E18.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E21.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E20.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E22.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 03 Featurette 02.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 03 Featurette 01.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E25.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E30.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E28.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E27.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E29.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E26.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E24.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 04 Featurette 02.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 04 Featurette 01.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E37.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E34.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E33.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E36.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E35.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E32.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/Death Note (2006) [tmdbid-13916] S01E31.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 04.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 01.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 03.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 02.mkv
+Death Note (2006) [tmdbid-13916]/Season 01/featurettes/Disc 05 Featurette 05.mkv

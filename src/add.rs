@@ -292,6 +292,9 @@ fn settle(draft: &Path, discs: &[Disc], shelf: &Shelf) -> Result<(Choices, Vec<I
 fn print_plan(items: &[Item], discs: &[Disc], shelf: &Shelf, on_nas: &BTreeSet<String>) {
     println!("\nFor the library:");
     let mut rips = 0;
+    // In the order of the library, where a wrong number stands out.
+    let mut items: Vec<_> = items.iter().collect();
+    items.sort_by_key(|item| &item.path);
     for item in items {
         let title = &discs[item.disc].titles[item.title];
         let how = if shelf.has(&item.path) {
@@ -374,11 +377,9 @@ pub fn run(options: &Add) -> Result<()> {
     suggest::sort_discs(&mut discs, shelf.library);
     let listed = listed_extras(options, &state)?;
 
-    let mut suggestions = suggest::suggest(&discs, shelf.library, &listed, &|season| {
-        shelf.next_episode(season)
-    });
     let videos = Videos::read(&nas, &shelf)?;
     let mut known = videos.find(&nas, shelf.library, &root, &discs)?;
+    let mut suggestions = suggest::suggest(&discs, &shelf, &known, &listed);
     videos.find_by_name(&mut known, &shelf, &discs, &suggestions);
     known::apply(&known, &shelf, &discs, &mut suggestions);
     let earlier = earlier_choices(&state, &discs);
@@ -387,39 +388,68 @@ pub fn run(options: &Add) -> Result<()> {
     fs::write(state.join("suggested.txt"), render(&Choices::new()))?;
     fs::write(&draft, render(&earlier))?;
 
-    let (answers, items) = settle(&draft, &discs, &shelf)?;
     let isos = nas.run(&format!("ls {}/backup", media()))?;
     let isos = isos.lines().map(ToOwned::to_owned).collect();
-    print_plan(&items, &discs, &shelf, &isos);
-    let case = Case {
+    let mut case = Case {
         about: String::new(),
         shelf,
         discs,
         known,
         list: fs::read_to_string(state.join("extras.txt"))?,
-        answers,
+        answers: Choices::new(),
         known_wrong: BTreeSet::new(),
     };
-    save_case(&state, &case)?;
-    if options.plan {
-        return Ok(());
-    }
-
-    if !ask::ask("\nGo ahead? [Y/n]")?.eq_ignore_ascii_case("n") {
-        let job = Job {
-            nas: &nas,
-            tools: &state::tools()?,
-            shelf: &case.shelf,
-            discs: &case.discs,
-            items: &items,
-            root: &root,
-            from_nas: on_nas.is_some(),
-            work: &state::work()?.join(&title),
-        };
-        job.run()?;
-        println!("\nDone: {title} is in the library");
-    }
+    let items = loop {
+        let (answers, items) = settle(&draft, &case.discs, &case.shelf)?;
+        print_plan(&items, &case.discs, &case.shelf, &isos);
+        case.answers = answers;
+        save_case(&state, &case)?;
+        if options.plan {
+            return Ok(());
+        }
+        match go_ahead()? {
+            Go::Ahead => break items,
+            Go::Back => {}
+            Go::Nowhere => {
+                println!(
+                    "\nNothing was changed. Your answers are saved, so run the same command to go on"
+                );
+                return Ok(());
+            }
+        }
+    };
+    let job = Job {
+        nas: &nas,
+        tools: &state::tools()?,
+        shelf: &case.shelf,
+        discs: &case.discs,
+        items: &items,
+        root: &root,
+        from_nas: on_nas.is_some(),
+        work: &state::work()?.join(&title),
+    };
+    job.run()?;
+    println!("\nDone: {title} is in the library");
     Ok(())
+}
+
+enum Go {
+    Ahead,
+    /// To the draft, to change something.
+    Back,
+    Nowhere,
+}
+
+fn go_ahead() -> Result<Go> {
+    loop {
+        let answer = ask::ask("\nGo ahead? [Y/n, or e to edit the draft again]")?;
+        match answer.to_lowercase().as_str() {
+            "" | "y" | "yes" => return Ok(Go::Ahead),
+            "e" | "edit" => return Ok(Go::Back),
+            "n" | "no" => return Ok(Go::Nowhere),
+            _ => println!("That's not one of the answers"),
+        }
+    }
 }
 
 #[cfg(test)]

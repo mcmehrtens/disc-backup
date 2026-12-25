@@ -2,7 +2,8 @@
 //!
 //! Comparing files won't do, because `MakeMKV` writes a different one each time. What they show
 //! stays the same, so this compares the pictures at the start. Episodes can share their opening,
-//! so those go by the times of their chapters.
+//! so those are compared further in. The times of their chapters won't do instead, because some
+//! shows cut every episode to the same pattern.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -11,7 +12,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::thread;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, anyhow};
 
 use crate::choice::Choice;
 use crate::disc::backup_path;
@@ -21,15 +22,24 @@ use crate::nas::Nas;
 use crate::playlist;
 use crate::suggest::{Disc, Library, Suggestions};
 
-/// Enough of an MKV to hold its runtime and chapters.
+/// Enough of an MKV to hold its runtime.
 const HEADER: usize = 1_000_000;
 /// Enough of an extra to hold a few seconds of video.
 const START: usize = 24_000_000;
 const FRAMES: &str = "240";
+/// How many episodes to read from the NAS at a time.
+const AT_ONCE: usize = 6;
 /// With fewer different pictures than this, it may only be a logo or a black screen.
 const FEWEST_FRAMES: usize = 24;
-/// With fewer chapters than this, two episodes could have the same times.
-const FEWEST_CHAPTERS: usize = 3;
+/// Enough of an episode to hold a few key pictures, which are the ones stored whole. Those are much
+/// quicker to read than all of them.
+const MIDDLE: usize = 48_000_000;
+const KEY_PICTURES: [&str; 2] = ["-skip_frame", "nokey"];
+const FEWEST_KEY_PICTURES: usize = 3;
+/// An MKV can start this many seconds earlier or later than the title does.
+const MARGIN: f64 = 12.0;
+/// Where the pictures start in an MKV: the first of the clusters that hold them.
+const CLUSTER: [u8; 4] = [0x1f, 0x43, 0xb6, 0x75];
 
 /// What's known about titles, by disc and key: the file in the library that's the same video, or
 /// nothing if there's another video under the name that was suggested.
@@ -40,7 +50,6 @@ struct Video {
     path: String,
     /// Nothing if the file can't be read.
     seconds: Option<f64>,
-    chapters: Vec<f64>,
 }
 
 impl Video {
@@ -70,24 +79,129 @@ fn pipe(command: &mut Command, data: Vec<u8>) -> Result<String> {
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-/// The runtime and chapters in the first part of an MKV.
+/// The runtime, from the first part of an MKV.
 fn read_header(path: String, start: Vec<u8>) -> Result<Video> {
     let text = pipe(
         Command::new("ffprobe")
             .args(["-v", "error", "-show_entries"])
-            .args(["format=duration:chapter=start_time", "-of", "compact", "-"]),
+            .args(["format=duration", "-of", "compact", "-"]),
         start,
     )?;
-    let values = |start: &str| -> Vec<f64> {
-        text.lines()
-            .filter_map(|line| line.strip_prefix(start)?.split('|').next()?.parse().ok())
-            .collect()
+    let seconds = text
+        .lines()
+        .find_map(|line| line.strip_prefix("format|duration=")?.parse().ok());
+    Ok(Video { path, seconds })
+}
+
+/// Fingerprints of the pictures somewhere in an episode, and the seconds they're from.
+struct Middle {
+    pictures: BTreeSet<String>,
+    from: f64,
+    to: f64,
+}
+
+impl Middle {
+    /// Reads it from an episode in the library. Without any pictures, nothing will match it.
+    fn read(nas: &Nas, kind: Library, path: &str) -> Result<Self> {
+        let (mut data, middle) = nas.middle_of(kind.folder(), path, HEADER, MIDDLE)?;
+        // Only what describes the video, without the pictures from the start.
+        if let Some(cluster) = data.windows(4).position(|bytes| bytes == CLUSTER) {
+            data.truncate(cluster);
+        }
+        data.extend(middle);
+        let text = pipe(
+            Command::new("ffmpeg")
+                .args(["-v", "error"])
+                .args(KEY_PICTURES)
+                .args(["-copyts", "-i", "-", "-map", "0:v:0"])
+                .args(["-f", "framemd5", "-"]),
+            data,
+        )?;
+        let unit = text.lines().find_map(|line| {
+            let (over, under) = line.strip_prefix("#tb 0: ")?.split_once('/')?;
+            Some(over.parse::<f64>().ok()? / under.parse::<f64>().ok()?)
+        });
+        let times = text.lines().filter(|line| !line.starts_with('#'));
+        let times = times.filter_map(|line| line.split(',').nth(2)?.trim().parse::<f64>().ok());
+        let (from, to) = times.fold((f64::INFINITY, 0.0_f64), |(from, to), time| {
+            let time = time * unit.unwrap_or_default();
+            (from.min(time), to.max(time))
+        });
+        Ok(Self {
+            pictures: fingerprints(&text),
+            from,
+            to,
+        })
+    }
+}
+
+/// Adds the ones that haven't been read yet, several at a time, because each takes a second or two.
+fn read_middles<'a>(
+    middles: &mut BTreeMap<&'a str, Middle>,
+    nas: &Nas,
+    kind: Library,
+    paths: &BTreeSet<&'a str>,
+) -> Result<()> {
+    let new: Vec<&'a str> = paths
+        .iter()
+        .copied()
+        .filter(|path| !middles.contains_key(path))
+        .collect();
+    for paths in new.chunks(AT_ONCE) {
+        let read = thread::scope(|scope| {
+            let readers: Vec<_> = paths
+                .iter()
+                .map(|path| scope.spawn(|| Middle::read(nas, kind, path)))
+                .collect();
+            let results = readers.into_iter().map(|reader| {
+                let result = reader.join();
+                result.unwrap_or_else(|_| Err(anyhow!("couldn't compare the episodes")))
+            });
+            results.collect::<Result<Vec<_>>>()
+        })?;
+        middles.extend(paths.iter().copied().zip(read));
+    }
+    Ok(())
+}
+
+/// Which of these episodes a title on a disc is.
+fn episode_of<'a>(
+    middles: &[(&'a String, &Middle)],
+    streams: &Path,
+    list: &[u8],
+    title: &Title,
+) -> Result<Vec<&'a String>> {
+    let from = middles.iter().map(|(_, middle)| middle.from);
+    let from = (from.fold(f64::INFINITY, f64::min) - MARGIN).max(0.0);
+    let to = middles.iter().map(|(_, middle)| middle.to);
+    let to = to.fold(0.0, f64::max) + MARGIN;
+    let Some((clip, start)) = playlist::moment(list, &title.clips, from) else {
+        return Ok(Vec::new());
     };
-    Ok(Video {
-        path,
-        seconds: values("format|duration=").first().copied(),
-        chapters: values("chapter|start_time="),
-    })
+    let text = pipe(
+        Command::new("ffmpeg")
+            .args(["-v", "error"])
+            .args(KEY_PICTURES)
+            .args(["-seek_timestamp", "1"])
+            .args(["-ss", &format!("{start:.3}")])
+            .args(["-t", &format!("{:.3}", to - from)])
+            .arg("-i")
+            .arg(streams.join(format!("{clip:05}.m2ts")))
+            .args(["-map", "0:v:0", "-f", "framemd5", "-"]),
+        Vec::new(),
+    )?;
+    let pictures = fingerprints(&text);
+    let same = middles
+        .iter()
+        .filter(|(_, middle)| same_pictures(&middle.pictures, &pictures, FEWEST_KEY_PICTURES));
+    Ok(same.map(|(path, _)| *path).collect())
+}
+
+fn fingerprints(text: &str) -> BTreeSet<String> {
+    text.lines()
+        .filter(|line| !line.starts_with('#'))
+        .filter_map(|line| Some(line.rsplit_once(',')?.1.trim().to_owned()))
+        .collect()
 }
 
 /// Fingerprints of the pictures at the start of a video. `data` is for `-` as the file.
@@ -98,35 +212,12 @@ fn frames(file: &str, data: Vec<u8>) -> Result<BTreeSet<String>> {
             .args(["-frames:v", FRAMES, "-f", "framemd5", "-"]),
         data,
     )?;
-    Ok(text
-        .lines()
-        .filter(|line| !line.starts_with('#'))
-        .filter_map(|line| Some(line.rsplit_once(',')?.1.trim().to_owned()))
-        .collect())
+    Ok(fingerprints(&text))
 }
 
-fn same_pictures(library: &BTreeSet<String>, disc: &BTreeSet<String>) -> bool {
+fn same_pictures(library: &BTreeSet<String>, disc: &BTreeSet<String>, fewest: usize) -> bool {
     let shared = library.intersection(disc).count();
-    library.len() >= FEWEST_FRAMES && shared * 10 >= library.len() * 9
-}
-
-fn same_chapters(library: &[f64], disc: &[f64]) -> bool {
-    // Some have an extra one right at the start.
-    let real = |times: &[f64]| -> Vec<f64> { times.iter().copied().filter(|t| *t > 1.0).collect() };
-    let (library, disc) = (real(library), real(disc));
-    let (Some(first), Some(first_on_disc)) = (library.first(), disc.first()) else {
-        return false;
-    };
-    // MakeMKV leaves out a mark at the very end, can start a little earlier or later, and moves
-    // chapters to the nearest full picture.
-    let shift = first_on_disc - first;
-    library.len() >= FEWEST_CHAPTERS
-        && (disc.len() == library.len() || disc.len() == library.len() + 1)
-        && shift.abs() <= 10.0
-        && library
-            .iter()
-            .zip(&disc)
-            .all(|(ours, theirs)| (ours + shift - theirs).abs() < 1.1)
+    library.len() >= fewest && shared * 10 >= library.len() * 9
 }
 
 /// The library's extras and episodes. The film itself isn't one of them.
@@ -156,25 +247,29 @@ impl Videos {
     pub fn find(&self, nas: &Nas, kind: Library, root: &Path, discs: &[Disc]) -> Result<Known> {
         let mut known = Known::new();
         let mut in_library: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+        let mut middles: BTreeMap<&str, Middle> = BTreeMap::new();
         for disc in discs {
+            if !self.0.is_empty() {
+                println!("Comparing them with {}", disc.folder);
+            }
             let backup = backup_path(root, &disc.folder).join("BDMV");
+            let of_a_length = self.0.iter().filter(|video| {
+                let mut titles = disc.titles.iter().filter(|title| !title.clips.is_empty());
+                is_episode(&video.path) && titles.any(|title| video.lasts(title))
+            });
+            let of_a_length = of_a_length.map(|video| video.path.as_str()).collect();
+            read_middles(&mut middles, nas, kind, &of_a_length)?;
             for title in disc.titles.iter().filter(|title| title.angle <= 1) {
                 let Some(clip) = title.clips.first() else {
                     continue;
                 };
                 let clip = backup.join(format!("STREAM/{clip:05}.m2ts"));
-                let list = title.key.split(['(', ' ']).next().unwrap_or_default();
-                let chapters = fs::read(backup.join("PLAYLIST").join(list))
-                    .ok()
-                    .and_then(|list| playlist::chapters(&list, &title.clips))
-                    .unwrap_or_default();
                 let mut pictures = None;
                 let mut same = Vec::new();
+                let mut episodes = Vec::new();
                 for video in self.0.iter().filter(|video| video.lasts(title)) {
                     if is_episode(&video.path) {
-                        if same_chapters(&video.chapters, &chapters) {
-                            same.push(&video.path);
-                        }
+                        episodes.push(&video.path);
                         continue;
                     }
                     if pictures.is_none() {
@@ -188,10 +283,20 @@ impl Videos {
                     }
                     if let (Some(theirs), Some(ours)) =
                         (in_library.get(video.path.as_str()), &pictures)
-                        && same_pictures(theirs, ours)
+                        && same_pictures(theirs, ours, FEWEST_FRAMES)
                     {
                         same.push(&video.path);
                     }
+                }
+                let episodes: Vec<_> = episodes
+                    .into_iter()
+                    .filter_map(|path| Some((path, middles.get(path.as_str())?)))
+                    .filter(|(_, middle)| !middle.pictures.is_empty())
+                    .collect();
+                if !episodes.is_empty() {
+                    let list = title.key.split(['(', ' ']).next().unwrap_or_default();
+                    let list = fs::read(backup.join("PLAYLIST").join(list)).unwrap_or_default();
+                    same.extend(episode_of(&episodes, &backup.join("STREAM"), &list, title)?);
                 }
                 if let [only] = same[..] {
                     let at = (disc.folder.clone(), title.key.clone());
@@ -261,7 +366,7 @@ fn plain(name: &str) -> String {
 }
 
 /// What to call a title so that it ends up at `path`, where it is already.
-fn choice_for(path: &str, shelf: &Shelf) -> Option<Choice> {
+pub fn choice_for(path: &str, shelf: &Shelf) -> Option<Choice> {
     let inside = path.strip_prefix(&shelf.folder)?.strip_prefix('/')?;
     let inside = inside.strip_suffix(".mkv")?;
     let text = if is_episode(path) {
@@ -353,26 +458,11 @@ mod tests {
     fn pictures_must_nearly_all_match() {
         let set = |range: std::ops::Range<u32>| range.map(|n| n.to_string()).collect();
         let library: BTreeSet<String> = set(0..200);
-        assert!(same_pictures(&library, &set(0..240)));
-        assert!(same_pictures(&library, &set(10..240)));
-        assert!(!same_pictures(&library, &set(100..340)));
+        assert!(same_pictures(&library, &set(0..240), 24));
+        assert!(same_pictures(&library, &set(10..240), 24));
+        assert!(!same_pictures(&library, &set(100..340), 24));
         // Only a logo.
-        assert!(!same_pictures(&set(0..5), &set(0..240)));
-    }
-
-    #[test]
-    fn chapters_must_all_match() {
-        let library = [0.0, 0.000_458, 85.92, 761.01, 1287.04];
-        assert!(same_chapters(&library, &[0.0, 85.919, 761.011, 1287.036]));
-        // With a mark at the end, and starting five seconds later.
-        assert!(same_chapters(
-            &library,
-            &[85.919, 761.511, 1287.036, 1377.9]
-        ));
-        assert!(same_chapters(&library, &[80.92, 756.01, 1282.04]));
-        assert!(!same_chapters(&library, &[0.0, 85.919, 741.365, 1285.49]));
-        assert!(!same_chapters(&library, &[0.0, 85.919, 761.011]));
-        assert!(!same_chapters(&[0.0, 90.0], &[0.0, 90.0]));
+        assert!(!same_pictures(&set(0..5), &set(0..240), 24));
     }
 
     #[test]

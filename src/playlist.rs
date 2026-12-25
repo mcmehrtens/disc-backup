@@ -162,26 +162,25 @@ impl<'a> Playlist<'a> {
     }
 }
 
-/// When the chapters of a title start, in seconds. `clips` are the video files it plays, because
+/// Where a title is after this many seconds: the video file, and the time in it as the file itself
+/// counts, which rarely starts at zero. `clips` are the video files that the title plays, because
 /// `MakeMKV` can make several titles of one playlist.
-pub fn chapters(list: &[u8], clips: &[u32]) -> Option<Vec<f64>> {
+pub fn moment(list: &[u8], clips: &[u32], seconds: f64) -> Option<(u32, f64)> {
     let list = Playlist::parse(list)?;
-    let mut found = Vec::new();
-    let mut before = 0;
-    for (index, part) in list.parts.iter().enumerate() {
-        if !clips.contains(&part.number()?) {
+    let mut left = seconds;
+    for part in &list.parts {
+        let clip = part.number()?;
+        if !clips.contains(&clip) {
             continue;
         }
-        let start = number32(part.raw, 14)?;
-        for mark in &list.marks {
-            if usize::from(number16(mark, 2)?) == index {
-                let ticks = before + number32(mark, 4)?.saturating_sub(start);
-                found.push(f64::from(ticks) / f64::from(TICKS));
-            }
+        let time = |at| Some(f64::from(number32(part.raw, at)?) / f64::from(TICKS));
+        let (start, end) = (time(14)?, time(18)?);
+        if left < end - start {
+            return Some((clip, start + left));
         }
-        before += number32(part.raw, 18)?.saturating_sub(start);
+        left -= end - start;
     }
-    Some(found)
+    None
 }
 
 /// A disc with a playlist added for every video that lacks one.
@@ -367,11 +366,13 @@ mod tests {
     }
 
     #[test]
-    fn chapters_count_from_the_start_of_the_title() {
+    fn moments_are_in_the_time_of_their_file() {
         let list = playlist(&[(7, 1200), (8, 1300), (9, 1250)]);
-        assert_eq!(chapters(&list, &[8]).unwrap(), [0.0, 300.0]);
-        let both = chapters(&list, &[8, 9]).unwrap();
-        assert_eq!(both, [0.0, 300.0, 1300.0, 1600.0]);
+        // The files in it start at 4200 seconds.
+        assert_eq!(moment(&list, &[8, 9], 500.0), Some((8, 4700.0)));
+        assert_eq!(moment(&list, &[8, 9], 1301.5), Some((9, 4201.5)));
+        assert_eq!(moment(&list, &[8, 9], 2550.0), None);
+        assert_eq!(moment(b"nonsense", &[8], 1.0), None);
     }
 
     #[test]
