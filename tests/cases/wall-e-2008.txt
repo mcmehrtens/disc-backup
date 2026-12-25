@@ -1,0 +1,43 @@
+# A lot of extras, some of them with the same runtime.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: WALL-E (2008) [tmdbid-10681]
+
+[disc WALL-E (2008) Special Features Disc 1 [BD]]
+00001.mpls           | 1:38:24 |  33424619520 |  21 | 274 | ? skip
+00231.m2ts           |    0:20 |     84965376 |   0 | 231 | skip
+00295.m2ts           |    2:18 |    385277952 |   0 | 295 | ? skip
+00304.m2ts           |    2:35 |    432924672 |   0 | 304 | ? skip
+00305.m2ts           |   23:34 |   2084315136 |   0 | 305 | featurettes/Where It Began - The Origins of WALL-E
+00306.m2ts           |   27:17 |   2572978176 |   0 | 306 | featurettes/Tour of the Pixar Living Archive
+00307.m2ts           |   16:35 |   1527281664 |   0 | 307 | featurettes/Anatomy of a Scene - The Plant
+00308.m2ts           | 1:28:31 |   7828168704 |   0 | 308 | featurettes/The Pixar Story
+00309.m2ts           |    1:38 |    150460416 |   0 | 309 | trailers/Trailer 1
+00310.m2ts           |    2:31 |    231782400 |   0 | 310 | trailers/Trailer 2
+00311.m2ts           |    2:33 |    234940416 |   0 | 311 | ? trailers/Trailer 3
+00312.m2ts           |    1:02 |     96012288 |   0 | 312 | trailers/Superbowl Spot
+
+[extras list]
+Featurettes:
+- "Where It Began - The Origins of WALL-E" (23:34)
+- "Tour of the Pixar Living Archive" (27:17)
+- "Anatomy of a Scene - The Plant" (16:35)
+- "The Pixar Story" (1:28:31)
+Trailers:
+- "Trailer 1" (1:38)
+- "Trailer 2" (2:31)
+- "Trailer 3" (2:33)
+- "Superbowl Spot" (1:02)
+
+[library]
+WALL-E (2008) [tmdbid-10681]/featurettes/Where It Began - The Origins of WALL-E.mkv
+WALL-E (2008) [tmdbid-10681]/featurettes/Tour of the Pixar Living Archive.mkv
+WALL-E (2008) [tmdbid-10681]/featurettes/Anatomy of a Scene - The Plant.mkv
+WALL-E (2008) [tmdbid-10681]/featurettes/The Pixar Story.mkv
+WALL-E (2008) [tmdbid-10681]/trailers/Trailer 1.mkv
+WALL-E (2008) [tmdbid-10681]/trailers/Trailer 2.mkv
+WALL-E (2008) [tmdbid-10681]/trailers/Trailer 3.mkv
+WALL-E (2008) [tmdbid-10681]/trailers/Superbowl Spot.mkv

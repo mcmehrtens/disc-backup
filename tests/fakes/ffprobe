@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fake rips hold their runtime.
+for file in "$@"; do :; done
+cat "$file"

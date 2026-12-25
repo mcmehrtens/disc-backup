@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Stands in for MakeMKV. A fake disc says what's on it in BDMV/titles.txt:
+
+    key | seconds | bytes | clips
+"""
+import os
+import sys
+
+args = [a for a in sys.argv[1:] if not a.startswith("-")]
+command, (kind, source) = args[0], args[1].split(":", 1)
+if kind == "iso":
+    # Reading a real image is mkbdiso's and macOS's job in these tests.
+    print('TINFO:0,9,0,"2:00:00"\nTINFO:0,16,0,"00800.mpls"')
+    sys.exit()
+with open(source + "/BDMV/titles.txt") as f:
+    titles = [[part.strip() for part in line.split("|")] for line in f]
+if command == "info":
+    for i, (key, seconds, size, clips) in enumerate(titles):
+        s = int(seconds)
+        print(f'TINFO:{i},9,0,"{s // 3600}:{s // 60 % 60:02}:{s % 60:02}"')
+        print(f'TINFO:{i},11,0,"{size}"')
+        print(f'TINFO:{i},16,0,"{key}"')
+        print(f'TINFO:{i},26,0,"{clips}"')
+elif command == "mkv":
+    key, seconds, _, _ = titles[int(args[2])]
+    with open(os.environ["FAKE_LOG"] + "/rips", "a") as f:
+        f.write(key + "\n")
+    print("PRGV:1,32768,65536")
+    if not os.path.exists(os.environ["FAKE_LOG"] + "/rips-fail"):
+        with open(args[3] + "/title.mkv", "w") as f:
+            f.write(seconds + ".5\n")
+    print('MSG:5036,0,1,"Copy complete.","Copy complete."')

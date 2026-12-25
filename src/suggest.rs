@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::choice::{Choice, FilmAs};
-use crate::disc::{DiscName, Format};
+use crate::disc::{DiscName, Format, iso_name};
 use crate::extras::Extra;
 use crate::makemkv::{Title, clock};
 
@@ -14,6 +14,9 @@ use crate::makemkv::{Title, clock};
 const FILM_SECONDS: u32 = 40 * 60;
 /// Unlisted titles shorter than this are logos, warnings and menus far more often than extras.
 const SHORT_SECONDS: u32 = 60;
+/// Video below this many bytes a second is a still picture or a menu. The lowest among about 900
+/// real films, episodes and extras is 288,000.
+const STILL_BYTES: u64 = 200_000;
 /// Runtimes on the list are often a second or so off.
 const CLOSE_SECONDS: u32 = 2;
 /// Past `CLOSE_SECONDS` but within this, a listed extra is worth mentioning.
@@ -31,6 +34,16 @@ pub struct Disc {
     pub folder: String,
     pub name: DiscName,
     pub titles: Vec<Title>,
+}
+
+impl Disc {
+    /// The name of its ISO in the backup folder.
+    pub fn iso(&self) -> String {
+        match self.name.format {
+            Some(format) => iso_name(&self.folder, format),
+            None => format!("{}.iso", self.folder),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -112,6 +125,15 @@ fn is_play_all(title: &Title, titles: &[Title]) -> bool {
         .collect();
     let covered: u32 = parts.iter().map(|part| part.seconds).sum();
     parts.len() >= 2 && covered.saturating_mul(5) >= title.seconds.saturating_mul(4)
+}
+
+/// Whether two film-length titles are different versions, rather than the same one with, say,
+/// other credits.
+fn differs(a: &Title, b: &Title) -> bool {
+    let (a_clips, b_clips) = (clip_set(a), clip_set(b));
+    let shared = a_clips.intersection(&b_clips).count();
+    let fewer = a_clips.len().min(b_clips.len());
+    a.seconds.abs_diff(b.seconds) > 60 || shared * 2 < fewer
 }
 
 /// How Jellyfin labels the ordinary version when a film has several.
@@ -267,7 +289,7 @@ impl<'a> Work<'a> {
     }
 
     /// The film on the best disc of each edition. Other discs may have it again.
-    fn films(&mut self) {
+    fn films(&mut self, listed: &[Extra]) {
         let mut editions: BTreeMap<Option<&str>, u32> = BTreeMap::new();
         let labelled = self
             .discs
@@ -279,13 +301,21 @@ impl<'a> Work<'a> {
             if disc.name.is_bonus() || editions.contains_key(&edition) {
                 continue;
             }
-            let candidates: Vec<_> = self
+            let mut candidates: Vec<_> = self
                 .open()
                 .into_iter()
                 .filter(|&((on, _), title)| {
                     on == d && title.seconds >= FILM_SECONDS && !is_play_all(title, &disc.titles)
                 })
                 .collect();
+            // A long extra can be larger than the film, but then it's on the list.
+            let is_listed = |title: &Title| {
+                let close = |extra: &Extra| extra.seconds.abs_diff(title.seconds) <= CLOSE_SECONDS;
+                listed.iter().any(close)
+            };
+            if candidates.iter().any(|(_, title)| !is_listed(title)) {
+                candidates.retain(|(_, title)| !is_listed(title));
+            }
             let Some(&(at, film)) = candidates.iter().max_by_key(|(_, title)| title.bytes) else {
                 continue;
             };
@@ -306,22 +336,24 @@ impl<'a> Work<'a> {
                     Err(why) => format!("Will be ripped to an MKV: {why}"),
                 },
             );
-            for (_, other) in candidates.iter().filter(|(other, _)| *other != at) {
-                if !other.is_bare_clip() && other.bytes.saturating_mul(2) >= film.bytes {
-                    suggestion.notes.push(format!(
-                        "Check: {} is film-length too ({}), so make sure this is the right one",
-                        other.key,
-                        clock(other.seconds)
-                    ));
+            let others = candidates.iter().filter(|(other, title)| {
+                *other != at && !title.is_bare_clip() && title.bytes.saturating_mul(2) >= film.bytes
+            });
+            for (_, other) in others {
+                suggestion.notes.push(format!(
+                    "Check: {} is film-length too ({}), so make sure this is the right one",
+                    other.key,
+                    clock(other.seconds)
+                ));
+                if differs(film, other) && !matches!(suggestion.choice, Choice::Undecided(_)) {
+                    suggestion.choice = Choice::Undecided(Some(Box::new(suggestion.choice)));
                 }
             }
             self.done.insert(at, suggestion);
         }
         for (at, title) in self.open() {
             let again = |&length: &u32| title.seconds.abs_diff(length) <= 180;
-            let has_film = |((d, _), s): (&At, &Suggestion)| {
-                *d == at.0 && matches!(s.choice, Choice::Film { .. })
-            };
+            let has_film = |((d, _), s): (&At, &Suggestion)| *d == at.0 && s.choice.is_film();
             if title.seconds >= FILM_SECONDS
                 && lengths.iter().any(again)
                 && !self.done.iter().any(has_film)
@@ -356,9 +388,32 @@ impl<'a> Work<'a> {
             title.seconds * 10 >= typical * 7 && title.seconds * 10 <= typical * 21
         });
         candidates.sort_by_key(|&((d, _), title)| (d, title.key.clone()));
+        // How much runtimes usually vary: seconds for a cartoon, minutes for some dramas.
+        let mut gaps: Vec<_> = candidates
+            .iter()
+            .map(|(_, title)| title.seconds.abs_diff(typical))
+            .collect();
+        gaps.sort_unstable();
+        let usual_gap = gaps.get(gaps.len() / 2).copied().unwrap_or_default();
+        let shortest = typical.saturating_sub((usual_gap * 6).max(90));
 
         let mut counters: BTreeMap<u32, u32> = BTreeMap::new();
         for (at, title) in candidates {
+            if title.seconds < shortest {
+                // Counting it as an episode would throw off all the numbers after it.
+                self.done.insert(
+                    at,
+                    Suggestion::new(
+                        Choice::Undecided(None),
+                        format!(
+                            "Check: most episodes are about {}, so this is probably an extra. If \
+                             it's an episode, the ones after it need new numbers",
+                            clock(typical)
+                        ),
+                    ),
+                );
+                continue;
+            }
             let name = &self.discs[at.0].name;
             let season = name.season.unwrap_or(1);
             let from_start = name.number == Some(1) && name.detail.is_none();
@@ -420,7 +475,7 @@ impl<'a> Work<'a> {
         for (at, title) in self.open() {
             let whole = self.done.iter().find_map(|(&(d, t), s)| {
                 let whole = &self.discs[d].titles[t];
-                let main = matches!(s.choice, Choice::Film { .. } | Choice::Episode { .. });
+                let main = s.choice.is_film() || matches!(s.choice, Choice::Episode { .. });
                 (d == at.0
                     && main
                     && title.is_bare_clip()
@@ -445,10 +500,7 @@ impl<'a> Work<'a> {
                 claimed.insert(l);
                 named.insert(at);
                 let mut suggestion = Suggestion {
-                    choice: Choice::Extra {
-                        kind: extra.kind,
-                        name: extra.name.clone(),
-                    },
+                    choice: extra.into(),
                     notes: Vec::new(),
                     minor: false,
                 };
@@ -490,7 +542,7 @@ impl<'a> Work<'a> {
                 .map(|&l| format!("{} ({})", listed[l], clock(listed[l].seconds)))
                 .collect();
             let suggestion = match maybe[..] {
-                [only] => Some(listed[only].clone()),
+                [only] => Some(Box::new((&listed[only]).into())),
                 _ => None,
             };
             let note = if maybe.len() == 1 {
@@ -519,6 +571,9 @@ impl<'a> Work<'a> {
         if title.seconds < SHORT_SECONDS {
             return Suggestion::minor("Under a minute, and not on the list");
         }
+        if *found == Match::None && title.bytes < u64::from(title.seconds) * STILL_BYTES {
+            return Suggestion::minor("A still picture, going by its size");
+        }
         let pieces: Vec<_> = titles
             .iter()
             .enumerate()
@@ -542,7 +597,7 @@ impl<'a> Work<'a> {
             minor: false,
         };
         if let Match::Near(l) = *found {
-            suggestion.choice = Choice::Undecided(Some(listed[l].clone()));
+            suggestion.choice = Choice::Undecided(Some(Box::new((&listed[l]).into())));
             suggestion.notes.push(format!(
                 "Check: the closest on the list is {}, at {}",
                 listed[l],
@@ -579,7 +634,7 @@ pub fn suggest(
     };
     work.repeats();
     match library {
-        Library::Movies => work.films(),
+        Library::Movies => work.films(listed),
         Library::Shows => work.episodes(next_episode),
     }
     work.copies();
@@ -889,5 +944,78 @@ mod tests {
         assert_eq!(match_runtimes(&[291, 292], &[292, 291]), [Sure(1), Sure(0)]);
         // Too far off to trust, but worth a mention.
         assert_eq!(match_runtimes(&[779, 100], &[785]), [Near(0), None]);
+    }
+
+    fn choices(discs: &[Disc], library: Library, listed: &[Extra]) -> Vec<String> {
+        suggest(discs, library, listed, &|_| 1)
+            .titles
+            .iter()
+            .flatten()
+            .map(|suggestion| suggestion.choice.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn two_cuts_are_a_question() {
+        let film = [disc(
+            "Film (2000) [BD]",
+            vec![
+                title("00001.mpls", "1:10:10", 22_000, &[1]),
+                title("00801.mpls", "1:10:10", 15_000, &[2]),
+            ],
+        )];
+        assert_eq!(choices(&film, Library::Movies, &[]), ["? film", "?"]);
+    }
+
+    #[test]
+    fn a_listed_extra_longer_than_the_film_is_no_film() {
+        let film = [disc(
+            "Film (2000) [BD]",
+            vec![
+                title("00100.mpls", "2:28:07", 35_000, &[1, 2, 3]),
+                title("00101.mpls", "3:10:22", 39_000, &[1, 4, 2, 5, 3]),
+            ],
+        )];
+        let listed = [extra("Long Version", "3:10:22")];
+        assert_eq!(
+            choices(&film, Library::Movies, &listed),
+            ["film", "featurettes/Long Version"]
+        );
+        assert_eq!(choices(&film, Library::Movies, &[]), ["?", "? film"]);
+    }
+
+    #[test]
+    fn a_short_extra_does_not_shift_the_episodes() {
+        let season = [
+            disc(
+                "Show (2000) S01 Disc 01 [BD]",
+                vec![
+                    title("00001.mpls", "23:01", 5000, &[1]),
+                    title("00002.mpls", "23:02", 5000, &[2]),
+                    title("00003.mpls", "20:22", 3800, &[3]),
+                ],
+            ),
+            disc(
+                "Show (2000) S01 Disc 02 [BD]",
+                vec![title("00001.mpls", "23:01", 5000, &[1])],
+            ),
+        ];
+        assert_eq!(
+            choices(&season, Library::Shows, &[]),
+            ["S01E01", "S01E02", "?", "S01E03"]
+        );
+    }
+
+    #[test]
+    fn still_pictures_are_no_question() {
+        let film = [disc(
+            "Film (2000) [BD]",
+            vec![
+                title("00001.mpls", "2:00:00", 30_000, &[1]),
+                title("00254.m2ts", "1:00", 7, &[254]),
+                title("00255.m2ts", "1:00", 110, &[255]),
+            ],
+        )];
+        assert_eq!(choices(&film, Library::Movies, &[]), ["film", "skip", "?"]);
     }
 }

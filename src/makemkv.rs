@@ -1,16 +1,26 @@
 //! Runs `MakeMKV`'s command line and reads its machine-readable output.
 
 use std::collections::BTreeMap;
+use std::env;
+use std::fs;
+use std::io::{self, BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail};
 
-const MAKEMKVCON: &str = "/Applications/MakeMKV.app/Contents/MacOS/makemkvcon";
+/// `MakeMKV`'s command line. The tests use a stand-in.
+fn makemkvcon() -> String {
+    env::var("DISC_MAKEMKVCON")
+        .unwrap_or_else(|_| "/Applications/MakeMKV.app/Contents/MacOS/makemkvcon".to_owned())
+}
 
 /// Titles shorter than this are left out of the scan. Rips have to use the same value,
 /// because it decides how `MakeMKV` numbers the titles.
 const MIN_SECONDS: u32 = 10;
+
+/// How far a rip's runtime may be from the disc's, in seconds.
+const RIP_TOLERANCE: f64 = 2.5;
 
 /// One thing on the disc that can be played.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -127,30 +137,121 @@ fn parse_titles(output: &str) -> Vec<Title> {
         .collect()
 }
 
+/// The text of a `MSG:code,flags,count,"text",…` line.
+fn message(line: &str) -> Option<&str> {
+    let (_, message) = line.strip_prefix("MSG:")?.split_once(",\"")?;
+    message.split("\",\"").next()
+}
+
 /// Lists everything on the disc in a backup folder.
 pub fn scan(folder: &Path) -> Result<Vec<Title>> {
-    let output = Command::new(MAKEMKVCON)
+    scan_source(&format!("file:{}", folder.display()))
+}
+
+/// Lists everything on the disc in an ISO.
+pub fn scan_iso(iso: &Path) -> Result<Vec<Title>> {
+    scan_source(&format!("iso:{}", iso.display()))
+}
+
+fn scan_source(source: &str) -> Result<Vec<Title>> {
+    let program = makemkvcon();
+    let output = Command::new(&program)
         // --noscan leaves the disc drive alone, which may be busy with another backup.
         .args(["-r", "--noscan", "--cache=1"])
         .arg(format!("--minlength={MIN_SECONDS}"))
-        .arg("info")
-        .arg(format!("file:{}", folder.display()))
+        .args(["info", source])
         .output()
-        .with_context(|| format!("couldn't run {MAKEMKVCON}; is MakeMKV installed?"))?;
+        .with_context(|| format!("couldn't run {program}; is MakeMKV installed?"))?;
     let text = String::from_utf8_lossy(&output.stdout);
     let titles = parse_titles(&text);
     if !output.status.success() || titles.is_empty() {
-        let messages: Vec<_> = text
-            .lines()
-            .filter_map(|line| line.strip_prefix("MSG:")?.split_once(",\""))
-            .filter_map(|(_, message)| message.split("\",\"").next())
-            .collect();
+        let messages: Vec<_> = text.lines().filter_map(message).collect();
         bail!(
             "MakeMKV found nothing to play:\n  {}",
             messages.join("\n  ")
         );
     }
     Ok(titles)
+}
+
+/// The runtime of a finished file.
+fn file_seconds(file: &Path) -> Result<f64> {
+    let output = Command::new("ffprobe")
+        .args(["-v", "error", "-show_entries", "format=duration"])
+        .args(["-of", "csv=p=0"])
+        .arg(file)
+        .output()
+        .context("couldn't run ffprobe; is ffmpeg installed?")?;
+    String::from_utf8_lossy(&output.stdout)
+        .trim()
+        .parse()
+        .with_context(|| format!("ffprobe can't read {}", file.display()))
+}
+
+/// Reads a `PRGV:current,total,max` line as a percentage.
+fn progress(line: &str) -> Option<u64> {
+    let mut numbers = line.strip_prefix("PRGV:")?.split(',');
+    let total: u64 = numbers.nth(1)?.parse().ok()?;
+    let max: u64 = numbers.next()?.parse().ok()?;
+    (total * 100).checked_div(max)
+}
+
+/// Rips one title from a backup folder. `to` only appears once it's complete and has been
+/// checked, so if it's there already, it was finished before.
+pub fn rip(folder: &Path, title: &Title, to: &Path) -> Result<()> {
+    if to.exists() {
+        return Ok(());
+    }
+    let parent = to.parent().context("no folder to rip into")?;
+    fs::create_dir_all(parent)?;
+    let scratch = tempfile::Builder::new()
+        .prefix(".ripping-")
+        .tempdir_in(parent)?;
+    let program = makemkvcon();
+    let mut child = Command::new(&program)
+        .args(["-r", "--noscan", "--progress=-same"])
+        .arg(format!("--minlength={MIN_SECONDS}"))
+        .arg("mkv")
+        .arg(format!("file:{}", folder.display()))
+        .arg(title.index.to_string())
+        .arg(scratch.path())
+        .stdout(Stdio::piped())
+        .spawn()
+        .with_context(|| format!("couldn't run {program}"))?;
+    let mut messages = Vec::new();
+    if let Some(output) = child.stdout.take() {
+        for line in BufReader::new(output).split(b'\n') {
+            let line = line?;
+            let line = String::from_utf8_lossy(&line);
+            if let Some(percent) = progress(&line) {
+                print!("\r  {percent:>3}%");
+                io::stdout().flush()?;
+            } else if let Some(message) = message(&line) {
+                messages.push(message.to_owned());
+            }
+        }
+    }
+    print!("\r      \r");
+    let status = child.wait()?;
+    let ripped: Vec<_> = fs::read_dir(scratch.path())?.collect::<Result<_, _>>()?;
+    let [file] = &ripped[..] else {
+        bail!(
+            "MakeMKV didn't rip {} ({status}):\n  {}",
+            title.key,
+            messages.join("\n  ")
+        );
+    };
+    let seconds = file_seconds(&file.path())?;
+    if (seconds - f64::from(title.seconds)).abs() > RIP_TOLERANCE {
+        bail!(
+            "the rip of {} is {seconds:.0} s long, but it should be {} s:\n  {}",
+            title.key,
+            title.seconds,
+            messages.join("\n  ")
+        );
+    }
+    fs::rename(file.path(), to)?;
+    Ok(())
 }
 
 #[cfg(test)]
@@ -190,6 +291,16 @@ TINFO:1,26,0,"76"
             parse_titles("TINFO:0,9,0,\"0:09:00\"\nTINFO:0,24,0,\"03\"\nTINFO:0,26,0,\"1-2\"\n");
         assert_eq!(titles[0].key, "title 03");
         assert_eq!(titles[0].clips, [0_u32; 0]);
+    }
+
+    #[test]
+    fn reads_progress_and_messages() {
+        assert_eq!(progress("PRGV:10,32768,65536"), Some(50));
+        assert_eq!(progress("PRGT:5018,0,\"Scanning\""), None);
+        assert_eq!(
+            message(r#"MSG:5036,260,1,"Copy complete. 1 titles saved.","Copy %1","1""#),
+            Some("Copy complete. 1 titles saved.")
+        );
     }
 
     #[test]

@@ -1,0 +1,64 @@
+# A pilot that is much longer than the other episodes.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: shows
+folder: White Collar (2009) [tmdbid-21510]
+
+[disc White Collar (2009) S01 Disc 01 [BD]]
+00001.mpls           |    0:56 |    143585280 |   2 | 62,61 | skip
+00800.mpls           | 1:00:37 |  11456630784 |  12 | 889 | S01E01
+00801.mpls           |   42:06 |   7935363072 |  12 | 892 | S01E02
+00802.mpls           |   42:18 |   8179697664 |  12 | 891 | S01E03
+00803.mpls           |   42:13 |   7990671360 |  12 | 893 | S01E04
+00804.mpls           |   42:27 |   8120334336 |  12 | 890 | S01E05
+00010.m2ts           |    0:11 |      6727680 |   0 | 10 | skip
+00011.m2ts           |    0:11 |      6789120 |   0 | 11 | skip
+00012.m2ts           |    0:11 |      6629376 |   0 | 12 | skip
+00013.m2ts           |    0:11 |      6635520 |   0 | 13 | skip
+00014.m2ts           |    0:11 |      6629376 |   0 | 14 | skip
+00019.m2ts           |    0:10 |     22499328 |   0 | 19 | skip
+00061.m2ts           |    0:28 |     71657472 |   0 | 61 | skip
+00062.m2ts           |    0:28 |     71927808 |   0 | 62 | skip
+00127.m2ts           |    0:15 |     40421376 |   0 | 127 | skip
+00888.m2ts           |    0:27 |     66035712 |   0 | 888 | skip
+00894.m2ts           |    0:31 |     76621824 |   0 | 894 | skip
+00895.m2ts           |    0:31 |     76634112 |   0 | 895 | skip
+00896.m2ts           |    2:27 |    362465280 |   0 | 896 | ? skip
+00897.m2ts           |    1:27 |    209860608 |   0 | 897 | ? skip
+
+[disc White Collar (2009) S01 Disc 02 [BD]]
+00001.mpls           |    0:56 |    143585280 |   2 | 62,61 | skip
+00800.mpls           |   42:21 |   7519156224 |  12 | 889 | S01E06
+00801.mpls           |   43:00 |   7688024064 |  12 | 890 | S01E07
+00802.mpls           |   43:06 |   7712028672 |  12 | 891 | S01E08
+00803.mpls           |   43:12 |   7564185600 |  12 | 892 | S01E09
+00804.mpls           |   42:45 |   7690684416 |  12 | 893 | S01E10
+00805.mpls           |   42:39 |   7379675136 |  12 | 894 | S01E11
+00010.m2ts           |    0:11 |      6727680 |   0 | 10 | skip
+00011.m2ts           |    0:11 |      6789120 |   0 | 11 | skip
+00012.m2ts           |    0:11 |      6629376 |   0 | 12 | skip
+00013.m2ts           |    0:11 |      6635520 |   0 | 13 | skip
+00014.m2ts           |    0:11 |      6629376 |   0 | 14 | skip
+00019.m2ts           |    0:10 |     22499328 |   0 | 19 | skip
+00061.m2ts           |    0:28 |     71657472 |   0 | 61 | skip
+00062.m2ts           |    0:28 |     71927808 |   0 | 62 | skip
+00127.m2ts           |    0:15 |     40421376 |   0 | 127 | skip
+00888.m2ts           |    0:27 |     66035712 |   0 | 888 | skip
+
+[extras list]
+
+
+[library]
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E01.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E02.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E03.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E04.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E05.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E06.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E07.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E08.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E09.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E10.mkv
+White Collar (2009) [tmdbid-21510]/Season 01/White Collar (2009) [tmdbid-21510] S01E11.mkv

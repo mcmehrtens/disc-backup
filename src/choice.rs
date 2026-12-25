@@ -22,7 +22,7 @@ pub enum FilmAs {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Choice {
     /// `?`, with what it might be.
-    Undecided(Option<Extra>),
+    Undecided(Option<Box<Choice>>),
     Skip,
     Film {
         way: FilmAs,
@@ -40,11 +40,31 @@ pub enum Choice {
     },
 }
 
+impl Choice {
+    /// Whether it's the film, even if that still has to be confirmed.
+    pub fn is_film(&self) -> bool {
+        match self {
+            Self::Film { .. } => true,
+            Self::Undecided(Some(maybe)) => maybe.is_film(),
+            _ => false,
+        }
+    }
+}
+
+impl From<&Extra> for Choice {
+    fn from(extra: &Extra) -> Self {
+        Self::Extra {
+            kind: extra.kind,
+            name: extra.name.clone(),
+        }
+    }
+}
+
 impl fmt::Display for Choice {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Undecided(None) => f.write_str("?"),
-            Self::Undecided(Some(extra)) => write!(f, "? {extra}"),
+            Self::Undecided(Some(maybe)) => write!(f, "? {maybe}"),
             Self::Skip => f.write_str("skip"),
             Self::Film { way, label } => {
                 f.write_str(match way {
@@ -81,14 +101,7 @@ impl FromStr for Choice {
         let text = text.trim();
         // Whatever follows a ? is only a suggestion, and stays one until the ? is removed.
         if let Some(suggestion) = text.strip_prefix('?') {
-            return Ok(Self::Undecided(match suggestion.parse() {
-                Ok(Self::Extra { kind, name }) => Some(Extra {
-                    kind,
-                    name,
-                    seconds: 0,
-                }),
-                _ => None,
-            }));
+            return Ok(Self::Undecided(suggestion.parse().ok().map(Box::new)));
         }
         if let Some(found) = EPISODE.captures(text) {
             let number = |i| found.get(i).and_then(|m| m.as_str().parse::<u32>().ok());
@@ -142,6 +155,7 @@ mod tests {
         for text in [
             "?",
             "? trailers/Teaser",
+            "? film",
             "skip",
             "film",
             "film-mkv/Linear Cut",

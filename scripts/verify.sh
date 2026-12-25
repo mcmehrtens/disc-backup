@@ -40,7 +40,7 @@ step "ruff"
 uvx --quiet "ruff@$RUFF_VERSION" check
 
 step "shellcheck"
-run_in "$SHELLCHECK_IMAGE" --severity=warning nas-fix-perms scripts/*.sh .githooks/*
+run_in "$SHELLCHECK_IMAGE" --severity=warning nas-fix-perms tests/fakes/{ssh,sudo,rsync,ping,chown,ffprobe,sha256sum,caffeinate,nfs4xdr_getfacl,nfs4xdr_setfacl} scripts/*.sh .githooks/*
 
 step "actionlint"
 run_in "$ACTIONLINT_IMAGE" -color=false

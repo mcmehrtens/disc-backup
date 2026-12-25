@@ -45,6 +45,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Includes building a made-up disc into an ISO and reading it back through macOS.
+      # macOS comes with a different rsync, which lacks some of the options that disc uses.
+      - run: brew install rsync
+      # Includes building made-up discs into ISOs and reading them back through macOS.
       - run: cargo test --locked
       - run: cargo build --locked --release

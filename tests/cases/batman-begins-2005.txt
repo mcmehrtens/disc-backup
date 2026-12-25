@@ -1,0 +1,92 @@
+# Extras on a disc of their own. Two are in folders that the list's headings can't tell.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Batman Begins (2005) [tmdbid-272]
+
+[disc Batman Begins (2005) [UHD]]
+00002.mpls           |    1:22 |    201701376 |   2 | 2 | ? skip
+00009.mpls           |    5:41 |    225122304 |  34 | 8 | ? skip
+00010.mpls           |    0:31 |     19427328 |   3 | 9 | skip
+00011.mpls           |    0:51 |     30732288 |   5 | 10 | skip
+00020.mpls           | 2:20:03 |  64187891712 |  40 | 30 | film
+00032.mpls           |    0:10 |       190464 |   2 | 29 | skip
+00034.mpls           |    1:00 |     55627776 |   2 | 31 | ? skip
+00000.m2ts           |    0:15 |     52389888 |   0 | 0 | skip
+00006.m2ts           |    0:17 |     11102208 |   0 | 6 | skip
+00007.m2ts           |    0:23 |     25589760 |   0 | 7 | skip
+00026.m2ts           |    0:11 |      2875392 |   0 | 26 | skip
+
+[disc Batman Begins (2005) [BD]]
+00053.mpls           |    0:50 |     53932032 |   5 | 16 | skip
+00054.mpls           |    0:29 |     35948544 |   3 | 17 | skip
+00055.mpls           |    5:40 |    178225152 |  34 | 18 | skip
+00800.mpls           | 2:20:02 |  38221473792 |  40 | 42 | skip
+00003.m2ts           |    0:19 |     14751744 |   0 | 3 | skip
+00004.m2ts           |    0:13 |     46516224 |   0 | 4 | skip
+00013.m2ts           |    0:10 |       196608 |   0 | 13 | skip
+00014.m2ts           |    0:10 |       165888 |   0 | 14 | skip
+00015.m2ts           |    0:23 |     29712384 |   0 | 15 | skip
+00069.m2ts           |    0:10 |       196608 |   0 | 69 | skip
+
+[disc Batman Begins (2005) Special Features [BD]]
+00053.mpls           |    0:50 |     53932032 |   5 | 16 | skip
+00054.mpls           |    0:29 |     35948544 |   3 | 17 | skip
+00055.mpls           |    5:40 |    178225152 |  34 | 103 | skip
+00209.mpls           |   13:01 |    689123328 |   2 | 212 | featurettes/Saving Gotham City
+00409.mpls           |   13:01 |    689123328 |   2 | 212 | skip
+00003.m2ts           |    0:19 |     14751744 |   0 | 3 | skip
+00004.m2ts           |    0:13 |     46516224 |   0 | 4 | skip
+00015.m2ts           |    0:23 |     29712384 |   0 | 15 | skip
+00182.m2ts           |    6:37 |   1249419264 |   0 | 182 | ! scenes/The Dark Knight IMAX Prologue
+00187.m2ts           |    5:12 |    267546624 |   0 | 187 | ! extras/Tankman Begins 2005 MTV Movie Awards Prologue
+00205.m2ts           |   14:16 |    860971008 |   0 | 205 | featurettes/The Journey Begins
+00207.m2ts           |   12:49 |    686456832 |   0 | 207 | featurettes/Shaping Mind and Body
+00208.m2ts           |   12:48 |    682659840 |   0 | 208 | featurettes/Gotham City Rises
+00209.m2ts           |    8:18 |    440064000 |   0 | 209 | featurettes/Cape and Cowl
+00210.m2ts           |   13:40 |    719173632 |   0 | 210 | featurettes/Batman - The Tumbler
+00211.m2ts           |   14:14 |    748400640 |   0 | 211 | featurettes/Path to Discovery
+00213.m2ts           |   14:53 |    776503296 |   0 | 213 | featurettes/Genesis of the Bat
+00216.m2ts           |    1:57 |    101025792 |   0 | 216 | featurettes/Reflections on Writing
+00217.m2ts           |    1:06 |     58798080 |   0 | 217 | featurettes/Digital Batman
+00218.m2ts           |    2:29 |    129638400 |   0 | 218 | featurettes/Batman Begins Stunts
+00220.m2ts           |    1:13 |     59836416 |   0 | 220 | trailers/Theatrical Trailer
+
+[extras list]
+Featurettes:
+- "Saving Gotham City" (13:01)
+- "The Journey Begins" (14:16)
+- "Shaping Mind and Body" (12:49)
+- "Gotham City Rises" (12:48)
+- "Cape and Cowl" (8:18)
+- "Batman - The Tumbler" (13:40)
+- "Path to Discovery" (14:14)
+- "Genesis of the Bat" (14:53)
+- "Reflections on Writing" (1:57)
+- "Digital Batman" (1:06)
+- "Batman Begins Stunts" (2:29)
+Scenes:
+- "The Dark Knight IMAX Prologue" (6:37)
+Extras:
+- "Tankman Begins 2005 MTV Movie Awards Prologue" (5:12)
+Trailers:
+- "Theatrical Trailer" (1:13)
+
+[library]
+Batman Begins (2005) [tmdbid-272]/Batman Begins (2005) [tmdbid-272].iso -> Batman Begins (2005) [UHD].iso
+Batman Begins (2005) [tmdbid-272]/featurettes/Saving Gotham City.mkv
+Batman Begins (2005) [tmdbid-272]/scenes/The Dark Knight IMAX Prologue.mkv
+Batman Begins (2005) [tmdbid-272]/extras/Tankman Begins 2005 MTV Movie Awards Prologue.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/The Journey Begins.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/Shaping Mind and Body.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/Gotham City Rises.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/Cape and Cowl.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/Batman - The Tumbler.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/Path to Discovery.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/Genesis of the Bat.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/Reflections on Writing.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/Digital Batman.mkv
+Batman Begins (2005) [tmdbid-272]/featurettes/Batman Begins Stunts.mkv
+Batman Begins (2005) [tmdbid-272]/trailers/Theatrical Trailer.mkv

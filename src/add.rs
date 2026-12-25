@@ -1,5 +1,6 @@
 //! `disc add`: from finished `MakeMKV` backups to a movie or show in the library.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -9,11 +10,15 @@ use clap::Args;
 use regex::Regex;
 
 use crate::ask;
+use crate::case::Case;
 use crate::disc::{DiscName, check_backup};
 use crate::draft::{self, Choices, Item};
 use crate::extras::{self, Extra};
 use crate::library::{self, Shelf};
 use crate::makemkv;
+use crate::nas::Nas;
+use crate::ship::Job;
+use crate::state;
 use crate::suggest::{self, Disc, Library};
 use crate::text::pattern;
 
@@ -34,14 +39,13 @@ pub struct Add {
     #[arg(long)]
     new_list: bool,
 
+    /// Stop after the draft, without ripping or sending anything
+    #[arg(long)]
+    plan: bool,
+
     /// The NAS, as ssh knows it
     #[arg(long, default_value = "nas")]
     host: String,
-}
-
-fn movies_folder() -> Result<PathBuf> {
-    let home = std::env::home_dir().context("couldn't find your home folder")?;
-    Ok(home.join("Movies"))
 }
 
 /// The backup folders in `root`, with what their names say.
@@ -100,12 +104,8 @@ fn scan(root: &Path, backups: Vec<(String, DiscName)>) -> Result<Vec<Disc>> {
         println!("Reading {folder}");
         let path = root.join(&folder);
         let format = check_backup(&path).with_context(|| format!("can't use {folder}"))?;
-        if name.format.is_some_and(|named| named != format) {
-            bail!(
-                "{folder} is really a {} disc, so rename the folder",
-                format.tag()
-            );
-        }
+        name.check_format(format)
+            .with_context(|| format!("can't use {folder}"))?;
         name.format = Some(format);
         let titles = makemkv::scan(&path).with_context(|| format!("couldn't read {folder}"))?;
         discs.push(Disc {
@@ -131,9 +131,9 @@ fn parse_tmdb(link: &str) -> Option<(Library, String)> {
 }
 
 /// The title's place in the library: the one it has, or a new one.
-fn shelf(host: &str, title: &str, state: &Path) -> Result<Shelf> {
+fn shelf(nas: &Nas, title: &str, state: &Path) -> Result<Shelf> {
     println!("Looking for {title} in the library");
-    if let Some(shelf) = library::find(host, title)? {
+    if let Some(shelf) = library::find(nas, title)? {
         println!("Found it: {}/{}", shelf.library.folder(), shelf.folder);
         return Ok(shelf);
     }
@@ -145,7 +145,7 @@ fn shelf(host: &str, title: &str, state: &Path) -> Result<Shelf> {
             return Ok(Shelf {
                 library,
                 folder: format!("{title} [tmdbid-{id}]"),
-                files: std::collections::BTreeSet::new(),
+                files: BTreeSet::new(),
             });
         }
         if !link.is_empty() {
@@ -199,13 +199,13 @@ fn earlier_choices(state: &Path, discs: &[Disc]) -> Choices {
 }
 
 /// Has the draft edited until everything in it is settled.
-fn settle(draft: &Path, discs: &[Disc], shelf: &Shelf) -> Result<Vec<Item>> {
+fn settle(draft: &Path, discs: &[Disc], shelf: &Shelf) -> Result<(Choices, Vec<Item>)> {
     loop {
         ask::edit(draft)?;
         let (choices, errors) = draft::parse(&fs::read_to_string(draft)?, discs);
         let problems = if errors.is_empty() {
             match draft::resolve(discs, &choices, shelf) {
-                Ok(items) => return Ok(items),
+                Ok(items) => return Ok((choices, items)),
                 Err(problems) => problems,
             }
         } else {
@@ -249,22 +249,41 @@ fn print_plan(items: &[Item], discs: &[Disc], shelf: &Shelf) {
     println!("{rips} to rip, and {} ISOs to make", discs.len());
 }
 
+/// Keeps what was decided in the form of a test, for `tests/cases/`.
+fn save_case(state: &Path, case: &Case) -> Result<()> {
+    let (text, wrong) = case.render()?;
+    let file = state.join("case.txt");
+    fs::write(&file, text)?;
+    if !wrong.is_empty() {
+        println!("\nYou changed some of the suggestions:");
+        for change in &wrong {
+            println!("  {change}");
+        }
+        println!(
+            "If disc should have known better, copy {} into",
+            file.display()
+        );
+        println!("tests/cases/ in the disc-backup repo, so the fix can be tested.");
+    }
+    Ok(())
+}
+
 pub fn run(options: &Add) -> Result<()> {
-    let movies = movies_folder()?;
-    let root = options
-        .from
-        .clone()
-        .unwrap_or_else(|| movies.join("backup"));
+    let root = match &options.from {
+        Some(folder) => folder.clone(),
+        None => state::movies()?.join("backup"),
+    };
     let chosen = choose(backups(&root)?, options.title.as_deref(), &root)?;
     let title = chosen
         .first()
         .map(|(_, name)| name.title.clone())
         .context("no backups")?;
-    let state = movies.join("disc").join(&title);
+    let state = state::folder()?.join(&title);
     fs::create_dir_all(&state)?;
 
     let mut discs = scan(&root, chosen)?;
-    let shelf = shelf(&options.host, &title, &state)?;
+    let nas = Nas::find(&options.host);
+    let shelf = shelf(&nas, &title, &state)?;
     suggest::sort_discs(&mut discs, shelf.library);
     let listed = listed_extras(options, &state)?;
 
@@ -277,9 +296,34 @@ pub fn run(options: &Add) -> Result<()> {
     fs::write(state.join("suggested.txt"), render(&Choices::new()))?;
     fs::write(&draft, render(&earlier))?;
 
-    let items = settle(&draft, &discs, &shelf)?;
+    let (answers, items) = settle(&draft, &discs, &shelf)?;
     print_plan(&items, &discs, &shelf);
-    println!("\nThis version stops here: ripping and uploading come next.");
+    let case = Case {
+        about: String::new(),
+        shelf,
+        discs,
+        list: fs::read_to_string(state.join("extras.txt"))?,
+        answers,
+        known_wrong: BTreeSet::new(),
+    };
+    save_case(&state, &case)?;
+    if options.plan {
+        return Ok(());
+    }
+
+    if !ask::ask("\nGo ahead? [Y/n]")?.eq_ignore_ascii_case("n") {
+        let job = Job {
+            nas: &nas,
+            tools: &state::tools()?,
+            shelf: &case.shelf,
+            discs: &case.discs,
+            items: &items,
+            root: &root,
+            state: &state,
+        };
+        job.run()?;
+        println!("\nDone: {title} is in the library");
+    }
     Ok(())
 }
 

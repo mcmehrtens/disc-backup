@@ -1,14 +1,17 @@
 //! What's already in the library on the NAS, and where new files go.
 
 use std::collections::BTreeSet;
-use std::process::Command;
+use std::sync::LazyLock;
 
 use anyhow::{Context, Result, bail};
+use regex::Regex;
 
 use crate::choice::Choice;
+use crate::nas::{Nas, media};
 use crate::suggest::Library;
+use crate::text::{pattern, quote};
 
-const MEDIA: &str = "/mnt/tank/media";
+static EPISODE_FILE: LazyLock<Regex> = LazyLock::new(|| pattern(r" S\d{2}E\d{2,3}[^/]*$"));
 
 /// The library folder of one movie or show.
 #[derive(Clone, Debug)]
@@ -34,11 +37,18 @@ impl Shelf {
         self.files.contains(path)
     }
 
+    /// The episodes in it now.
+    pub fn episodes(&self) -> impl Iterator<Item = &str> {
+        self.files
+            .iter()
+            .map(String::as_str)
+            .filter(|path| EPISODE_FILE.is_match(path))
+    }
+
     /// The first episode number after those in the library.
     pub fn next_episode(&self, season: u32) -> u32 {
         let tag = format!("S{season:02}E");
-        self.files
-            .iter()
+        self.episodes()
             .filter_map(|path| {
                 let (_, after) = path.rsplit('/').next()?.rsplit_once(&tag)?;
                 // The last number, so a double episode counts as its second half.
@@ -76,38 +86,14 @@ pub fn destination(shelf: &Shelf, choice: &Choice, extension: &str) -> Option<St
     }
 }
 
-/// Quotes text for the NAS's shell.
-fn quote(text: &str) -> String {
-    format!("'{}'", text.replace('\'', r"'\''"))
-}
-
-fn ssh(host: &str, command: &str) -> Result<String> {
-    let output = Command::new("ssh")
-        .args([
-            "-o",
-            "ConnectTimeout=10",
-            "-o",
-            "BatchMode=yes",
-            host,
-            command,
-        ])
-        .output()
-        .context("couldn't run ssh")?;
-    if !output.status.success() {
-        bail!(
-            "couldn't read the library on {host}: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        );
-    }
-    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
-}
-
 /// Finds a title's folder in the library. `title` is `Title (Year)`.
-pub fn find(host: &str, title: &str) -> Result<Option<Shelf>> {
-    let list = ssh(
-        host,
-        &format!("cd {MEDIA} && find movies shows -mindepth 1 -maxdepth 1 -type d"),
-    )?;
+pub fn find(nas: &Nas, title: &str) -> Result<Option<Shelf>> {
+    let media = media();
+    let list = nas
+        .run(&format!(
+            "cd {media} && find movies shows -mindepth 1 -maxdepth 1 -type d"
+        ))
+        .context("couldn't read the library")?;
     let prefix = format!("{title} [tmdbid-").to_lowercase();
     let mut found = list
         .lines()
@@ -119,13 +105,10 @@ pub fn find(host: &str, title: &str) -> Result<Option<Shelf>> {
     if found.next().is_some() {
         bail!("the library has more than one folder called \"{title}\"");
     }
-    let files = ssh(
-        host,
-        &format!(
-            "cd {MEDIA}/{kind} && find {} ! -type d",
-            quote(&format!("./{folder}"))
-        ),
-    )?;
+    let files = nas.run(&format!(
+        "cd {media}/{kind} && find {} ! -type d",
+        quote(&format!("./{folder}"))
+    ))?;
     Ok(Some(Shelf {
         library: if kind == "movies" {
             Library::Movies
@@ -177,10 +160,5 @@ mod tests {
             "Show (2009) [tmdbid-1]/Season 00/trailers/Teaser.mkv"
         );
         assert_eq!(path("skip"), None);
-    }
-
-    #[test]
-    fn quoting() {
-        assert_eq!(quote("Howl's"), r"'Howl'\''s'");
     }
 }

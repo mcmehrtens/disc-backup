@@ -1,0 +1,50 @@
+# Dozens of playlists that are nearly the film.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Once Upon a Time... in Hollywood (2019) [tmdbid-466272]
+
+[disc Once Upon a Time... in Hollywood (2019) [UHD]]
+00001.mpls           | 2:41:29 |  86014230528 |  30 | 1 | film
+00102.mpls           |    3:36 |      7698432 |  22 | 102 | skip
+00171.mpls           |    0:12 |       491520 |   2 | 171 | skip
+00186.mpls           |    0:12 |       399360 |   2 | 186 | skip
+00206.mpls           |    0:12 |       399360 |   2 | 206 | skip
+00207.mpls           |    0:12 |       399360 |   2 | 207 | skip
+00210.mpls           |    0:12 |       399360 |   2 | 209 | skip
+00213.mpls           |    0:12 |       522240 |   2 | 213 | skip
+00216.mpls           |    0:16 |       768000 |   2 | 216 | skip
+00217.mpls           |    0:10 |      1093632 |   2 | 217 | skip
+00218.mpls           |    0:16 |       768000 |   2 | 218 | skip
+00219.mpls           |    0:10 |      1093632 |   2 | 219 | skip
+00254.mpls           |   25:00 |   9254909952 |   7 | 338,339,337,340,341,342,343,344 | skip
+00255.mpls           |    2:55 |   1053069312 |   1 | 337,344 | ? skip
+00256.mpls           |    0:49 |    257409024 |   1 | 338,344 | skip
+00257.mpls           |    1:10 |    403642368 |   1 | 339,344 | ? skip
+00258.mpls           |    3:49 |   1391794176 |   1 | 340,344 | ? skip
+00259.mpls           |    4:50 |   1733670912 |   1 | 341,344 | ? skip
+00260.mpls           |    4:57 |   1819060224 |   1 | 342,344 | ? skip
+00261.mpls           |    6:57 |   2598807552 |   1 | 343,344 | ? skip
+00080.m2ts           |    0:16 |       768000 |   0 | 80 | skip
+00081.m2ts           |    0:25 |      1118208 |   0 | 81 | skip
+00082.m2ts           |    0:10 |       190464 |   0 | 82 | skip
+00100.m2ts           |    0:14 |     42737664 |   0 | 100 | skip
+00116.m2ts           |    0:11 |     11870208 |   0 | 116 | skip
+00208.m2ts           |    0:10 |     10659840 |   0 | 208 | skip
+00335.m2ts           |    1:06 |     16564224 |   0 | 335 | ? skip
+00336.m2ts           |    0:10 |       190464 |   0 | 336 | skip
+00337.m2ts           |    2:50 |   1052645376 |   0 | 337 | skip
+00338.m2ts           |    0:44 |    256985088 |   0 | 338 | skip
+00339.m2ts           |    1:05 |    403218432 |   0 | 339 | skip
+00340.m2ts           |    3:45 |   1391370240 |   0 | 340 | skip
+00341.m2ts           |    4:45 |   1733246976 |   0 | 341 | skip
+00342.m2ts           |    4:52 |   1818636288 |   0 | 342 | skip
+00343.m2ts           |    6:52 |   2598383616 |   0 | 343 | skip
+
+[extras list]
+
+
+[library]
+Once Upon a Time... in Hollywood (2019) [tmdbid-466272]/Once Upon a Time... in Hollywood (2019) [tmdbid-466272].iso -> Once Upon a Time... in Hollywood (2019) [UHD].iso

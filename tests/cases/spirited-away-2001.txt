@@ -1,0 +1,31 @@
+# The storyboards are as long as the film, so Infuse would play them. The film has to be an MKV.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Spirited Away (2001) [tmdbid-129]
+
+[disc Spirited Away (2001) [BD]]
+00001.mpls           |    0:18 |      6703104 |   1 | 3,4 | skip
+00200.mpls           | 2:04:35 |  38497069056 |  25 | 100,102,103 | film
+00200.mpls angle 2   | 2:04:35 |  38497032192 |  25 | 101,102,104 | skip
+00300.mpls           | 2:04:35 |   4406986752 |  25 | 9 | featurettes/Complete Storyboards
+00302.mpls           |   17:59 |    785836032 |   8 | 7 | trailers/Original Japanese Trailers
+00303.mpls           |    3:58 |    152125440 |  10 | 8 | trailers/Original Japanese TV Spots
+00006.m2ts           |    5:43 |    234067968 |   0 | 6 | featurettes/Behind the Microphone
+
+[extras list]
+Featurettes:
+- "Complete Storyboards" (2:04:35)
+- "Behind the Microphone" (5:43)
+Trailers:
+- "Original Japanese Trailers" (17:59)
+- "Original Japanese TV Spots" (3:58)
+
+[library]
+Spirited Away (2001) [tmdbid-129]/Spirited Away (2001) [tmdbid-129].mkv
+Spirited Away (2001) [tmdbid-129]/featurettes/Complete Storyboards.mkv
+Spirited Away (2001) [tmdbid-129]/trailers/Original Japanese Trailers.mkv
+Spirited Away (2001) [tmdbid-129]/trailers/Original Japanese TV Spots.mkv
+Spirited Away (2001) [tmdbid-129]/featurettes/Behind the Microphone.mkv

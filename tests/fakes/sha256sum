@@ -1,0 +1,6 @@
+#!/bin/sh
+# The NAS checks ISOs with this. A test can damage one on arrival.
+if [ -e "$FAKE_LOG/damage" ]; then
+    for iso in *.iso; do echo damage >> "$iso"; done
+fi
+exec shasum -a 256 "$@"

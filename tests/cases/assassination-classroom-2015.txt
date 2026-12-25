@@ -1,0 +1,344 @@
+# A short extra between the episodes, which must not shift the numbers after it.
+# Each season comes in two parts, with discs numbered from 1 again.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: shows
+folder: Assassination Classroom (2015) [tmdbid-62110]
+
+[disc Assassination Classroom (2015) Season 01 Part 01 Disc 01 [BD]]
+00008.mpls           | 3:04:26 |  47875264512 |  50 | 14,15,16,17,18,19,20,21,24,25 | skip
+00009.mpls           |   23:01 |   6251722752 |   6 | 14 | S01E01
+00010.mpls           |   23:01 |   5875070976 |   6 | 15 | S01E02
+00011.mpls           |   23:02 |   5893380096 |   6 | 16 | S01E03
+00012.mpls           |   23:02 |   5888323584 |   6 | 17 | S01E04
+00013.mpls           |   23:01 |   5894277120 |   6 | 18 | S01E05
+00014.mpls           |   23:01 |   5897588736 |   6 | 19 | S01E06
+00015.mpls           |   23:01 |   6276016128 |   6 | 20 | S01E07
+00016.mpls           |   23:02 |   5885208576 |   7 | 21 | S01E08
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00004.m2ts           |    0:12 |     31457280 |   0 | 4 | skip
+00006.m2ts           |    1:01 |    147111936 |   0 | 6 | ? skip
+00008.m2ts           |    0:54 |    137883648 |   0 | 8 | skip
+00024.m2ts           |    0:10 |     13289472 |   0 | 24 | skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Assassination Classroom (2015) Season 01 Part 01 Disc 02 [BD]]
+00008.mpls           | 1:09:16 |  15053002752 |  20 | 14,15,16,24,25 | skip
+00009.mpls           |   23:02 |   5009817600 |   7 | 14 | S01E09
+00010.mpls           |   23:02 |   5025220608 |   6 | 15 | S01E10
+00011.mpls           |   23:01 |   5004294144 |   6 | 16 | S01E11
+00031.mpls           |   10:12 |   2147076096 |   1 | 36,59 | ? skip
+00032.mpls           |   20:22 |   3837794304 |   2 | 37 | ? skip
+00036.mpls           |    1:32 |    212594688 |   2 | 41,60 | ? skip
+00053.mpls           |    2:50 |    532709376 |  10 | 49,50,51,52,53,54,55,56,57,58 | ? skip
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00004.m2ts           |    0:12 |     31457280 |   0 | 4 | skip
+00006.m2ts           |    1:02 |    147320832 |   0 | 6 | ? skip
+00008.m2ts           |    0:54 |    137883648 |   0 | 8 | skip
+00024.m2ts           |    0:10 |     13283328 |   0 | 24 | skip
+00026.m2ts           |    1:08 |    162324480 |   0 | 26 | ? skip
+00027.m2ts           |    1:18 |    186298368 |   0 | 27 | ? skip
+00028.m2ts           |    1:39 |    236500992 |   0 | 28 | ? skip
+00029.m2ts           |    1:40 |    239542272 |   0 | 29 | ? skip
+00030.m2ts           |    1:03 |    150921216 |   0 | 30 | ? skip
+00031.m2ts           |    1:48 |    259448832 |   0 | 31 | ? skip
+00032.m2ts           |    1:29 |    212404224 |   0 | 32 | ? skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00038.m2ts           |    1:32 |    290045952 |   0 | 38 | ? skip
+00039.m2ts           |    1:32 |    289640448 |   0 | 39 | ? skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+00049.m2ts           |    0:17 |     53501952 |   0 | 49 | skip
+00050.m2ts           |    0:17 |     53231616 |   0 | 50 | skip
+00051.m2ts           |    0:17 |     52979712 |   0 | 51 | skip
+00052.m2ts           |    0:17 |     53465088 |   0 | 52 | skip
+00053.m2ts           |    0:17 |     53397504 |   0 | 53 | skip
+00054.m2ts           |    0:17 |     53415936 |   0 | 54 | skip
+00055.m2ts           |    0:17 |     53440512 |   0 | 55 | skip
+00056.m2ts           |    0:17 |     52746240 |   0 | 56 | skip
+00057.m2ts           |    0:17 |     53243904 |   0 | 57 | skip
+00058.m2ts           |    0:17 |     53286912 |   0 | 58 | skip
+
+[disc Assassination Classroom (2015) Season 01 Part 02 Disc 01 [BD]]
+00008.mpls           | 3:04:27 |  48115851264 |  50 | 14,15,16,17,18,19,20,21,24,25 | skip
+00009.mpls           |   23:01 |   5945714688 |   6 | 14 | S01E12
+00010.mpls           |   23:01 |   5900623872 |   6 | 15 | S01E13
+00011.mpls           |   23:03 |   6308880384 |   6 | 16 | S01E14
+00012.mpls           |   23:01 |   5935638528 |   6 | 17 | S01E15
+00013.mpls           |   23:01 |   5919737856 |   6 | 18 | S01E16
+00014.mpls           |   23:01 |   6273730560 |   6 | 19 | S01E17
+00015.mpls           |   23:02 |   5890074624 |   7 | 20 | S01E18
+00016.mpls           |   23:02 |   5927491584 |   6 | 21 | S01E19
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00004.m2ts           |    0:12 |     31457280 |   0 | 4 | skip
+00006.m2ts           |    1:01 |    147111936 |   0 | 6 | skip
+00008.m2ts           |    0:54 |    137895936 |   0 | 8 | skip
+00024.m2ts           |    0:10 |     13572096 |   0 | 24 | skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8288256 |   0 | 36 | skip
+00037.m2ts           |    0:10 |      8288256 |   0 | 37 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Assassination Classroom (2015) Season 01 Part 02 Disc 02 [BD]]
+00008.mpls           | 1:09:16 |  17761646592 |  19 | 14,15,16,24,25 | skip
+00009.mpls           |   23:02 |   5927995392 |   6 | 14 | S01E20
+00010.mpls           |   23:01 |   5919135744 |   6 | 15 | S01E21
+00011.mpls           |   23:02 |   5900556288 |   6 | 16 | S01E22
+00042.mpls           |    3:07 |    693092352 |  11 | 49,50,51,52,53,54,55,56,57,58,59 | ? skip
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00004.m2ts           |    0:12 |     31457280 |   0 | 4 | skip
+00006.m2ts           |    1:30 |    214677504 |   0 | 6 | ? skip
+00008.m2ts           |    0:54 |    137895936 |   0 | 8 | skip
+00024.m2ts           |    0:10 |     13572096 |   0 | 24 | skip
+00026.m2ts           |    1:50 |    264505344 |   0 | 26 | ? skip
+00027.m2ts           |    0:48 |    114585600 |   0 | 27 | skip
+00028.m2ts           |    1:05 |    154054656 |   0 | 28 | ? skip
+00029.m2ts           |    1:52 |    266078208 |   0 | 29 | ? skip
+00030.m2ts           |    1:05 |    155246592 |   0 | 30 | ? skip
+00031.m2ts           |    1:08 |    162177024 |   0 | 31 | skip
+00032.m2ts           |    1:09 |     55842816 |   0 | 32 | ? skip
+00033.m2ts           |    1:07 |    159891456 |   0 | 33 | ? skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |   11:17 |   2570360832 |   0 | 36 | ? skip
+00037.m2ts           |    1:32 |    350091264 |   0 | 37 | ? skip
+00038.m2ts           |    1:32 |    349962240 |   0 | 38 | ? skip
+00039.m2ts           |    1:32 |    349667328 |   0 | 39 | ? skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    1:02 |    145944576 |   0 | 41 | ? skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+00049.m2ts           |    0:17 |     53520384 |   0 | 49 | skip
+00050.m2ts           |    0:17 |     64149504 |   0 | 50 | skip
+00051.m2ts           |    0:17 |     64253952 |   0 | 51 | skip
+00052.m2ts           |    0:17 |     63326208 |   0 | 52 | skip
+00053.m2ts           |    0:17 |     64174080 |   0 | 53 | skip
+00054.m2ts           |    0:17 |     63565824 |   0 | 54 | skip
+00055.m2ts           |    0:17 |     64057344 |   0 | 55 | skip
+00056.m2ts           |    0:17 |     64223232 |   0 | 56 | skip
+00057.m2ts           |    0:17 |     63645696 |   0 | 57 | skip
+00058.m2ts           |    0:17 |     64063488 |   0 | 58 | skip
+00059.m2ts           |    0:17 |     64112640 |   0 | 59 | skip
+
+[disc Assassination Classroom (2015) Season 02 Part 01 Disc 01 [BD]]
+00008.mpls           | 3:27:28 |  47520479232 |  55 | 14,15,16,17,18,19,20,21,22,24,25 | skip
+00009.mpls           |   23:02 |   5177223168 |   6 | 14 | S02E01
+00010.mpls           |   23:02 |   5193652224 |   6 | 15 | S02E02
+00011.mpls           |   23:02 |   5542373376 |   6 | 16 | S02E03
+00012.mpls           |   23:02 |   5201442816 |   6 | 17 | S02E04
+00013.mpls           |   23:02 |   5583095808 |   6 | 18 | S02E05
+00014.mpls           |   23:02 |   5201977344 |   6 | 19 | S02E06
+00015.mpls           |   23:02 |   5197117440 |   6 | 20 | S02E07
+00016.mpls           |   23:02 |   5209737216 |   6 | 21 | S02E08
+00017.mpls           |   23:02 |   5199863808 |   6 | 22 | S02E09
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00004.m2ts           |    0:17 |     65402880 |   0 | 4 | skip
+00006.m2ts           |    1:49 |    260075520 |   0 | 6 | ? skip
+00008.m2ts           |    0:39 |    100620288 |   0 | 8 | skip
+00024.m2ts           |    0:10 |     13608960 |   0 | 24 | skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8288256 |   0 | 36 | skip
+00037.m2ts           |    0:10 |      8288256 |   0 | 37 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Assassination Classroom (2015) Season 02 Part 01 Disc 02 [BD]]
+00008.mpls           | 1:32:18 |  19372947456 |  27 | 14,15,16,17,24,25 | skip
+00009.mpls           |   23:02 |   4842141696 |   6 | 14 | S02E10
+00010.mpls           |   23:02 |   4844120064 |   6 | 15 | S02E11
+00011.mpls           |   23:02 |   4838584320 |   7 | 16 | S02E12
+00012.mpls           |   23:01 |   4834105344 |   7 | 17 | S02E13
+00021.mpls           |    8:04 |   1155409920 |   6 | 26,27,28,29,30,31 | ? skip
+00036.mpls           |    3:24 |    612163584 |  12 | 41,48,49,50,51,52,53,54,55,56,57,58 | ? skip
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00004.m2ts           |    0:17 |     65402880 |   0 | 4 | skip
+00006.m2ts           |    2:00 |    285493248 |   0 | 6 | ? skip
+00008.m2ts           |    0:39 |    100620288 |   0 | 8 | skip
+00024.m2ts           |    0:10 |     13608960 |   0 | 24 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    6:06 |   1102804992 |   0 | 36 | ? skip
+00037.m2ts           |    1:32 |    273082368 |   0 | 37 | ? skip
+00038.m2ts           |    1:32 |    271712256 |   0 | 38 | ? skip
+00039.m2ts           |    1:32 |    275785728 |   0 | 39 | ? skip
+00040.m2ts           |    1:32 |    271810560 |   0 | 40 | ? skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Assassination Classroom (2015) Season 02 Part 02 Disc 01 [BD]]
+00008.mpls           | 3:27:28 |  47453005824 |  56 | 14,15,16,17,18,19,20,21,22,24,25 | skip
+00009.mpls           |   23:02 |   5224126464 |   6 | 14 | S02E14
+00010.mpls           |   23:02 |   5573584896 |   6 | 15 | S02E15
+00011.mpls           |   23:01 |   5216477184 |   5 | 16 | S02E16
+00012.mpls           |   23:02 |   5251276800 |   6 | 17 | S02E17
+00013.mpls           |   23:02 |   5236985856 |   7 | 18 | S02E18
+00014.mpls           |   23:02 |   5230049280 |   7 | 19 | S02E19
+00015.mpls           |   23:01 |   5231235072 |   6 | 20 | S02E20
+00016.mpls           |   23:02 |   5244948480 |   6 | 21 | S02E21
+00017.mpls           |   23:02 |   5230276608 |   6 | 22 | S02E22
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00004.m2ts           |    0:17 |     65636352 |   0 | 4 | skip
+00006.m2ts           |    1:17 |    185174016 |   0 | 6 | ? skip
+00008.m2ts           |    0:41 |    105154560 |   0 | 8 | skip
+00024.m2ts           |    0:10 |     13658112 |   0 | 24 | skip
+00026.m2ts           |    0:10 |      8288256 |   0 | 26 | skip
+00027.m2ts           |    0:10 |      8288256 |   0 | 27 | skip
+00028.m2ts           |    0:10 |      8288256 |   0 | 28 | skip
+00029.m2ts           |    0:10 |      8288256 |   0 | 29 | skip
+00030.m2ts           |    0:10 |      8288256 |   0 | 30 | skip
+00031.m2ts           |    0:10 |      8288256 |   0 | 31 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8288256 |   0 | 36 | skip
+00037.m2ts           |    0:10 |      8288256 |   0 | 37 | skip
+00038.m2ts           |    0:10 |      8288256 |   0 | 38 | skip
+00039.m2ts           |    0:10 |      8288256 |   0 | 39 | skip
+00040.m2ts           |    0:10 |      8288256 |   0 | 40 | skip
+00041.m2ts           |    0:10 |      8288256 |   0 | 41 | skip
+00042.m2ts           |    0:10 |      8288256 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+
+[disc Assassination Classroom (2015) Season 02 Part 02 Disc 02 [BD]]
+00008.mpls           | 1:09:52 |  18768513024 |  20 | 14,15,59,16,24,25 | skip
+00009.mpls           |   23:02 |   6501199872 |   6 | 14 | S02E23
+00010.mpls           |   23:02 |   6059452416 |   5 | 15 | S02E24
+00011.mpls           |   23:01 |   6140153856 |   7 | 16 | S02E25
+00021.mpls           |    8:50 |   1243410432 |   6 | 26,27,28,29,30,31 | ? skip
+00037.mpls           |    3:07 |    699451392 |  11 | 48,49,50,51,52,53,54,55,56,57,58 | ? skip
+00002.m2ts           |    0:10 |     16152576 |   0 | 2 | skip
+00004.m2ts           |    0:17 |     65636352 |   0 | 4 | skip
+00006.m2ts           |    1:17 |    189566976 |   0 | 6 | ? skip
+00008.m2ts           |    0:41 |    105154560 |   0 | 8 | skip
+00024.m2ts           |    0:10 |     13658112 |   0 | 24 | skip
+00032.m2ts           |    0:10 |      8288256 |   0 | 32 | skip
+00033.m2ts           |    0:10 |      8288256 |   0 | 33 | skip
+00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
+00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
+00036.m2ts           |    0:10 |      8534016 |   0 | 36 | skip
+00037.m2ts           |    7:05 |   1668261888 |   0 | 37 | ? skip
+00038.m2ts           |    1:32 |    356831232 |   0 | 38 | ? skip
+00039.m2ts           |    1:32 |    361691136 |   0 | 39 | ? skip
+00040.m2ts           |    1:32 |    356106240 |   0 | 40 | ? skip
+00041.m2ts           |    1:32 |    361543680 |   0 | 41 | ? skip
+00042.m2ts           |    0:17 |     63412224 |   0 | 42 | skip
+00043.m2ts           |    0:10 |      8288256 |   0 | 43 | skip
+00044.m2ts           |    0:10 |      8288256 |   0 | 44 | skip
+00045.m2ts           |    0:10 |      8288256 |   0 | 45 | skip
+00059.m2ts           |    0:35 |     53661696 |   0 | 59 | skip
+
+[extras list]
+
+
+[library]
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E01.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E02.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E03.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E04.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E05.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E06.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E07.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E08.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E09.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E10.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E11.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E12.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E13.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E14.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E15.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E16.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E17.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E18.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E19.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E20.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E21.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 01/Assassination Classroom (2015) [tmdbid-62110] S01E22.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E01.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E02.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E03.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E04.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E05.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E06.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E07.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E08.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E09.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E10.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E11.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E12.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E13.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E14.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E15.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E16.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E17.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E18.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E19.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E20.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E21.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E22.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E23.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E24.mkv
+Assassination Classroom (2015) [tmdbid-62110]/Season 02/Assassination Classroom (2015) [tmdbid-62110] S02E25.mkv

@@ -199,6 +199,23 @@ def clean_up(stage):
             print("Note: left %s behind (%s)" % (path, e.strerror), file=sys.stderr)
 
 
+def is_movie(entry, dst):
+    """Whether an entry in a staged folder is a video, or a link to one.
+
+    A disc's ISO stays in the backup folder, and the movie folder gets a relative
+    link to it. That only leads somewhere from the folder's final place, dst.
+    """
+    if os.path.splitext(entry.name)[1].lower() not in VIDEO_EXTS:
+        return False
+    if not entry.is_symlink():
+        return entry.is_file()
+    target = os.path.join(dst, os.readlink(entry.path))
+    if not os.path.isfile(os.path.normpath(target)):
+        die("not publishing: %s would link to %s, which isn't there"
+            % (entry.name, os.path.normpath(target)))
+    return True
+
+
 def publish(library, name):
     stage = stage_path(library, name)
     new = os.path.join(stage, "new")
@@ -214,6 +231,8 @@ def publish(library, name):
             if bad:
                 die("not publishing: folder/file mismatch with the library at\n    "
                     + "\n    ".join(bad))
+            for entry in os.scandir(src):
+                is_movie(entry, dst)
             merge(src, dst)
             print("Merged into " + dst)
         else:
@@ -223,10 +242,9 @@ def publish(library, name):
                 clean_up(stage)
                 die("nothing to publish for '%s': no files were sent" % name)
             top = list(os.scandir(src))
-            if not any(
-                e.name in DISC_DIRS
-                or (e.is_file() and os.path.splitext(e.name)[1].lower() in VIDEO_EXTS)
-                for e in top
+            # Shows have their videos in season folders.
+            if os.path.basename(library) != "shows" and not any(
+                e.name in DISC_DIRS or is_movie(e, dst) for e in top
             ):
                 die(
                     "not publishing '%s': it's new to the library and has no movie file "

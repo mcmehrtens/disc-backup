@@ -41,6 +41,16 @@ pub struct DiscName {
     pub format: Option<Format>,
 }
 
+/// What the ISO of a backup folder is called. The format is added if the name lacks it.
+pub fn iso_name(folder: &str, format: Format) -> String {
+    let tag = format!("[{}]", format.tag());
+    if folder.ends_with(&tag) {
+        format!("{folder}.iso")
+    } else {
+        format!("{folder} {tag}.iso")
+    }
+}
+
 static NAME: LazyLock<Regex> = LazyLock::new(|| {
     pattern(r"^(?<title>.+? \(\d{4}\))(?<rest>.*?)(?: \[(?<format>UHD|BD|DVD)\])?$")
 });
@@ -92,6 +102,14 @@ impl DiscName {
         } else {
             self.detail.as_deref()
         }
+    }
+
+    /// Fails if the name says it's another kind of disc.
+    pub fn check_format(&self, format: Format) -> Result<()> {
+        if self.format.is_some_and(|named| named != format) {
+            bail!("it's really a {} disc, so rename the folder", format.tag());
+        }
+        Ok(())
     }
 
     /// The same disc in another format, as in a 4K and Blu-ray set.

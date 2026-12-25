@@ -2,9 +2,9 @@
 
 Tools for archiving optical-disc rips as spec-correct ISO images on macOS and shipping them to the NAS.
 
-A Rust program, `disc`, is replacing the fish functions below: one command that names the extras,
-rips them, builds the ISOs and publishes everything to the library, for movies and shows. The fish
-functions stay until it has handled a real movie and a real show.
+`disc` is one command that names the extras, rips them, builds the ISOs and publishes everything to the
+library, for movies and shows. It's replacing the fish functions below, which stay until it has handled a
+real movie and a real show.
 
 | File | What it is |
 |---|---|
@@ -12,7 +12,7 @@ functions stay until it has handled a real movie and a real show.
 | `backup-movie.fish` | Fish function: detects UHD / BD / DVD, refuses encrypted MakeMKV backups, images the folder (`mkbdiso` for Blu-ray, `hdiutil makehybrid` for DVD), verifies, hashes, deletes the folder, rsyncs to `nas:/mnt/tank/media/backup/`, fixes owner/permissions there. Resumable. |
 | `transfer-movie.fish` | Fish function: rsyncs movie folders to a hidden staging area on the NAS, checksum-verified, deleting local files as they land, then publishes each complete folder into `/mnt/tank/media/movies/`. Reconnects by itself; resumable. |
 | `nas-stage` | Python script `transfer-movie` uses to manage that staging area (`movies/.staging/`) and rename finished folders into the library, so Jellyfin never scans a half-copied movie. |
-| `nas-fix-perms` | Shell script both functions run after a sync (for movies, before publishing): chowns the new NAS files to `root:root` and resets their NFSv4 ACL (and so their mode) to what they inherit from the library root, in one `sudo` over `ssh -t`. |
+| `nas-fix-perms` | Shell script that runs after a sync (for movies, before publishing): chowns the new NAS files to `root:root` and resets their NFSv4 ACL (and so their mode) to what they inherit from the library root, in one `sudo` over `ssh -t`. |
 | `install.fish` | Symlinks the above into `~/.local/bin` and `~/.config/fish/functions`. |
 | `tools/udfdump.py` | Dumps a BD ISO's UDF structure (used to reverse-engineer ImgBurn's layout; handy if a player ever rejects an image). |
 
@@ -27,20 +27,31 @@ cargo install --locked --path ~/Developer/disc-backup --root ~/.local
 
 ## Use `disc`
 
-Work in progress: it reads the discs and works out what's on them, then stops before ripping.
-
 1. In MakeMKV, back up each disc with "Decrypt video files" ticked, into `~/Movies/backup/` as
    `Title (Year) [UHD]`. Shows: `Title (Year) S01 Disc 01 [BD]`. Other words go before the bracket:
    `Title (Year) Special Features [BD]`, `Title (Year) Black and Chrome Edition [UHD]`.
 2. Run `disc add "Title (Year)"`.
 3. Copy the extras list from the disc's page on dvdcompare.net and press Enter, or type `s` to do without.
 4. Your editor opens a draft with a line per title on the discs. Settle every `?`, then save and close.
+5. Check the plan it prints, and press Enter. It rips the extras or episodes, builds and checks an ISO of
+   every disc, sends it all to the NAS, asks for your NAS password once to set the permissions, and adds
+   the title to the library.
 
 The discs decide what exists; the list only suggests names. A name is filled in only if one title and one
 listed extra fit each other within 2 seconds. Anything else is a `?` with a note. The film plays straight
 from the ISO, unless Infuse, which starts a disc's longest title, would start something else.
 
-The draft and the list are kept in `~/Movies/disc/Title (Year)/`, so running it again keeps your answers.
+If anything goes wrong, run the same command again: it keeps your answers and goes on from where it
+stopped. Backup folders are deleted at the very end, once the NAS has checked its copy of the ISO against
+the checksum. An ISO that's already on the NAS is never replaced. `--plan` stops after step 4.
+
+Photo galleries that last a second or two aren't found, because MakeMKV doesn't list them.
+
+```
+disc backup <folder>...        # keep discs as ISOs, without adding them to the library
+disc send <folder>...          # move finished "Title (Year) [tmdbid-123]" folders to the library
+disc send --shows <folder>...
+```
 
 ## Use the fish functions
 
@@ -89,8 +100,29 @@ and Docker (`brew install rustup uv`). Turn the hook on once per clone:
 git config core.hooksPath .githooks
 ```
 
-CI also runs the tests on a Mac, where they build a made-up disc into an ISO and read it back through
-macOS's own UDF driver. No test uses content from a real disc.
+The tests are in three layers:
+
+| Where | What it checks |
+|---|---|
+| `src/` | Each rule on its own |
+| `tests/cases/` | The names given to everything on real discs, and the exact paths in the library |
+| `tests/end_to_end.rs`, `tests/nas_scripts.rs` | The whole program and the NAS scripts, with a local folder as the NAS and stand-ins (`tests/fakes/`) for MakeMKV, ssh and sudo. Includes damaged uploads, failed rips and wrong passwords |
+
+CI runs them on Linux and on a Mac. Only the Mac can mount the ISOs that the end-to-end tests build.
+
+### When `disc` gets a title wrong
+
+1. Correct the draft and finish. `disc` leaves the discs' titles, the extras list and your answers in
+   `~/Movies/disc/Title (Year)/case.txt`.
+2. Copy that file to `tests/cases/title-year.txt`, with a `#` line at the top saying what's special.
+   It holds runtimes, sizes and names, and nothing from the disc itself.
+3. `cargo test cases` now fails and shows the wrong names. Fix the rule in `src/suggest.rs` until it
+   passes. All the other cases have to keep passing too.
+
+If only a person could know the answer, put a `!` in front of it instead: `! film/Linear Cut`.
+
+After a change that's meant to alter paths or questions, `UPDATE_CASES=1 cargo test cases` rewrites the
+files for you to check with `git diff`. It never accepts a wrong name.
 
 ## Format stability
 
