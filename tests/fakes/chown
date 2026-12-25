@@ -1,3 +1,0 @@
-#!/bin/sh
-for path in "$@"; do :; done
-echo "$path" >> "$FAKE_LOG/chown"

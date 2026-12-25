@@ -1,19 +1,20 @@
 #!/bin/sh
-# nas-fix-perms — give files just copied to the NAS the owner and permissions
-# the rest of the library has.
+# nas-fix-perms — give files just copied to the NAS the permissions the rest of
+# the library has.
 #
 #   nas-fix-perms <host> <library root> <path> [<path> ...] [-- <library root> <path> ...]
 #   nas-fix-perms nas /mnt/tank/media/movies "/mnt/tank/media/movies/Dune (2021) [tmdbid-438631]"
 #
-# Each <path> (recursively) is chowned to root:root and its NFSv4 ACL is reset
-# to what it would have inherited from <library root>, which also sets the
-# mode bits. rsync can't do this itself: it writes files as the ssh user, and
-# pushing a Mac mode (e.g. 644) through chmod rewrites the inherited ACL,
-# dropping entries such as user:jellyfin. Links only get the owner: they have no
-# permissions of their own.
+# The NFSv4 ACL of each <path> (recursively) is reset to what it would have
+# inherited from <library root>, which also sets the mode bits. rsync leaves
+# them wrong: it sets a mode (e.g. 644) through chmod, which rewrites the
+# inherited ACL and lets everyone read the file. Links have no permissions of
+# their own.
 #
-# Root can't ssh into the NAS and sudo there needs a password, so everything
-# runs over one `ssh -t`: sudo asks once, and remembers it for the groups after --.
+# This needs no sudo, so no one has to be there to type a password: whoever
+# uploaded the files owns them and may set their ACL. They stay owned by that
+# user rather than root, which changes nothing about who can do what, because
+# the ACL gives the owner and the administrators the same rights.
 
 set -eu
 
@@ -24,7 +25,7 @@ fi
 host=$1
 shift
 
-# Runs on the NAS as root, once per group: $1 = library root, the rest = paths under it.
+# Runs on the NAS, once per group: $1 = library root, the rest = paths under it.
 remote='set -eu
 root=$1; shift
 if [ $# -eq 0 ]; then echo "nas-fix-perms: no paths given under $root" >&2; exit 1; fi
@@ -66,7 +67,6 @@ if [ -z "$dacl" ] || [ -z "$facl" ]; then
     exit 1
 fi
 for p in "$@"; do
-    chown -R -h root:root "$p"
     find "$p" -type d -exec nfs4xdr_setfacl -s "$dacl" {} +
     find "$p" -type f -exec nfs4xdr_setfacl -s "$facl" {} +
 done'
@@ -76,14 +76,14 @@ q() {
     printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
 }
 
-sudo="sudo -p '[sudo] password for %u on %H: ' sh -c $(q "$remote") nas-fix-perms"
-cmd=$sudo
+run="sh -c $(q "$remote") nas-fix-perms"
+cmd=$run
 for arg in "$@"; do
     case "$arg" in
-        --) cmd="$cmd && $sudo" ;;
+        --) cmd="$cmd && $run" ;;
         *) cmd="$cmd $(q "$arg")" ;;
     esac
 done
 
-echo "--- Setting owner root:root and inherited permissions on $host ---"
-exec ssh -t -o ConnectTimeout=10 "$host" "$cmd"
+echo "--- Setting inherited permissions on $host ---"
+exec ssh -o ConnectTimeout=10 "$host" "$cmd"
