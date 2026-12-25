@@ -186,11 +186,11 @@ fn a_new_movie() {
     assert!(connections.lines().count() > 0);
     // Nothing local is left but the record of what was decided.
     assert_eq!(world.files("home/Movies/backup"), [""; 0]);
-    assert!(!world.exists("home/Movies/disc/Film (2024)/new"));
-    assert!(!world.exists("home/Movies/disc/Film (2024)/isos"));
+    assert!(!world.exists("home/.cache/disc/Film (2024)"));
+    assert!(!world.exists("home/Movies/disc"));
     assert!(
         world
-            .read("home/Movies/disc/Film (2024)/case.txt")
+            .read("home/.local/state/disc/Film (2024)/case.txt")
             .contains("? trailers/Teaser")
     );
 }
@@ -449,7 +449,7 @@ fn an_extra_that_the_library_has_under_another_name() {
     let list = world.path("list.txt");
     let args = ["add", "--extras", list.to_str().unwrap(), "--plan"];
     let (_, said) = disc(&world, &args, "s|^#||", "go on editing => q");
-    let draft = world.read("home/Movies/disc/Film (2024)/suggested.txt");
+    let draft = world.read("home/.local/state/disc/Film (2024)/suggested.txt");
     assert!(
         draft.contains("= interviews/How It Was Made"),
         "{said}{draft}"
@@ -511,7 +511,7 @@ fn backup_and_send() {
     assert!(ok, "{said}");
     assert_eq!(world.files("nas/backup").len(), 2);
     assert!(!folder.exists());
-    assert_eq!(world.files("home/Movies/disc/isos"), [""; 0]);
+    assert_eq!(world.files("home/.cache/disc/isos"), [""; 0]);
 
     let movie = format!("home/Movies/{FILM}/{FILM}.mkv");
     world.write(&movie, "film");
@@ -546,7 +546,7 @@ fn a_damaged_iso_is_noticed_before_anything_is_deleted() {
     assert!(!ok);
     assert!(said.contains("doesn't match the one here"), "{said}");
     assert!(world.exists("home/Movies/backup/Film (2024) [UHD]/BDMV/index.bdmv"));
-    assert!(world.exists("home/Movies/disc/Film (2024)/isos/Film (2024) [UHD].iso"));
+    assert!(world.exists("home/.cache/disc/Film (2024)/isos/Film (2024) [UHD].iso"));
     assert_eq!(world.files("nas/movies"), [""; 0]);
 }
 

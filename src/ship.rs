@@ -128,13 +128,13 @@ pub struct Job<'a> {
     pub root: &'a Path,
     /// Whether these are the ISOs on the NAS, so there's nothing to make, send or delete.
     pub from_nas: bool,
-    /// This title's own folder for unfinished work.
-    pub state: &'a Path,
+    /// This title's own folder for unfinished work. It's deleted at the end.
+    pub work: &'a Path,
 }
 
 impl Job<'_> {
     fn local(&self, path: &str) -> PathBuf {
-        self.state.join("new").join(path)
+        self.work.join("new").join(path)
     }
 
     /// The MKVs of films that will play from an ISO instead.
@@ -160,7 +160,7 @@ impl Job<'_> {
             largest = largest.max(iso::backup_size(&backup_path(self.root, &disc.folder))?);
         }
         needed += largest;
-        let free = free_space(self.state)?;
+        let free = free_space(self.work)?;
         if free < needed {
             bail!(
                 "this needs {} GB of free space, and there's {} GB",
@@ -181,6 +181,7 @@ impl Job<'_> {
             }
         }
         stay_awake();
+        fs::create_dir_all(self.work)?;
         let new: Vec<_> = self
             .items
             .iter()
@@ -206,7 +207,7 @@ impl Job<'_> {
             )?;
         }
 
-        let isos = self.state.join("isos");
+        let isos = self.work.join("isos");
         fs::create_dir_all(&isos)?;
         let mut sent = Vec::new();
         for disc in self.discs.iter().filter(|_| !self.from_nas) {
@@ -249,7 +250,7 @@ impl Job<'_> {
 
     /// Puts the links next to the rips, and sends it all to the staging area.
     fn stage(&self, new: &[&Item]) -> Result<Staged> {
-        let root = self.state.join("new");
+        let root = self.work.join("new");
         let local = root.join(&self.shelf.folder);
         fs::create_dir_all(&local)?;
         if self.shelf.files.is_empty() {
@@ -296,12 +297,7 @@ impl Job<'_> {
                 );
             }
         }
-        for folder in ["new", "isos"] {
-            let folder = self.state.join(folder);
-            if folder.exists() {
-                fs::remove_dir_all(folder)?;
-            }
-        }
+        fs::remove_dir_all(self.work)?;
         Ok(())
     }
 }

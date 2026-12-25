@@ -366,7 +366,7 @@ pub fn run(options: &Add) -> Result<()> {
         .first()
         .map(|(_, name)| name.title.clone())
         .context("no backups")?;
-    let state = state::folder()?.join(&title);
+    let state = state::answers()?.join(&title);
     fs::create_dir_all(&state)?;
 
     let shelf = shelf(&nas, &title, &state)?;
@@ -414,7 +414,7 @@ pub fn run(options: &Add) -> Result<()> {
             items: &items,
             root: &root,
             from_nas: on_nas.is_some(),
-            state: &state,
+            work: &state::work()?.join(&title),
         };
         job.run()?;
         println!("\nDone: {title} is in the library");
