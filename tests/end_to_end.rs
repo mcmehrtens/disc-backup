@@ -11,6 +11,7 @@ use std::process::Command;
 use std::time::{Duration, SystemTime};
 
 use common::playlist::playlist;
+use common::video;
 use common::{HOST, World, repo, said};
 
 const FILM: &str = "Film (2024) [tmdbid-7]";
@@ -471,6 +472,85 @@ fn episodes_of_the_same_length() {
     assert_eq!(world.read(&episode(4)), "1377.5\n");
     assert!(world.read(&episode(3)).contains("pictures=three"));
     assert_eq!(world.files("nas/shows").len(), 6, "with .ignore");
+}
+
+/// The stand-in for ffmpeg believes what a file says about itself. This is the real one, reading
+/// real videos.
+#[test]
+fn lookalikes_in_real_videos() {
+    let world = World::new();
+    world.use_real_ffmpeg();
+    let show = "Show (2009) [tmdbid-9]";
+    let name = "Show (2009) Disc 02 [BD]";
+    let length = video::SECONDS;
+    let titles = [
+        ("00001.mpls", 1),
+        ("00002.mpls", 2),
+        ("00003.mpls", 3),
+        ("00010.m2ts", 10),
+        ("00011.m2ts", 11),
+    ];
+    let titles = titles
+        .map(|(key, clip)| format!("{key} | {length} | {} | {clip}", 5_000_000_000_u64 + clip));
+    fake_disc(&world, name, &titles.each_ref().map(String::as_str));
+
+    let backup = format!("home/Movies/backup/{name}/BDMV");
+    fs::create_dir_all(world.path(&format!("{backup}/PLAYLIST"))).unwrap();
+    let season = format!("nas/shows/{show}/Season 01");
+    fs::create_dir_all(world.path(&format!("{season}/featurettes"))).unwrap();
+    for (clip, file) in [
+        (1, format!("{show} S01E03")),
+        // The library lacks the second one.
+        (3, format!("{show} S01E05")),
+        // The list has this name and runtime, and they fit the other extra just as well.
+        (10, "featurettes/How It Was Made".to_owned()),
+        // These aren't on the disc.
+        (21, format!("{show} S01E01")),
+        (22, format!("{show} S01E02")),
+        (2, String::new()),
+        (11, String::new()),
+    ] {
+        let stream = world.path(&format!("{backup}/STREAM/{clip:05}.m2ts"));
+        video::on_disc(&stream, clip);
+        if !file.is_empty() {
+            video::rip(&stream, &world.path(&format!("{season}/{file}.mkv")));
+        }
+        if clip > 20 {
+            fs::remove_file(stream).unwrap();
+            continue;
+        }
+        make_old(&stream);
+        if clip < 10 {
+            let list = world.path(&format!("{backup}/PLAYLIST/{clip:05}.mpls"));
+            // Some playlists say that they end long before the video does.
+            let length = if clip == 3 { 150 } else { length };
+            fs::write(list, playlist(&[(clip, length)])).unwrap();
+        }
+    }
+
+    world.write("list.txt", "\"How It Was Made\" featurette (11:40)\n");
+    let list = world.path("list.txt").to_str().unwrap().to_owned();
+    let args = ["add", "--extras", &list, "--plan"];
+    let (ok, said) = disc(&world, &args, "s|= ?.*|= skip|", "");
+    let draft = world.read("home/.local/state/disc/Show (2009)/suggested.txt");
+    let choice = |key: &str| {
+        let line = draft.lines().find(|line| line.starts_with(key));
+        line.and_then(|line| Some(line.split_once("= ")?.1.to_owned()))
+    };
+    let found = ["00001", "00002", "00003", "00010", "00011"].map(choice);
+    let right = [
+        "S01E03",
+        "S01E04",
+        "S01E05",
+        "Season 01/featurettes/How It Was Made",
+        "?",
+    ];
+    assert_eq!(
+        found.each_ref().map(|found| found.as_deref()),
+        right.map(Some),
+        "{said}{draft}"
+    );
+    assert!(ok && said.contains("1 to rip"), "{said}");
 }
 
 #[test]

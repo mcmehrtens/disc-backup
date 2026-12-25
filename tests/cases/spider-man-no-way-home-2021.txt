@@ -60,13 +60,13 @@ folder: Spider-Man No Way Home (2021) [tmdbid-634649]
 00826.mpls           |    1:46 |    170698752 |   1 | 376,375 | ? featurettes/Stunt Scene Pre-Vis - Apartment Fight
 00827.mpls           |    1:49 |    176271360 |   1 | 377,375 | featurettes/Stunt Scene Pre-Vis - Shield Fight
 00833.mpls           |    4:06 |    398837760 |   3 | 379,380,381,378 | skip
-00834.mpls           |    1:15 |    121804800 |   1 | 379,378 | ? skip
+00834.mpls           |    1:15 |    121804800 |   1 | 379,378 | ? featurettes/The Daily Bugle - Spider-Menace Strikes Again
 00835.mpls           |    1:18 |    126535680 |   1 | 380,378 | featurettes/The Daily Bugle - Web of Lies
 00836.mpls           |    1:41 |    163756032 |   1 | 381,378 | ? featurettes/The Daily Bugle - Spider Sycophant
 00844.mpls           |    4:09 |    403900416 |   3 | 383,384,385,382 | skip
 00845.mpls           |    1:58 |    192737280 |   1 | 383,382 | extras/Tom and Jacob Lie Detector
 00846.mpls           |    1:03 |    102819840 |   1 | 384,382 | extras/Toms Press Tour
-00847.mpls           |    1:15 |    121737216 |   1 | 385,382 | ? featurettes/The Daily Bugle - Spider-Menace Strikes Again
+00847.mpls           |    1:15 |    121737216 |   1 | 385,382 | ? extras/Georgia Promo
 00080.m2ts           |    0:16 |       688128 |   0 | 80 | skip
 00081.m2ts           |    0:23 |      1050624 |   0 | 81 | skip
 00082.m2ts           |    0:10 |       122880 |   0 | 82 | skip
@@ -92,7 +92,7 @@ folder: Spider-Man No Way Home (2021) [tmdbid-634649]
 00376.m2ts           |    1:41 |    164069376 |   0 | 376 | ? skip
 00377.m2ts           |    1:45 |    169641984 |   0 | 377 | ? skip
 00379.m2ts           |    1:11 |    115175424 |   0 | 379 | skip
-00380.m2ts           |    1:14 |    119906304 |   0 | 380 | ? extras/Georgia Promo
+00380.m2ts           |    1:14 |    119906304 |   0 | 380 | ? skip
 00381.m2ts           |    1:36 |    157126656 |   0 | 381 | skip
 00383.m2ts           |    1:54 |    186040320 |   0 | 383 | skip
 00384.m2ts           |    0:59 |     96122880 |   0 | 384 | skip
@@ -136,11 +136,11 @@ Extras:
 Spider-Man No Way Home (2021) [tmdbid-634649]/Spider-Man No Way Home (2021) [tmdbid-634649].iso -> Spider-Man No Way Home (2021) [UHD].iso
 Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Stunt Scene Pre-Vis - Apartment Fight.mkv
 Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Stunt Scene Pre-Vis - Shield Fight.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/The Daily Bugle - Spider-Menace Strikes Again.mkv
 Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/The Daily Bugle - Web of Lies.mkv
 Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/The Daily Bugle - Spider Sycophant.mkv
 Spider-Man No Way Home (2021) [tmdbid-634649]/extras/Tom and Jacob Lie Detector.mkv
 Spider-Man No Way Home (2021) [tmdbid-634649]/extras/Toms Press Tour.mkv
-Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/The Daily Bugle - Spider-Menace Strikes Again.mkv
 Spider-Man No Way Home (2021) [tmdbid-634649]/extras/Georgia Promo.mkv
 Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/A Spectacular Spider-Journey with Tom Holland.mkv
 Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Graduation Day.mkv

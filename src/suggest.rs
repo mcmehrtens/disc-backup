@@ -54,6 +54,8 @@ pub struct Suggestion {
     pub notes: Vec<String>,
     /// Unlikely to be wanted, so it's listed out of the way.
     pub minor: bool,
+    /// The title on another disc that this is a copy of, maybe in another quality.
+    pub copy_of: Option<At>,
 }
 
 impl Suggestion {
@@ -62,6 +64,7 @@ impl Suggestion {
             choice,
             notes: vec![note.into()],
             minor: false,
+            copy_of: None,
         }
     }
 
@@ -81,7 +84,7 @@ pub struct Suggestions {
 }
 
 /// Where a title sits: disc number, then title number.
-type At = (usize, usize);
+pub type At = (usize, usize);
 
 /// An episode on a disc, and which one it is if the library has it: its season, and its first and
 /// last number.
@@ -571,6 +574,7 @@ impl<'a> Work<'a> {
                     choice: choice.clone(),
                     notes: Vec::new(),
                     minor: false,
+                    copy_of: None,
                 };
                 let has_number = destination(library, None, &choice, "mkv")
                     .is_some_and(|path| library.has(&path));
@@ -665,7 +669,11 @@ impl<'a> Work<'a> {
             if let Some((earlier, other)) = copy {
                 used.insert(earlier);
                 let note = format!("Also on {}: {}", self.discs[earlier.0].folder, other.key);
-                self.done.insert(at, Suggestion::new(Choice::Skip, note));
+                let copy = Suggestion {
+                    copy_of: Some(earlier),
+                    ..Suggestion::new(Choice::Skip, note)
+                };
+                self.done.insert(at, copy);
             }
         }
     }
@@ -704,6 +712,7 @@ impl<'a> Work<'a> {
                     choice: extra.into(),
                     notes: Vec::new(),
                     minor: false,
+                    copy_of: None,
                 };
                 if extra.seconds != title.seconds {
                     suggestion
@@ -796,6 +805,7 @@ impl<'a> Work<'a> {
             choice: Choice::Undecided(None),
             notes: Vec::new(),
             minor: false,
+            copy_of: None,
         };
         if let Match::Near(l) = *found {
             suggestion.choice = Choice::Undecided(Some(Box::new((&listed[l]).into())));

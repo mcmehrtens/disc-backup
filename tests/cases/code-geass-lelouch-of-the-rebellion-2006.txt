@@ -131,10 +131,10 @@ folder: Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]
 00034.m2ts           |    0:10 |      8288256 |   0 | 34 | skip
 00035.m2ts           |    0:10 |      8288256 |   0 | 35 | skip
 00036.m2ts           |    4:05 |    994916352 |   0 | 36 | featurettes/Episode 1
-00037.m2ts           |    4:23 |   1065971712 |   0 | 37 | ? Season 02/featurettes/Turn 12.31
+00037.m2ts           |    4:23 |   1065971712 |   0 | 37 | ? Season 01/featurettes/Stage 3.25
 00038.m2ts           |    3:36 |    877160448 |   0 | 38 | featurettes/Stage 4.33
 00039.m2ts           |    4:02 |    983285760 |   0 | 39 | featurettes/Stage 6.75
-00040.m2ts           |    5:23 |   1312327680 |   0 | 40 | ? Season 02/featurettes/Turn 25.01
+00040.m2ts           |    5:23 |   1312327680 |   0 | 40 | ? Season 01/featurettes/Stage 8.75
 00041.m2ts           |    4:12 |   1009373184 |   0 | 41 | ! Season 02/featurettes/Turn 0.923
 00042.m2ts           |    3:09 |    768798720 |   0 | 42 | featurettes/Stage 9.75
 00043.m2ts           |    3:52 |    941807616 |   0 | 43 | featurettes/Stage 22.25
@@ -143,13 +143,13 @@ folder: Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]
 00047.m2ts           |    7:21 |   1502312448 |   0 | 47 | interviews/Yuri Lowenthal
 00048.m2ts           |    6:16 |   1271040000 |   0 | 48 | interviews/Kate Higgins
 00049.m2ts           |    5:11 |   1055354880 |   0 | 49 | interviews/Karen Strassman
-00050.m2ts           |    1:32 |    349483008 |   0 | 50 | ? extras/Colors Version 2
-00051.m2ts           |    1:32 |    349483008 |   0 | 51 | ? Season 02/extras/02
-00052.m2ts           |    1:32 |    349421568 |   0 | 52 | ? extras/Colors Version 1
+00050.m2ts           |    1:32 |    349483008 |   0 | 50 | ? Season 01/extras/Colors Version 1
+00051.m2ts           |    1:32 |    349483008 |   0 | 51 | ? Season 01/extras/Colors Version 2
+00052.m2ts           |    1:32 |    349421568 |   0 | 52 | ? Season 01/extras/Kaidokufunou Version 1
 00053.m2ts           |    1:32 |    349532160 |   0 | 53 | ? extras/Kaidokufunou Version 2
-00054.m2ts           |    1:33 |    353034240 |   0 | 54 | ? Season 02/extras/World End Version 2
-00055.m2ts           |    1:32 |    349759488 |   0 | 55 | ? extras/Kaidokufunou Version 1
-00056.m2ts           |    1:32 |    348991488 |   0 | 56 | ? extras/Hitomi no Tsubasa
+00054.m2ts           |    1:33 |    353034240 |   0 | 54 | ? Season 01/extras/Hitomi no Tsubasa
+00055.m2ts           |    1:32 |    349759488 |   0 | 55 | ? Season 01/extras/Yukyou Seishun Ka
+00056.m2ts           |    1:32 |    348991488 |   0 | 56 | ? Season 01/extras/Mosaic Kakera Version 1
 00060.m2ts           |    1:31 |    237705216 |   0 | 60 | ? extras/Mosaic Kakera Version 2
 
 [disc Code Geass - Lelouch of the Rebellion (2006) S02 Disc 01 [BD]]
@@ -267,7 +267,7 @@ folder: Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]
 00008.m2ts           |    1:03 |    154263552 |   0 | 8 | ? skip
 00028.m2ts           |    5:03 |   1149806592 |   0 | 28 | featurettes/Turn 19.02
 00029.m2ts           |    6:21 |   1447514112 |   0 | 29 | featurettes/Turn 22.05
-00030.m2ts           |    5:23 |   1225488384 |   0 | 30 | ? Season 01/featurettes/Stage 8.75
+00030.m2ts           |    5:23 |   1225488384 |   0 | 30 | ? Season 02/featurettes/Turn 25.01
 00032.m2ts           |    0:42 |     43726848 |   0 | 32 | skip
 00033.m2ts           |    1:06 |     71147520 |   0 | 33 | skip
 00034.m2ts           |    1:07 |    114210816 |   0 | 34 | skip
@@ -278,18 +278,18 @@ folder: Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]
 00042.m2ts           |    6:13 |   1418102784 |   0 | 42 | featurettes/Turn 9.34
 00043.m2ts           |   11:18 |   2577801216 |   0 | 43 | featurettes/Turn 12.06
 00044.m2ts           |    4:50 |   1101944832 |   0 | 44 | featurettes/Turn 12.59
-00045.m2ts           |    4:23 |    999321600 |   0 | 45 | ? Season 01/featurettes/Stage 3.25
+00045.m2ts           |    4:23 |    999321600 |   0 | 45 | ? Season 02/featurettes/Turn 12.31
 00047.m2ts           |    1:04 |    192098304 |   0 | 47 | skip
 00048.m2ts           |    1:11 |    243523584 |   0 | 48 | skip
 00049.m2ts           |    1:36 |    293498880 |   0 | 49 | ? skip
 00050.m2ts           |    1:28 |    195710976 |   0 | 50 | ? skip
 00051.m2ts           |    2:49 |    220366848 |   0 | 51 | skip
-00053.m2ts           |    1:32 |    349083648 |   0 | 53 | ? Season 01/extras/Yukyou Seishun Ka
+00053.m2ts           |    1:32 |    349083648 |   0 | 53 | ? Season 02/extras/02
 00054.m2ts           |    1:32 |    348954624 |   0 | 54 | ? extras/World End Version 1
-00055.m2ts           |    1:32 |    349022208 |   0 | 55 | ? Season 01/extras/Mosaic Kakera Version 1
+00055.m2ts           |    1:32 |    349022208 |   0 | 55 | ? Season 02/extras/World End Version 2
 00056.m2ts           |    1:35 |    361101312 |   0 | 56 | ? extras/Shiawase Neiro
-00057.m2ts           |    1:35 |    361285632 |   0 | 57 | ? extras/Waga Routashi Aku no Hana Version 2
-00058.m2ts           |    1:35 |    355356672 |   0 | 58 | ? extras/Waga Routashi Aku no Hana Version 1
+00057.m2ts           |    1:35 |    361285632 |   0 | 57 | ? Season 02/extras/Waga Routashi Aku no Hana Version 1
+00058.m2ts           |    1:35 |    355356672 |   0 | 58 | ? Season 02/extras/Waga Routashi Aku no Hana Version 2
 00059.m2ts           |    1:28 |    210149376 |   0 | 59 | ? trailers/U.S. Trailer
 
 [extras list]
@@ -365,10 +365,10 @@ Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E24.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S01E25.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Episode 1.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 12.31.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Stage 3.25.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Stage 4.33.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Stage 6.75.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 25.01.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Stage 8.75.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 0.923.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Stage 9.75.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Stage 22.25.mkv
@@ -377,13 +377,13 @@ Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/interviews
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/interviews/Yuri Lowenthal.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/interviews/Kate Higgins.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/interviews/Karen Strassman.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Colors Version 2.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/extras/02.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Colors Version 1.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Kaidokufunou Version 2.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/extras/World End Version 2.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Colors Version 2.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Kaidokufunou Version 1.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Kaidokufunou Version 2.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Hitomi no Tsubasa.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Yukyou Seishun Ka.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Mosaic Kakera Version 1.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Mosaic Kakera Version 2.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E05.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724] S02E01.mkv
@@ -414,18 +414,18 @@ Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurette
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Broadcast Version of Next Turn 1-24.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 19.02.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 22.05.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Stage 8.75.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 25.01.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Stage 9.33.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 0.56.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 7.19.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 9.34.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 12.06.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 12.59.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/featurettes/Stage 3.25.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Yukyou Seishun Ka.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/featurettes/Turn 12.31.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/extras/02.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/extras/World End Version 1.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 01/extras/Mosaic Kakera Version 1.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/extras/World End Version 2.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/extras/Shiawase Neiro.mkv
-Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/extras/Waga Routashi Aku no Hana Version 2.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/extras/Waga Routashi Aku no Hana Version 1.mkv
+Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/extras/Waga Routashi Aku no Hana Version 2.mkv
 Code Geass - Lelouch of the Rebellion (2006) [tmdbid-31724]/Season 02/trailers/U.S. Trailer.mkv
