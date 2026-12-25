@@ -107,6 +107,25 @@ impl Nas {
         Ok(starts)
     }
 
+    /// The first part of a file, and a part from further in, which are `length` bytes in all.
+    pub fn middle_of(
+        &self,
+        kind: &str,
+        path: &str,
+        start: usize,
+        length: usize,
+    ) -> Result<(Vec<u8>, Vec<u8>)> {
+        let mut head = self.run_for_bytes(&format!(
+            "cd {}/{kind} && f={} && size=$(wc -c < \"$f\") && head -c {start} \"$f\" && \
+             tail -c +$((size * 2 / 5 + 1)) \"$f\" | head -c {}",
+            media(),
+            quote(path),
+            length.saturating_sub(start)
+        ))?;
+        let middle = head.split_off(start.min(head.len()));
+        Ok((head, middle))
+    }
+
     /// Runs rsync, resuming after a dropped connection.
     ///
     /// Files get their real names only once they've arrived whole.

@@ -295,6 +295,7 @@ mod tests {
     use super::*;
     use crate::disc::DiscName;
     use crate::extras::Kind;
+    use crate::known::Known;
     use crate::makemkv::Title;
     use crate::suggest::{Library, suggest};
 
@@ -338,7 +339,7 @@ mod tests {
             name: "Teaser #1 = Best".to_owned(),
             seconds: 291,
         }];
-        let suggestions = suggest(&discs, Library::Movies, &listed, &|_| 1);
+        let suggestions = suggest(&discs, shelf, &Known::new(), &listed);
         render(Path::new("/backups"), &discs, &suggestions, earlier, shelf)
     }
 

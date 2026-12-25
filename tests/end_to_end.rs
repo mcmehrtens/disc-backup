@@ -422,6 +422,58 @@ fn episodes_that_only_play_all_together() {
 }
 
 #[test]
+fn episodes_of_the_same_length() {
+    let world = World::new();
+    let show = "Show (2009) [tmdbid-9]";
+    let name = "Show (2009) Disc 02 [BD]";
+    fake_disc(
+        &world,
+        name,
+        &[
+            "00001.mpls | 1377 | 5000000000 | 1",
+            "00002.mpls | 1377 | 5000000001 | 2",
+            "00003.mpls | 1377 | 5000000002 | 3",
+        ],
+    );
+    let backup = format!("home/Movies/backup/{name}/BDMV");
+    fs::create_dir_all(world.path(&format!("{backup}/PLAYLIST"))).unwrap();
+    for (clip, shows) in [(1, "three"), (2, "four"), (3, "five")] {
+        let list = world.path(&format!("{backup}/PLAYLIST/{clip:05}.mpls"));
+        fs::write(list, playlist(&[(clip, 1377)])).unwrap();
+        let stream = format!("{backup}/STREAM/{clip:05}.m2ts");
+        world.write(&stream, &format!("pictures={shows}"));
+        make_old(&world.path(&stream));
+    }
+    // They all last equally long. The fourth is missing.
+    let episode = |number| format!("nas/shows/{show}/Season 01/{show} S01E0{number}.mkv");
+    for (number, shows) in [(1, "one"), (2, "two"), (3, "three"), (5, "five")] {
+        world.write(
+            &episode(number),
+            &format!("format|duration=1377.4\npictures={shows}\n"),
+        );
+    }
+    let list = list(&world);
+    let (ok, said) = disc(&world, &["add", "--extras", &list], "", "Go ahead? => n");
+    assert!(ok && said.contains("Nothing was changed"), "{said}");
+    assert!(!world.exists(&episode(4)));
+    let (ok, said) = disc(
+        &world,
+        &["add", "--extras", &list],
+        "",
+        "Go ahead? => what\nGo ahead? => e\nGo ahead? => y",
+    );
+    assert!(ok, "{said}");
+    assert_eq!(
+        said.matches("1 to rip, 1 ISOs to make").count(),
+        2,
+        "{said}"
+    );
+    assert_eq!(world.read(&episode(4)), "1377.5\n");
+    assert!(world.read(&episode(3)).contains("pictures=three"));
+    assert_eq!(world.files("nas/shows").len(), 6, "with .ignore");
+}
+
+#[test]
 fn an_extra_that_the_library_has_under_another_name() {
     let world = World::new();
     let name = "Film (2024) [UHD]";

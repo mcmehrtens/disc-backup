@@ -11,5 +11,6 @@ else:
         data = f.read()
 found = re.search(rb"pictures=(\w+)", data)
 print("#format: frame checksums")
+print("#tb 0: 1/25")
 for frame in range(30 if found else 0):
     print(f"0, {frame}, {frame}, 1, 100, {found[1].decode()}{frame}")

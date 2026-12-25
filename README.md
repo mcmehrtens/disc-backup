@@ -51,8 +51,13 @@ from the last episode in the library, and frees the space once the NAS has check
 have the whole set there at once, so that the film gets linked to the best disc.
 
 **What the library has isn't ripped again**, whatever it's called there. MakeMKV writes a different file
-every time, so `disc` compares the pictures at the start of each video, and the times of the chapters for
-episodes. On DVDs it goes by name and runtime.
+every time, so `disc` compares some of the pictures in each video. On DVDs it goes by name and runtime. An
+episode that isn't in the library gets its number from the ones next to it that are.
+
+**If the plan looks wrong**, nothing has happened yet. Answer `e` to go back to the draft, and correct the
+name after the `=`. The comments say which video file to open if you need to see what a title is. Or answer
+`n` to stop: your answers are saved, and the same command picks them up again. If `disc` should have known
+better, see [below](#when-disc-gets-a-title-wrong).
 
 **To add something you skipped**, run `disc add "Title (Year)"` again. If the backup isn't on the Mac
 anymore, it reads the ISOs on the NAS, which needs the NAS's `media` folder to be open in Finder. It only

@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::choice::{Choice, FilmAs};
 use crate::disc::{self, DiscName, Format, iso_name};
 use crate::extras::Extra;
+use crate::known::{self, Known};
+use crate::library::{Shelf, destination};
 use crate::makemkv::{Title, clock};
 
 /// Films are at least this long, and shorter titles are never taken for one.
@@ -80,6 +82,10 @@ pub struct Suggestions {
 
 /// Where a title sits: disc number, then title number.
 type At = (usize, usize);
+
+/// An episode on a disc, and which one it is if the library has it: its season, and its first and
+/// last number.
+type Episode<'a> = (At, &'a Title, Option<(u32, u32, u32)>);
 
 /// Orders the discs: best format first for a film, and extras last.
 pub fn sort_discs(discs: &mut [Disc], library: Library) {
@@ -437,8 +443,21 @@ impl<'a> Work<'a> {
         });
     }
 
-    /// Numbers the episodes in disc order, going on from `next` in each season.
-    fn episodes(&mut self, next: &dyn Fn(u32) -> u32, listed: &[Extra]) {
+    /// Numbers the episodes in disc order. The ones that the library has say where the others on
+    /// their disc belong. Without any, they go on from the last one in the library.
+    fn episodes(&mut self, library: &Shelf, known: &Known, listed: &[Extra]) {
+        let discs = self.discs;
+        let in_library = |(d, _): At, title: &Title| {
+            let path = known.get(&(discs[d].folder.clone(), title.key.clone()))?;
+            match known::choice_for(path.as_ref()?, library)? {
+                Choice::Episode {
+                    season,
+                    first,
+                    last,
+                } => Some((season, first, last)),
+                _ => None,
+            }
+        };
         let is_episode_like = |((d, _), title): &(At, &Title)| {
             !title.is_bare_clip()
                 && title.seconds >= 10 * 60
@@ -455,9 +474,10 @@ impl<'a> Work<'a> {
         let Some(&typical) = lengths.get(lengths.len() / 2) else {
             return;
         };
-        candidates.retain(|(_, title)| {
+        candidates.retain(|&(at, title)| {
             // A pilot can run long; a bonus documentary usually runs short.
-            title.seconds * 10 >= typical * 7 && title.seconds * 10 <= typical * 21
+            let usual = title.seconds * 10 >= typical * 7 && title.seconds * 10 <= typical * 21;
+            usual || in_library(at, title).is_some()
         });
         self.in_playing_order(&mut candidates);
         // How much runtimes usually vary: seconds for a cartoon, minutes for some dramas.
@@ -469,12 +489,11 @@ impl<'a> Work<'a> {
         let usual_gap = gaps.get(gaps.len() / 2).copied().unwrap_or_default();
         let shortest = typical.saturating_sub((usual_gap * 6).max(typical / 10));
 
-        // Without a season in the disc's name it's the first, unless the library has only others.
-        let unclear = next(1) <= 1 && (2..100).any(|season| next(season) > 1);
-        let mut counters: BTreeMap<u32, u32> = BTreeMap::new();
+        let mut episodes = Vec::new();
         for (at, title) in candidates {
+            let there = in_library(at, title);
             let strung_together = title.clips.len() >= 4 && title.seconds * 10 >= typical * 13;
-            if title.seconds < shortest || strung_together {
+            if there.is_none() && (title.seconds < shortest || strung_together) {
                 // Counting it as an episode would throw off all the numbers after it.
                 self.done.insert(
                     at,
@@ -489,37 +508,95 @@ impl<'a> Work<'a> {
                 );
                 continue;
             }
-            let name = &self.discs[at.0].name;
-            let season = name.season.unwrap_or(1);
-            let from_start =
-                name.number == Some(1) && name.detail.as_deref().is_none_or(disc::is_only_a_book);
-            let counter = counters
-                .entry(season)
-                .or_insert_with(|| if from_start { 1 } else { next(season) });
-            let choice = Choice::Episode {
-                season,
-                first: *counter,
-                last: *counter,
+            episodes.push((at, title, there));
+        }
+        self.number(library, &episodes, typical);
+    }
+
+    fn number(&mut self, library: &Shelf, episodes: &[Episode], typical: u32) {
+        let next = |season| library.next_episode(season);
+        // Without a season in the disc's name it's the first, unless the library has only others.
+        let unclear = next(1) <= 1 && (2..100).any(|season| next(season) > 1);
+        let mut counters: BTreeMap<u32, u32> = BTreeMap::new();
+        for on_disc in episodes.chunk_by(|(a, ..), (b, ..)| a.0 == b.0) {
+            let name = &self.discs[on_disc[0].0.0].name;
+            let anchor = on_disc
+                .iter()
+                .enumerate()
+                .find_map(|(place, (_, _, there))| Some((place, (*there)?)));
+            let (mut season, mut number) = if let Some((place, (season, first, _))) = anchor {
+                let before = u32::try_from(place).unwrap_or(u32::MAX);
+                // If there aren't enough numbers before it, it won't add up below.
+                (
+                    season,
+                    first
+                        .checked_sub(before)
+                        .filter(|n| *n > 0)
+                        .unwrap_or(first),
+                )
+            } else {
+                let from_start = name.number == Some(1)
+                    && name.detail.as_deref().is_none_or(disc::is_only_a_book);
+                let season = name.season.unwrap_or(1);
+                let counter = counters.get(&season).copied();
+                let first = if from_start { 1 } else { next(season) };
+                (season, counter.unwrap_or(first))
             };
-            *counter += 1;
-            let mut suggestion = Suggestion {
-                choice,
-                notes: Vec::new(),
-                minor: false,
-            };
-            if name.season.is_none() && unclear {
-                suggestion.choice = Choice::Undecided(None);
-                suggestion.notes.push(
-                    "Check: the disc's name doesn't say which season this is, as in S02 Disc 01"
-                        .to_owned(),
-                );
+            // Those since the last one that the library has.
+            let mut since: Vec<At> = Vec::new();
+            for &(at, title, there) in on_disc {
+                let (first, last) =
+                    there.map_or((number, number), |(_, first, last)| (first, last));
+                if let Some((there, ..)) = there {
+                    if (there, first) != (season, number) {
+                        for at in since.drain(..) {
+                            let note = "Check: the library has the episodes around it, but they \
+                                        leave no number for this one";
+                            self.done
+                                .insert(at, Suggestion::new(Choice::Undecided(None), note));
+                        }
+                    }
+                    since.clear();
+                    season = there;
+                } else {
+                    since.push(at);
+                }
+                number = last + 1;
+                let choice = Choice::Episode {
+                    season,
+                    first,
+                    last,
+                };
+                let mut suggestion = Suggestion {
+                    choice: choice.clone(),
+                    notes: Vec::new(),
+                    minor: false,
+                };
+                let has_number = destination(library, None, &choice, "mkv")
+                    .is_some_and(|path| library.has(&path));
+                if there.is_some() {
+                } else if anchor.is_none() && name.season.is_none() && unclear {
+                    suggestion.choice = Choice::Undecided(None);
+                    suggestion.notes.push(
+                        "Check: the disc's name doesn't say which season this is, as in S02 Disc 01"
+                            .to_owned(),
+                    );
+                } else if has_number && name.format != Some(Format::Dvd) {
+                    // DVDs can't be compared with the library, so there it's no surprise.
+                    suggestion.choice = Choice::Undecided(Some(Box::new(choice)));
+                    suggestion.notes.push(
+                        "Check: the library has an episode with this number, but it looks different"
+                            .to_owned(),
+                    );
+                }
+                if there.is_none() && title.seconds * 10 >= typical * 17 {
+                    suggestion.notes.push(
+                        "Check: twice the usual length, so it may be two episodes".to_owned(),
+                    );
+                }
+                self.done.insert(at, suggestion);
             }
-            if title.seconds * 10 >= typical * 17 {
-                suggestion
-                    .notes
-                    .push("Check: twice the usual length, so it may be two episodes".to_owned());
-            }
-            self.done.insert(at, suggestion);
+            counters.insert(season, number);
         }
     }
 
@@ -745,21 +822,16 @@ impl<'a> Work<'a> {
     }
 }
 
-/// Suggests what every title is. `next_episode` gives the first free number in a season.
-pub fn suggest(
-    discs: &[Disc],
-    library: Library,
-    listed: &[Extra],
-    next_episode: &dyn Fn(u32) -> u32,
-) -> Suggestions {
+/// Suggests what every title is. `known` are the ones that were recognized in the library.
+pub fn suggest(discs: &[Disc], shelf: &Shelf, known: &Known, listed: &[Extra]) -> Suggestions {
     let mut work = Work {
         discs,
         done: BTreeMap::new(),
     };
     work.repeats();
-    match library {
+    match shelf.library {
         Library::Movies => work.films(listed),
-        Library::Shows => work.episodes(next_episode, listed),
+        Library::Shows => work.episodes(shelf, known, listed),
     }
     work.copies(listed);
     let unmatched = work.extras(listed);
@@ -813,9 +885,22 @@ mod tests {
         }
     }
 
+    fn episode(name: &str) -> String {
+        let season = &name[1..3];
+        format!("Show (2009) [tmdbid-9]/Season {season}/Show (2009) [tmdbid-9] {name}.mkv")
+    }
+
+    fn shelf(library: Library, episodes: &[&str]) -> Shelf {
+        Shelf {
+            library,
+            folder: "Show (2009) [tmdbid-9]".to_owned(),
+            files: episodes.iter().map(|name| episode(name)).collect(),
+        }
+    }
+
     /// `disc number, title: choice` for everything that isn't minor.
     fn outline(discs: &[Disc], library: Library, listed: &[Extra]) -> Vec<String> {
-        let suggestions = suggest(discs, library, listed, &|_| 1);
+        let suggestions = suggest(discs, &shelf(library, &[]), &Known::new(), listed);
         let mut lines = Vec::new();
         for (d, (disc, list)) in discs.iter().zip(&suggestions.titles).enumerate() {
             assert_eq!(disc.titles.len(), list.len(), "every title gets a line");
@@ -888,7 +973,7 @@ mod tests {
             outline(&discs, Library::Movies, &[]),
             ["1 00200.mpls: film"]
         );
-        let suggestions = suggest(&discs, Library::Movies, &[], &|_| 1);
+        let suggestions = suggest(&discs, &shelf(Library::Movies, &[]), &Known::new(), &[]);
         assert_eq!(suggestions.titles[0][0].notes.len(), 1, "no false alarm");
         assert_eq!(
             plays_by_default(&discs[0].titles[0], &discs[0].titles),
@@ -992,8 +1077,8 @@ mod tests {
             "Show (2009) S02 Disc 03 [BD]",
             vec![title("00601.mpls", "42:21", 7_500, &[1])],
         )];
-        let next = |season| if season == 2 { 9 } else { 1 };
-        let suggestions = suggest(&discs, Library::Shows, &[], &next);
+        let shelf = shelf(Library::Shows, &["S02E08"]);
+        let suggestions = suggest(&discs, &shelf, &Known::new(), &[]);
         assert_eq!(suggestions.titles[0][0].choice.to_string(), "S02E09");
     }
 
@@ -1071,7 +1156,7 @@ mod tests {
     }
 
     fn choices(discs: &[Disc], library: Library, listed: &[Extra]) -> Vec<String> {
-        suggest(discs, library, listed, &|_| 1)
+        suggest(discs, &shelf(library, &[]), &Known::new(), listed)
             .titles
             .iter()
             .flatten()
@@ -1106,6 +1191,70 @@ mod tests {
             ["film", "featurettes/Long Version"]
         );
         assert_eq!(choices(&film, Library::Movies, &[]), ["?", "? film"]);
+    }
+
+    /// Suggestions for a disc of four, of which the library has some and recognizes some.
+    fn next_to_known(has: &[&str], known: &[(&str, &str)]) -> Vec<String> {
+        let folder = "Show (2009) Disc 03 [BD]";
+        let titles = (1..=4)
+            .map(|n| title(&format!("0000{n}.mpls"), "22:57", 5_000, &[n]))
+            .collect();
+        let known = known
+            .iter()
+            .map(|(key, name)| {
+                let at = (folder.to_owned(), format!("{key}.mpls"));
+                (at, Some(episode(name)))
+            })
+            .collect();
+        let shelf = shelf(Library::Shows, has);
+        let suggestions = suggest(&[disc(folder, titles)], &shelf, &known, &[]);
+        let suggestions = suggestions.titles.iter().flatten();
+        suggestions.map(|s| s.choice.to_string()).collect()
+    }
+
+    #[test]
+    fn known_episodes_say_where_the_others_belong() {
+        // Missing ones get the number that's left for them, not the next free one.
+        assert_eq!(
+            next_to_known(
+                &["S01E18", "S01E20"],
+                &[("00002", "S01E18"), ("00004", "S01E20")]
+            ),
+            ["S01E17", "S01E18", "S01E19", "S01E20"]
+        );
+        // After the last known one they go on.
+        assert_eq!(
+            next_to_known(&["S02E05"], &[("00001", "S02E05")]),
+            ["S02E05", "S02E06", "S02E07", "S02E08"]
+        );
+        // The library has that number, but it wasn't recognized.
+        assert_eq!(
+            next_to_known(
+                &["S01E17", "S01E18", "S01E19", "S01E20"],
+                &[
+                    ("00001", "S01E17"),
+                    ("00002", "S01E18"),
+                    ("00004", "S01E20")
+                ]
+            ),
+            ["S01E17", "S01E18", "? S01E19", "S01E20"]
+        );
+        // No room for it, whether between two others or before the first.
+        assert_eq!(
+            next_to_known(
+                &["S01E07", "S01E08"],
+                &[("00001", "S01E07"), ("00003", "S01E08")]
+            ),
+            ["S01E07", "?", "S01E08", "S01E09"]
+        );
+        assert_eq!(
+            next_to_known(&["S01E01"], &[("00003", "S01E01")]),
+            ["?", "?", "S01E01", "S01E02"]
+        );
+        assert_eq!(
+            next_to_known(&["S01E02"], &[("00003", "S01E02")]),
+            ["?", "?", "S01E02", "S01E03"]
+        );
     }
 
     #[test]
