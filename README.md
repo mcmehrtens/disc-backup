@@ -35,8 +35,8 @@ cargo install --locked --path ~/Developer/disc-backup --root ~/.local
 3. Copy the extras list from the disc's page on dvdcompare.net and press Enter, or type `s` to do without.
 4. Your editor opens a draft with a line per title on the discs. Settle every `?`, then save and close.
 5. Check the plan it prints, and press Enter. It rips the extras or episodes, builds and checks an ISO of
-   every disc, sends it all to the NAS, asks for your NAS password once to set the permissions, and adds
-   the title to the library.
+   every disc, sends it all to the NAS, sets the permissions there, and adds the title to the library.
+   It asks nothing after that, so you can leave it running.
 
 The discs decide what exists; the list only suggests names. A name is filled in only if one title and one
 listed extra fit each other within 2 seconds. Anything else is a `?` with a note. The film plays straight
@@ -113,7 +113,7 @@ The tests are in three layers:
 |---|---|
 | `src/` | Each rule on its own |
 | `tests/cases/` | The names given to everything on real discs, and the exact paths in the library |
-| `tests/end_to_end.rs`, `tests/nas_scripts.rs` | The whole program and the NAS scripts, with a local folder as the NAS and stand-ins (`tests/fakes/`) for MakeMKV, ssh and sudo. Includes damaged uploads, failed rips and wrong passwords |
+| `tests/end_to_end.rs`, `tests/nas_scripts.rs` | The whole program and the NAS scripts, with a local folder as the NAS and stand-ins (`tests/fakes/`) for MakeMKV and ssh. Includes damaged uploads, failed rips and lost connections |
 
 CI runs them on Linux and on a Mac. Only the Mac can mount the ISOs that the end-to-end tests build.
 

@@ -181,8 +181,7 @@ impl Nas {
         })
     }
 
-    /// Gives new files the owner and permissions of the folder they're in. Asks for the NAS
-    /// password once, however many there are.
+    /// Gives new files the permissions of the folder they're in.
     pub fn fix_permissions(&self, tools: &Tools, groups: &[(String, Vec<String>)]) -> Result<()> {
         let mut command = Command::new(&tools.nas_fix_perms);
         command.arg(&self.host);
