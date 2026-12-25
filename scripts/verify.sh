@@ -56,4 +56,11 @@ else
     uvx --quiet "zizmor@$ZIZMOR_VERSION" --offline .github/workflows
 fi
 
+# With the image that the renovate workflow runs, so with the version that will read it. Not
+# --strict: that also fails when Renovate would just write an option differently, and so
+# could block the update of Renovate itself.
+step "renovate.json is valid"
+renovate_image=$(sed -n 's/^ *renovate-image: //p' .github/workflows/renovate.yaml)
+run_in --entrypoint renovate-config-validator "${renovate_image:?not found in renovate.yaml}"
+
 printf '\nAll checks passed.\n'
