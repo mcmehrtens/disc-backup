@@ -1,0 +1,64 @@
+# The same extras in different quality on two discs.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Edge of Tomorrow (2014) [tmdbid-137113]
+
+[disc Edge of Tomorrow (2014) [UHD]]
+00001.mpls           | 1:53:27 |  85776703488 |  13 | 18 | film
+00009.mpls           |    5:41 |    223782912 |  34 | 8 | ? skip
+00010.mpls           |    0:31 |     19261440 |   3 | 9 | skip
+00011.mpls           |    0:51 |     30087168 |   5 | 10 | skip
+00032.mpls           |    0:30 |       565248 |   2 | 29 | skip
+00000.m2ts           |    0:15 |     70361088 |   0 | 0 | skip
+00006.m2ts           |    0:17 |      7716864 |   0 | 6 | skip
+00007.m2ts           |    0:23 |     19968000 |   0 | 7 | skip
+00026.m2ts           |    0:10 |      2758656 |   0 | 26 | skip
+00052.m2ts           |    0:10 |       190464 |   0 | 52 | skip
+00059.m2ts           |    2:01 |    672958464 |   0 | 59 | trailers/The Hobbit - The Battle of the Five Armies
+00068.m2ts           |    0:10 |       190464 |   0 | 68 | skip
+00074.m2ts           |    0:10 |       202752 |   0 | 74 | skip
+
+[disc Edge of Tomorrow (2014) [BD]]
+00053.mpls           |    0:50 |     53932032 |   5 | 16 | skip
+00054.mpls           |    0:29 |     35948544 |   3 | 17 | skip
+00055.mpls           |    5:40 |    178225152 |  34 | 18 | skip
+00100.mpls           | 1:53:29 |  29613508608 |  13 | 42 | skip
+00205.mpls           |   42:37 |   5109454848 |   5 | 59 | featurettes/On the Edge with Doug Liman
+00206.mpls           |    7:38 |    894388224 |   7 | 60,61,62,63,64,65,66 | deleted scenes/Deleted Scenes
+00002.m2ts           |    0:12 |      3594240 |   0 | 2 | skip
+00003.m2ts           |    0:19 |      9879552 |   0 | 3 | skip
+00004.m2ts           |    0:11 |     14383104 |   0 | 4 | skip
+00010.m2ts           |    2:00 |    155222016 |   0 | 10 | skip
+00015.m2ts           |    0:23 |     29712384 |   0 | 15 | skip
+00034.m2ts           |    2:38 |    211900416 |   0 | 34 | trailers/Mad Max - Fury Road
+00055.m2ts           |    2:34 |    673277952 |   0 | 55 | featurettes/Operation Downfall - Adrenaline Cut
+00056.m2ts           |    8:59 |   1075027968 |   0 | 56 | featurettes/Storming the Beach
+00057.m2ts           |    8:25 |   1006909440 |   0 | 57 | featurettes/Weapons of the Future
+00058.m2ts           |    5:38 |    672454656 |   0 | 58 | featurettes/Creatures Not of This World
+
+[extras list]
+Featurettes:
+- "On the Edge with Doug Liman" (42:37)
+- "Operation Downfall - Adrenaline Cut" (2:34)
+- "Storming the Beach" (8:59)
+- "Weapons of the Future" (8:25)
+- "Creatures Not of This World" (5:38)
+Deleted Scenes:
+- "Deleted Scenes" (7:38)
+Trailers:
+- "The Hobbit - The Battle of the Five Armies" (2:00)
+- "Mad Max - Fury Road" (2:38)
+
+[library]
+Edge of Tomorrow (2014) [tmdbid-137113]/Edge of Tomorrow (2014) [tmdbid-137113].iso -> Edge of Tomorrow (2014) [UHD].iso
+Edge of Tomorrow (2014) [tmdbid-137113]/trailers/The Hobbit - The Battle of the Five Armies.mkv
+Edge of Tomorrow (2014) [tmdbid-137113]/featurettes/On the Edge with Doug Liman.mkv
+Edge of Tomorrow (2014) [tmdbid-137113]/deleted scenes/Deleted Scenes.mkv
+Edge of Tomorrow (2014) [tmdbid-137113]/trailers/Mad Max - Fury Road.mkv
+Edge of Tomorrow (2014) [tmdbid-137113]/featurettes/Operation Downfall - Adrenaline Cut.mkv
+Edge of Tomorrow (2014) [tmdbid-137113]/featurettes/Storming the Beach.mkv
+Edge of Tomorrow (2014) [tmdbid-137113]/featurettes/Weapons of the Future.mkv
+Edge of Tomorrow (2014) [tmdbid-137113]/featurettes/Creatures Not of This World.mkv

@@ -33,10 +33,11 @@ pub fn run(options: &Options) -> Result<()> {
             .context("that isn't a backup folder")?
             .to_string_lossy()
             .into_owned();
-        let parsed = DiscName::parse(&name)
-            .with_context(|| format!("\"{name}\" isn't named like \"Some Film (2024) [UHD]\""))?;
         let format = check_backup(&folder).with_context(|| format!("can't use {name}"))?;
-        parsed.check_format(format)?;
+        // Bonus discs of a box set have no year, so any name will do here.
+        if let Some(parsed) = DiscName::parse(&name) {
+            parsed.check_format(format)?;
+        }
         backups.push(Backup {
             iso: iso_name(&name, format),
             folder,

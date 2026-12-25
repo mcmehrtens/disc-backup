@@ -1,0 +1,190 @@
+# A trailer and a screen test of the same length, on different discs.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Starship Troopers (1997) [tmdbid-563]
+
+[disc Starship Troopers (1997) [UHD]]
+00001.mpls           | 2:09:28 |  85304524800 |  16 | 1 | film
+00095.mpls           |    2:47 |    320827392 |   2 | 99,720 | ? skip
+00102.mpls           |    3:36 |      7698432 |  22 | 102 | skip
+00604.mpls           |    0:16 |     10309632 |   2 | 604 | skip
+00605.mpls           |    0:10 |      7348224 |   2 | 605 | skip
+00618.mpls           |    0:10 |      7348224 |   2 | 618 | skip
+00619.mpls           |    0:16 |     10309632 |   2 | 619 | skip
+00663.mpls           |    0:12 |      3803136 |   2 | 663 | skip
+00680.mpls           |    0:12 |      3563520 |   2 | 680 | skip
+00687.mpls           |    0:12 |      2869248 |   2 | 687 | skip
+00848.mpls           |   21:09 |   3060596736 |   3 | 721 | featurettes/25th Anniversary Virtual Reunion
+00001.m2ts           | 2:09:28 |  85304524800 |   0 | 1 | skip
+00080.m2ts           |    0:10 |       374784 |   0 | 80 | skip
+00081.m2ts           |    0:10 |       374784 |   0 | 81 | skip
+00082.m2ts           |    0:10 |       374784 |   0 | 82 | skip
+00099.m2ts           |    1:23 |    160413696 |   0 | 99 | skip
+00100.m2ts           |    0:14 |     51763200 |   0 | 100 | skip
+00116.m2ts           |    0:11 |     10696704 |   0 | 116 | skip
+00208.m2ts           |    0:11 |      9369600 |   0 | 208 | skip
+00604.m2ts           |    0:16 |     10309632 |   0 | 604 | skip
+00605.m2ts           |    0:10 |      7348224 |   0 | 605 | skip
+00618.m2ts           |    0:10 |      7348224 |   0 | 618 | skip
+00619.m2ts           |    0:16 |     10309632 |   0 | 619 | skip
+00663.m2ts           |    0:12 |      3803136 |   0 | 663 | skip
+00680.m2ts           |    0:12 |      3563520 |   0 | 680 | skip
+00687.m2ts           |    0:12 |      2869248 |   0 | 687 | skip
+00701.m2ts           |    0:11 |     10616832 |   0 | 701 | skip
+00702.m2ts           |    0:11 |     13012992 |   0 | 702 | skip
+00703.m2ts           |    0:11 |     10622976 |   0 | 703 | skip
+00704.m2ts           |    0:11 |     10444800 |   0 | 704 | skip
+00705.m2ts           |    0:11 |      9879552 |   0 | 705 | skip
+00706.m2ts           |    0:11 |     10954752 |   0 | 706 | skip
+00707.m2ts           |    0:11 |      9781248 |   0 | 707 | skip
+00708.m2ts           |    0:11 |      9996288 |   0 | 708 | skip
+00712.m2ts           |    0:10 |       374784 |   0 | 712 | skip
+00720.m2ts           |    1:23 |    160413696 |   0 | 720 | skip
+00722.m2ts           |    1:53 |    278218752 |   0 | 722 | ? trailers/Theatrical Trailer
+
+[disc Starship Troopers (1997) [BD]]
+00000.mpls           | 2:09:27 |  35199627264 |  16 | 0 | skip
+00035.mpls           |    4:06 |    202168320 |   1 | 24,34 | ? skip
+00038.mpls           |   17:06 |    843853824 |   5 | 4,5,6,7,8 | featurettes/Know Your Foe
+00039.mpls           |   29:07 |   1435797504 |  17 | 10,11,12,13,14,15,16,17,18 | featurettes/FX Comparisons
+00040.mpls           |   11:13 |    553494528 |   3 | 19,20,21 | featurettes/Storyboard Comparisons
+00041.mpls           |    1:08 |     54325248 |   1 | 373,28,373 | ? skip
+00042.mpls           |   12:39 |    623794176 |   3 | 23,9,33 | featurettes/Featurettes
+00043.mpls           |    7:35 |    373948416 |   2 | 24,34,25 | featurettes/Scene Deconstructions
+00044.mpls           |    1:00 |    118216704 |   4 | 258 | ? skip
+00053.mpls           |   31:57 |   1575143424 |   2 | 3 | featurettes/Death From Above
+00660.mpls           |    0:30 |     71675904 |   2 | 364 | skip
+00810.mpls           |    0:57 |    136673280 |   2 | 351,352 | skip
+00811.mpls           |    1:00 |    143314944 |   3 | 357,355 | ? skip
+00812.mpls           |    0:50 |    119390208 |   3 | 354,355 | skip
+00813.mpls           |    0:40 |     95508480 |   3 | 356,355 | skip
+00814.mpls           |    0:40 |     95520768 |   2 | 358,355 | skip
+00820.mpls           |    0:59 |    140765184 |   2 | 366,367 | skip
+00821.mpls           |    0:40 |     95662080 |   3 | 369,372 | skip
+00822.mpls           |    0:50 |    119451648 |   3 | 370,372 | skip
+00823.mpls           |    0:50 |    119463936 |   3 | 368,372 | skip
+00824.mpls           |    0:40 |     95557632 |   3 | 371,372 | skip
+00830.mpls           |    0:51 |    122486784 |   2 | 359,360 | skip
+00831.mpls           |    0:40 |     95496192 |   3 | 361,365 | skip
+00832.mpls           |    0:50 |    119408640 |   3 | 362,365 | skip
+00833.mpls           |    0:50 |    119408640 |   3 | 363,365 | skip
+00834.mpls           |    1:10 |    169101312 |   4 | 374,364,365 | ? skip
+00000.m2ts           | 2:09:27 |  35199627264 |   0 | 0 | skip
+00004.m2ts           |    5:13 |    257703936 |   0 | 4 | skip
+00005.m2ts           |    2:17 |    112601088 |   0 | 5 | skip
+00006.m2ts           |    2:30 |    123672576 |   0 | 6 | skip
+00007.m2ts           |    1:03 |     52463616 |   0 | 7 | ? skip
+00008.m2ts           |    6:01 |    297412608 |   0 | 8 | skip
+00009.m2ts           |    3:26 |    169869312 |   0 | 9 | skip
+00010.m2ts           |    1:04 |     53059584 |   0 | 10 | ? skip
+00011.m2ts           |    0:13 |     10979328 |   0 | 11 | skip
+00012.m2ts           |    1:18 |     64315392 |   0 | 12 | skip
+00013.m2ts           |    1:30 |     74090496 |   0 | 13 | skip
+00014.m2ts           |    8:36 |    424366080 |   0 | 14 | skip
+00015.m2ts           |    1:09 |     57489408 |   0 | 15 | ? skip
+00016.m2ts           |    7:04 |    348702720 |   0 | 16 | skip
+00017.m2ts           |    2:55 |    144199680 |   0 | 17 | skip
+00018.m2ts           |    5:14 |    258594816 |   0 | 18 | skip
+00019.m2ts           |    1:51 |     91269120 |   0 | 19 | ? skip
+00020.m2ts           |    6:51 |    338018304 |   0 | 20 | skip
+00021.m2ts           |    2:31 |    124207104 |   0 | 21 | skip
+00022.m2ts           |    4:30 |    221601792 |   0 | 22 | extras/Unlisted Bonus Scene
+00023.m2ts           |    7:58 |    393658368 |   0 | 23 | skip
+00024.m2ts           |    1:39 |     81340416 |   0 | 24 | skip
+00025.m2ts           |    3:29 |    171780096 |   0 | 25 | skip
+00026.m2ts           |    1:05 |     53710848 |   0 | 26 | ? deleted scenes/Deleted Scene - High School Lawn
+00027.m2ts           |    0:47 |     38596608 |   0 | 27 | deleted scenes/Deleted Scene - Transporter
+00028.m2ts           |    1:05 |     54104064 |   0 | 28 | ? deleted scenes/Deleted Scene - Zander Consoles Carmen
+00029.m2ts           |    1:11 |     58509312 |   0 | 29 | ? deleted scenes/Deleted Scene - Carmens Cabin
+00030.m2ts           |    3:54 |    192344064 |   0 | 30 | deleted scenes/Deleted Scene - Last Kiss
+00031.m2ts           |    1:49 |     89966592 |   0 | 31 | ? extras/Screen Test - Johnny and Carmen 1
+00032.m2ts           |    1:53 |     93407232 |   0 | 32 | ? extras/Screen Test - Johnny and Carmen 2
+00033.m2ts           |    1:13 |     60266496 |   0 | 33 | ? skip
+00034.m2ts           |    2:26 |    120827904 |   0 | 34 | skip
+00036.m2ts           |    0:14 |     25165824 |   0 | 36 | skip
+00259.m2ts           |    1:00 |    145453056 |   0 | 259 | ? skip
+00260.m2ts           |    2:37 |    370937856 |   0 | 260 | trailers/Bonus Trailer - Blu-ray Disc Is High Definition
+00261.m2ts           |    2:02 |    288061440 |   0 | 261 | trailers/Bonus Trailer - Starship Troopers 3 - Marauder
+00262.m2ts           |    1:07 |    159983616 |   0 | 262 | ? trailers/Bonus Trailer - Men In Black
+00263.m2ts           |    2:11 |    293246976 |   0 | 263 | trailers/Bonus Trailer - CJ7
+00264.m2ts           |    1:35 |    213301248 |   0 | 264 | trailers/Bonus Trailer - Close Encounters of the Third Kind - 30th Anniversary Ultimate Edition
+00349.m2ts           |    1:10 |    165672960 |   0 | 349 | ? skip
+00350.m2ts           |    0:30 |     71663616 |   0 | 350 | skip
+00351.m2ts           |    0:27 |     64991232 |   0 | 351 | skip
+00352.m2ts           |    0:30 |     71682048 |   0 | 352 | skip
+00354.m2ts           |    0:20 |     47757312 |   0 | 354 | skip
+00355.m2ts           |    0:30 |     71632896 |   0 | 355 | skip
+00356.m2ts           |    0:10 |     23875584 |   0 | 356 | skip
+00357.m2ts           |    0:30 |     71682048 |   0 | 357 | skip
+00358.m2ts           |    0:10 |     23887872 |   0 | 358 | skip
+00359.m2ts           |    0:21 |     50829312 |   0 | 359 | skip
+00360.m2ts           |    0:30 |     71657472 |   0 | 360 | skip
+00361.m2ts           |    0:10 |     23857152 |   0 | 361 | skip
+00362.m2ts           |    0:20 |     47769600 |   0 | 362 | skip
+00363.m2ts           |    0:20 |     47769600 |   0 | 363 | skip
+00365.m2ts           |    0:30 |     71639040 |   0 | 365 | skip
+00366.m2ts           |    0:28 |     69175296 |   0 | 366 | skip
+00367.m2ts           |    0:30 |     71589888 |   0 | 367 | skip
+00368.m2ts           |    0:20 |     47794176 |   0 | 368 | skip
+00369.m2ts           |    0:10 |     23992320 |   0 | 369 | skip
+00370.m2ts           |    0:20 |     47781888 |   0 | 370 | skip
+00371.m2ts           |    0:10 |     23887872 |   0 | 371 | skip
+00372.m2ts           |    0:30 |     71669760 |   0 | 372 | skip
+00374.m2ts           |    0:10 |     25786368 |   0 | 374 | skip
+00375.m2ts           |    0:10 |      1050624 |   0 | 375 | skip
+00376.m2ts           |    0:10 |      1050624 |   0 | 376 | skip
+00377.m2ts           |    0:10 |      1050624 |   0 | 377 | skip
+
+[extras list]
+Featurettes:
+- "25th Anniversary Virtual Reunion" (21:09)
+- "Know Your Foe" (17:06)
+- "FX Comparisons" (29:07)
+- "Storyboard Comparisons" (11:13)
+- "Featurettes" (12:39)
+- "Scene Deconstructions" (7:35)
+- "Death From Above" (31:57)
+Trailers:
+- "Theatrical Trailer" (1:53)
+- "Bonus Trailer - Blu-ray Disc Is High Definition" (2:37)
+- "Bonus Trailer - Starship Troopers 3 - Marauder" (2:02)
+- "Bonus Trailer - Men In Black" (1:07)
+- "Bonus Trailer - CJ7" (2:11)
+- "Bonus Trailer - Close Encounters of the Third Kind - 30th Anniversary Ultimate Edition" (1:35)
+Extras:
+- "Unlisted Bonus Scene" (4:30)
+- "Screen Test - Johnny and Carmen 1" (1:49)
+- "Screen Test - Johnny and Carmen 2" (1:53)
+Deleted Scenes:
+- "Deleted Scene - High School Lawn" (1:05)
+- "Deleted Scene - Transporter" (0:47)
+- "Deleted Scene - Zander Consoles Carmen" (1:05)
+- "Deleted Scene - Carmens Cabin" (1:11)
+- "Deleted Scene - Last Kiss" (3:54)
+
+[library]
+Starship Troopers (1997) [tmdbid-563]/Starship Troopers (1997) [tmdbid-563].iso -> Starship Troopers (1997) [UHD].iso
+Starship Troopers (1997) [tmdbid-563]/featurettes/25th Anniversary Virtual Reunion.mkv
+Starship Troopers (1997) [tmdbid-563]/trailers/Theatrical Trailer.mkv
+Starship Troopers (1997) [tmdbid-563]/featurettes/Know Your Foe.mkv
+Starship Troopers (1997) [tmdbid-563]/featurettes/FX Comparisons.mkv
+Starship Troopers (1997) [tmdbid-563]/featurettes/Storyboard Comparisons.mkv
+Starship Troopers (1997) [tmdbid-563]/featurettes/Featurettes.mkv
+Starship Troopers (1997) [tmdbid-563]/featurettes/Scene Deconstructions.mkv
+Starship Troopers (1997) [tmdbid-563]/featurettes/Death From Above.mkv
+Starship Troopers (1997) [tmdbid-563]/extras/Unlisted Bonus Scene.mkv
+Starship Troopers (1997) [tmdbid-563]/deleted scenes/Deleted Scene - High School Lawn.mkv
+Starship Troopers (1997) [tmdbid-563]/deleted scenes/Deleted Scene - Transporter.mkv
+Starship Troopers (1997) [tmdbid-563]/deleted scenes/Deleted Scene - Zander Consoles Carmen.mkv
+Starship Troopers (1997) [tmdbid-563]/deleted scenes/Deleted Scene - Carmens Cabin.mkv
+Starship Troopers (1997) [tmdbid-563]/deleted scenes/Deleted Scene - Last Kiss.mkv
+Starship Troopers (1997) [tmdbid-563]/extras/Screen Test - Johnny and Carmen 1.mkv
+Starship Troopers (1997) [tmdbid-563]/extras/Screen Test - Johnny and Carmen 2.mkv
+Starship Troopers (1997) [tmdbid-563]/trailers/Bonus Trailer - Blu-ray Disc Is High Definition.mkv
+Starship Troopers (1997) [tmdbid-563]/trailers/Bonus Trailer - Starship Troopers 3 - Marauder.mkv
+Starship Troopers (1997) [tmdbid-563]/trailers/Bonus Trailer - Men In Black.mkv
+Starship Troopers (1997) [tmdbid-563]/trailers/Bonus Trailer - CJ7.mkv
+Starship Troopers (1997) [tmdbid-563]/trailers/Bonus Trailer - Close Encounters of the Third Kind - 30th Anniversary Ultimate Edition.mkv

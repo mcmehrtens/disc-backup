@@ -112,6 +112,10 @@ fn clip_set(title: &Title) -> BTreeSet<u32> {
     title.clips.iter().copied().collect()
 }
 
+fn is_still(title: &Title) -> bool {
+    title.bytes < u64::from(title.seconds) * STILL_BYTES
+}
+
 /// Whether two titles show the same thing. One may have a logo of a split second added.
 fn same_video(a: &Title, b: &Title) -> bool {
     let (a_clips, b_clips) = (clip_set(a), clip_set(b));
@@ -513,6 +517,17 @@ impl<'a> Work<'a> {
             if title.seconds < SHORT_SECONDS {
                 continue;
             }
+            let alike = |other: &Title| title.seconds.abs_diff(other.seconds) <= 1;
+            // With two listed extras of this length, an earlier disc that has only one title like
+            // it can't have both, so this may be the other one.
+            let fits = listed
+                .iter()
+                .filter(|extra| extra.seconds.abs_diff(title.seconds) <= CLOSE_SECONDS)
+                .count();
+            let has_all = |disc: usize| {
+                let titles = self.discs[disc].titles.iter();
+                titles.filter(|other| alike(other)).count() >= fits
+            };
             let copy = self.all().find(|&(earlier, other)| {
                 earlier.0 < at.0
                     && !used.contains(&earlier)
@@ -521,7 +536,10 @@ impl<'a> Work<'a> {
                         .name
                         .is_sibling_of(&self.discs[earlier.0].name)
                     {
-                        title.seconds.abs_diff(other.seconds) <= 1
+                        let same_size = title.bytes.abs_diff(other.bytes) <= title.bytes / 100
+                            && stands_out(at.0, title)
+                            && stands_out(earlier.0, other);
+                        alike(other) && !is_still(other) && (same_size || has_all(earlier.0))
                     } else {
                         title.seconds.abs_diff(other.seconds) <= 1
                             && (title.bytes.abs_diff(other.bytes) <= title.bytes / 1000
@@ -642,7 +660,7 @@ impl<'a> Work<'a> {
         if title.seconds < SHORT_SECONDS {
             return Suggestion::minor("Under a minute, and not on the list");
         }
-        if *found == Match::None && title.bytes < u64::from(title.seconds) * STILL_BYTES {
+        if *found == Match::None && is_still(title) {
             return Suggestion::minor("A still picture, going by its size");
         }
         let pieces: Vec<_> = titles
@@ -1177,5 +1195,36 @@ mod tests {
             ),
         ];
         assert_eq!(choices(&show, Library::Shows, &[]), ["?", "?", "?"]);
+    }
+
+    #[test]
+    fn only_a_real_copy_is_left_out() {
+        // As on Starship Troopers and Spider-Man: Far From Home.
+        let film = [
+            disc(
+                "Film (2000) [UHD]",
+                vec![
+                    title("00800.mpls", "2:00:00", 60_000, &[1]),
+                    title("00722.m2ts", "1:53", 278, &[722]),
+                    title("00102.mpls", "3:36", 7, &[102]),
+                ],
+            ),
+            disc(
+                "Film (2000) [BD]",
+                vec![
+                    title("00032.m2ts", "1:53", 93, &[32]),
+                    title("00357.m2ts", "3:35", 518, &[357]),
+                ],
+            ),
+        ];
+        let listed = [
+            extra("Trailer", "1:53"),
+            extra("Screen Test", "1:53"),
+            extra("Thank You", "3:35"),
+        ];
+        let choices = choices(&film, Library::Movies, &listed);
+        assert!(choices[1].starts_with('?'), "{choices:?}");
+        assert!(choices[3].starts_with('?'), "{choices:?}");
+        assert_ne!(choices[4], "skip");
     }
 }

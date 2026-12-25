@@ -72,7 +72,14 @@ impl Kind {
             Some(Self::Extras)
         } else if has(&["additional scene"]) {
             Some(Self::Scenes)
-        } else if has(&["deleted", "extended scene", "alternate"]) {
+        } else if has(&[
+            "deleted",
+            "extended scene",
+            "alternate scene",
+            "alternate ending",
+            "alternate opening",
+            "alternate take",
+        ]) {
             Some(Self::DeletedScenes)
         } else if has(&["interview"]) {
             Some(Self::Interviews)

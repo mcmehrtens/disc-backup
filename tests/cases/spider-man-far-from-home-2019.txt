@@ -1,0 +1,156 @@
+# A still picture as long as an extra on the other disc.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Spider-Man Far From Home (2019) [tmdbid-429617]
+
+[disc Spider-Man Far From Home (2019) [UHD]]
+00001.mpls           | 2:09:23 |  74014832640 |  16 | 1 | film
+00102.mpls           |    3:36 |      7698432 |  22 | 102 | ? skip
+00604.mpls           |    0:16 |     10309632 |   2 | 604 | skip
+00605.mpls           |    0:10 |      7348224 |   2 | 605 | skip
+00618.mpls           |    0:10 |      7348224 |   2 | 618 | skip
+00619.mpls           |    0:16 |     10309632 |   2 | 619 | skip
+00663.mpls           |    0:12 |      3803136 |   2 | 663 | skip
+00680.mpls           |    0:12 |      3563520 |   2 | 680 | skip
+00687.mpls           |    0:12 |      2869248 |   2 | 687 | skip
+00702.mpls           |    0:12 |      8472576 |   1 | 647,683 | skip
+00703.mpls           |    0:19 |     11163648 |   1 | 647,683,698 | skip
+00704.mpls           |    0:12 |      8257536 |   1 | 647,698 | skip
+00705.mpls           |    0:19 |     10033152 |   1 | 647,683,699 | skip
+00706.mpls           |    0:12 |      7127040 |   1 | 647,699 | skip
+00707.mpls           |    0:19 |      9621504 |   1 | 647,683,700 | skip
+00708.mpls           |    0:12 |      6715392 |   1 | 647,700 | skip
+00001.m2ts           | 2:09:23 |  74014832640 |   0 | 1 | skip
+00080.m2ts           |    0:16 |      1075200 |   0 | 80 | skip
+00081.m2ts           |    0:23 |      1615872 |   0 | 81 | skip
+00082.m2ts           |    0:10 |       374784 |   0 | 82 | skip
+00099.m2ts           |    1:45 |     96976896 |   0 | 99 | ? skip
+00100.m2ts           |    0:14 |     51763200 |   0 | 100 | skip
+00116.m2ts           |    0:11 |     10622976 |   0 | 116 | skip
+00208.m2ts           |    0:11 |      9781248 |   0 | 208 | skip
+00604.m2ts           |    0:16 |     10309632 |   0 | 604 | skip
+00605.m2ts           |    0:10 |      7348224 |   0 | 605 | skip
+00618.m2ts           |    0:10 |      7348224 |   0 | 618 | skip
+00619.m2ts           |    0:16 |     10309632 |   0 | 619 | skip
+00663.m2ts           |    0:12 |      3803136 |   0 | 663 | skip
+00680.m2ts           |    0:12 |      3563520 |   0 | 680 | skip
+00687.m2ts           |    0:12 |      2869248 |   0 | 687 | skip
+00701.m2ts           |    0:10 |       380928 |   0 | 701 | skip
+00702.m2ts           |    2:46 |   1111019520 |   0 | 702 | ? skip
+00703.m2ts           |    2:31 |    996728832 |   0 | 703 | ? skip
+00704.m2ts           |    1:36 |    618706944 |   0 | 704 | ? skip
+
+[disc Spider-Man Far From Home (2019) [BD]]
+00001.mpls           | 2:09:23 |  31115440128 |  16 | 1 | skip
+00095.mpls           |    1:21 |    264493056 |   2 | 98,99 | ? skip
+00102.mpls           |    4:47 |    323100672 |   7 | 102 | ? skip
+00171.mpls           |    0:12 |       411648 |   2 | 171 | skip
+00213.mpls           |    0:12 |       448512 |   2 | 213 | skip
+00216.mpls           |    0:16 |       503808 |   2 | 216 | skip
+00217.mpls           |    0:10 |       454656 |   2 | 217 | skip
+00218.mpls           |    0:16 |       503808 |   2 | 218 | skip
+00219.mpls           |    0:10 |       454656 |   2 | 219 | skip
+00353.mpls           |    0:12 |       374784 |   2 | 353 | skip
+00376.mpls           |    6:07 |    881700864 |   5 | 370,371,372,374,375,376 | deleted scenes/Deleted and Alternate Scenes
+00377.mpls           |    0:40 |     96331776 |   1 | 370,376 | skip
+00378.mpls           |    1:37 |    234682368 |   1 | 371,376 | skip
+00379.mpls           |    1:13 |    175804416 |   1 | 372,376 | ? skip
+00381.mpls           |    1:10 |    169912320 |   1 | 374,376 | ? skip
+00382.mpls           |    1:41 |    243996672 |   1 | 375,376 | ? skip
+00390.mpls           |    8:20 |   1197096960 |   5 | 377,378,379,380,381,382 | extras/Select Scene Pre-Vis
+00391.mpls           |    1:30 |    215562240 |   1 | 377,382 | ? skip
+00392.mpls           |    0:40 |     96276480 |   1 | 378,382 | skip
+00393.mpls           |    4:20 |    622891008 |   1 | 379,382 | ? skip
+00394.mpls           |    0:55 |    132292608 |   1 | 380,382 | skip
+00395.mpls           |    1:10 |    169396224 |   1 | 381,382 | ? skip
+00080.m2ts           |    0:16 |       681984 |   0 | 80 | skip
+00081.m2ts           |    0:23 |      1050624 |   0 | 81 | skip
+00082.m2ts           |    0:10 |       122880 |   0 | 82 | skip
+00098.m2ts           |    0:40 |    132249600 |   0 | 98 | skip
+00099.m2ts           |    0:40 |    132243456 |   0 | 99 | skip
+00100.m2ts           |    0:14 |     53993472 |   0 | 100 | skip
+00116.m2ts           |    0:11 |     16779264 |   0 | 116 | skip
+00208.m2ts           |    0:11 |     11950080 |   0 | 208 | skip
+00337.m2ts           |    0:11 |     16711680 |   0 | 337 | skip
+00338.m2ts           |    0:11 |     16791552 |   0 | 338 | skip
+00339.m2ts           |    0:11 |     16846848 |   0 | 339 | skip
+00340.m2ts           |    0:11 |     17025024 |   0 | 340 | skip
+00341.m2ts           |    0:11 |     13019136 |   0 | 341 | skip
+00342.m2ts           |    0:11 |     13062144 |   0 | 342 | skip
+00343.m2ts           |    0:11 |     12404736 |   0 | 343 | skip
+00344.m2ts           |    0:11 |     12453888 |   0 | 344 | skip
+00355.m2ts           |    0:10 |       122880 |   0 | 355 | skip
+00356.m2ts           |    3:22 |    485541888 |   0 | 356 | shorts/Peters To-Do List - A Short Film
+00357.m2ts           |    3:35 |    518584320 |   0 | 357 | ? featurettes/Thank You Mrs. Parker
+00359.m2ts           |    6:19 |    912427008 |   0 | 359 | featurettes/The Jump Off
+00360.m2ts           |    3:42 |    535480320 |   0 | 360 | featurettes/Stepping Up
+00361.m2ts           |    4:38 |    669235200 |   0 | 361 | featurettes/Suit Up
+00362.m2ts           |    6:30 |    940130304 |   0 | 362 | featurettes/Now You See Me
+00363.m2ts           |    5:14 |    757825536 |   0 | 363 | featurettes/Far Far Far from Home
+00364.m2ts           |    3:09 |    455510016 |   0 | 364 | featurettes/It Takes Two
+00365.m2ts           |    3:29 |    504354816 |   0 | 365 | featurettes/Fury and Hill
+00366.m2ts           |    1:32 |    222345216 |   0 | 366 | ? featurettes/The Ginter-Riva Effect
+00367.m2ts           |    3:35 |    517883904 |   0 | 367 | ? extras/Gag Reel and Outtakes
+00368.m2ts           |    4:23 |    633925632 |   0 | 368 | featurettes/Stealthy Easter Eggs
+00369.m2ts           |   11:44 |   1690392576 |   0 | 369 | featurettes/The Brothers Trust
+00370.m2ts           |    0:36 |     86575104 |   0 | 370 | skip
+00371.m2ts           |    1:33 |    224925696 |   0 | 371 | ? skip
+00372.m2ts           |    1:09 |    166047744 |   0 | 372 | skip
+00374.m2ts           |    1:06 |    160155648 |   0 | 374 | skip
+00375.m2ts           |    1:37 |    234240000 |   0 | 375 | skip
+00377.m2ts           |    1:25 |    205731840 |   0 | 377 | skip
+00378.m2ts           |    0:36 |     86446080 |   0 | 378 | skip
+00379.m2ts           |    4:15 |    613060608 |   0 | 379 | skip
+00380.m2ts           |    0:51 |    122462208 |   0 | 380 | skip
+00381.m2ts           |    1:06 |    159565824 |   0 | 381 | skip
+00384.m2ts           |    2:49 |    413952000 |   0 | 384 | ? skip
+00385.m2ts           |    2:34 |    377204736 |   0 | 385 | ? skip
+00386.m2ts           |    2:31 |    370464768 |   0 | 386 | skip
+00387.m2ts           |    1:02 |    148137984 |   0 | 387 | ? skip
+00388.m2ts           |    1:02 |    151775232 |   0 | 388 | ? skip
+00389.m2ts           |    1:02 |    149250048 |   0 | 389 | ? skip
+00390.m2ts           |    4:58 |    716421120 |   0 | 390 | featurettes/Teachers Travel Tips
+
+[extras list]
+Deleted Scenes:
+- "Deleted and Alternate Scenes" (6:07)
+Extras:
+- "Select Scene Pre-Vis" (8:20)
+- "Gag Reel and Outtakes" (3:35)
+Short Films:
+- "Peters To-Do List - A Short Film" (3:22)
+Featurettes:
+- "Thank You Mrs. Parker" (3:35)
+- "The Jump Off" (6:19)
+- "Stepping Up" (3:42)
+- "Suit Up" (4:38)
+- "Now You See Me" (6:30)
+- "Far Far Far from Home" (5:14)
+- "It Takes Two" (3:09)
+- "Fury and Hill" (3:29)
+- "The Ginter-Riva Effect" (1:32)
+- "Stealthy Easter Eggs" (4:23)
+- "The Brothers Trust" (11:44)
+- "Teachers Travel Tips" (4:58)
+
+[library]
+Spider-Man Far From Home (2019) [tmdbid-429617]/Spider-Man Far From Home (2019) [tmdbid-429617].iso -> Spider-Man Far From Home (2019) [UHD].iso
+Spider-Man Far From Home (2019) [tmdbid-429617]/deleted scenes/Deleted and Alternate Scenes.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/extras/Select Scene Pre-Vis.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/shorts/Peters To-Do List - A Short Film.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Thank You Mrs. Parker.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/The Jump Off.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Stepping Up.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Suit Up.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Now You See Me.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Far Far Far from Home.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/It Takes Two.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Fury and Hill.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/The Ginter-Riva Effect.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/extras/Gag Reel and Outtakes.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Stealthy Easter Eggs.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/The Brothers Trust.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Teachers Travel Tips.mkv

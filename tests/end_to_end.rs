@@ -274,8 +274,8 @@ fn a_backup_that_is_on_the_nas_is_never_replaced() {
 #[test]
 fn backup_and_send() {
     let world = World::new();
-    fake_disc(&world, "Film (2024) [BD]", &TITLES[..2]);
-    let folder = world.path("home/Movies/backup/Film (2024) [BD]");
+    fake_disc(&world, "Box Set Special Features [BD]", &TITLES[..2]);
+    let folder = world.path("home/Movies/backup/Box Set Special Features [BD]");
     let (ok, said) = disc(&world, &["backup", folder.to_str().unwrap()], "", "");
     assert!(ok, "{said}");
     assert_eq!(world.files("nas/backup").len(), 2);

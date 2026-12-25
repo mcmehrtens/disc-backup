@@ -1,0 +1,155 @@
+# An extra with "Alternate" in its name that is no deleted scene.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Spider-Man No Way Home (2021) [tmdbid-634649]
+
+[disc Spider-Man No Way Home (2021) [UHD]]
+00001.mpls           | 2:28:09 |  77057280000 |  16 | 1 | film
+00102.mpls           |    3:36 |      7698432 |  22 | 102 | skip
+00604.mpls           |    0:16 |     10309632 |   2 | 604 | skip
+00605.mpls           |    0:10 |      7348224 |   2 | 605 | skip
+00618.mpls           |    0:10 |      7348224 |   2 | 618 | skip
+00619.mpls           |    0:16 |     10309632 |   2 | 619 | skip
+00663.mpls           |    0:12 |      3803136 |   2 | 663 | skip
+00680.mpls           |    0:12 |      3563520 |   2 | 680 | skip
+00687.mpls           |    0:12 |      2869248 |   2 | 687 | skip
+00001.m2ts           | 2:28:09 |  77057280000 |   0 | 1 | skip
+00080.m2ts           |    0:16 |      8478720 |   0 | 80 | skip
+00081.m2ts           |    0:22 |     12226560 |   0 | 81 | skip
+00082.m2ts           |    0:10 |       374784 |   0 | 82 | skip
+00099.m2ts           |    0:57 |    413251584 |   0 | 99 | skip
+00100.m2ts           |    0:14 |     51763200 |   0 | 100 | skip
+00116.m2ts           |    0:11 |     10696704 |   0 | 116 | skip
+00208.m2ts           |    0:11 |      9369600 |   0 | 208 | skip
+00604.m2ts           |    0:16 |     10309632 |   0 | 604 | skip
+00605.m2ts           |    0:10 |      7348224 |   0 | 605 | skip
+00618.m2ts           |    0:10 |      7348224 |   0 | 618 | skip
+00619.m2ts           |    0:16 |     10309632 |   0 | 619 | skip
+00663.m2ts           |    0:12 |      3803136 |   0 | 663 | skip
+00680.m2ts           |    0:12 |      3563520 |   0 | 680 | skip
+00687.m2ts           |    0:12 |      2869248 |   0 | 687 | skip
+00701.m2ts           |    0:11 |     10616832 |   0 | 701 | skip
+00702.m2ts           |    0:11 |     13012992 |   0 | 702 | skip
+00703.m2ts           |    0:11 |     10622976 |   0 | 703 | skip
+00704.m2ts           |    0:11 |     10444800 |   0 | 704 | skip
+00705.m2ts           |    0:11 |      9879552 |   0 | 705 | skip
+00706.m2ts           |    0:11 |     10954752 |   0 | 706 | skip
+00707.m2ts           |    0:11 |      9781248 |   0 | 707 | skip
+00708.m2ts           |    0:11 |      9996288 |   0 | 708 | skip
+00712.m2ts           |    0:10 |       380928 |   0 | 712 | skip
+00715.m2ts           |    2:25 |    744622080 |   0 | 715 | ? skip
+00716.m2ts           |    2:39 |    855877632 |   0 | 716 | ? skip
+00717.m2ts           |    2:37 |    806486016 |   0 | 717 | ? skip
+00718.m2ts           |    2:33 |    860153856 |   0 | 718 | ? skip
+
+[disc Spider-Man No Way Home (2021) [BD]]
+00001.mpls           | 2:28:09 |  31721828352 |  16 | 1 | skip
+00095.mpls           |    1:55 |    344291328 |   2 | 98,99 | ? skip
+00102.mpls           |    4:47 |    323100672 |   7 | 102 | ? skip
+00171.mpls           |    0:12 |       411648 |   2 | 171 | skip
+00213.mpls           |    0:12 |       448512 |   2 | 213 | skip
+00216.mpls           |    0:16 |       503808 |   2 | 216 | skip
+00217.mpls           |    0:10 |       454656 |   2 | 217 | skip
+00218.mpls           |    0:16 |       503808 |   2 | 218 | skip
+00219.mpls           |    0:10 |       454656 |   2 | 219 | skip
+00353.mpls           |    0:12 |       374784 |   2 | 353 | skip
+00825.mpls           |    3:31 |    340340736 |   2 | 376,377,375 | skip
+00826.mpls           |    1:46 |    170698752 |   1 | 376,375 | ? featurettes/Stunt Scene Pre-Vis - Apartment Fight
+00827.mpls           |    1:49 |    176271360 |   1 | 377,375 | featurettes/Stunt Scene Pre-Vis - Shield Fight
+00833.mpls           |    4:06 |    398837760 |   3 | 379,380,381,378 | skip
+00834.mpls           |    1:15 |    121804800 |   1 | 379,378 | ? skip
+00835.mpls           |    1:18 |    126535680 |   1 | 380,378 | featurettes/The Daily Bugle - Web of Lies
+00836.mpls           |    1:41 |    163756032 |   1 | 381,378 | ? featurettes/The Daily Bugle - Spider Sycophant
+00844.mpls           |    4:09 |    403900416 |   3 | 383,384,385,382 | skip
+00845.mpls           |    1:58 |    192737280 |   1 | 383,382 | extras/Tom and Jacob Lie Detector
+00846.mpls           |    1:03 |    102819840 |   1 | 384,382 | extras/Toms Press Tour
+00847.mpls           |    1:15 |    121737216 |   1 | 385,382 | ? featurettes/The Daily Bugle - Spider-Menace Strikes Again
+00080.m2ts           |    0:16 |       688128 |   0 | 80 | skip
+00081.m2ts           |    0:23 |      1050624 |   0 | 81 | skip
+00082.m2ts           |    0:10 |       122880 |   0 | 82 | skip
+00098.m2ts           |    0:57 |    172148736 |   0 | 98 | skip
+00099.m2ts           |    0:57 |    172142592 |   0 | 99 | skip
+00100.m2ts           |    0:14 |     53993472 |   0 | 100 | skip
+00116.m2ts           |    0:11 |     16779264 |   0 | 116 | skip
+00208.m2ts           |    0:11 |     11950080 |   0 | 208 | skip
+00337.m2ts           |    0:11 |     16711680 |   0 | 337 | skip
+00338.m2ts           |    0:11 |     16791552 |   0 | 338 | skip
+00339.m2ts           |    0:11 |     16846848 |   0 | 339 | skip
+00340.m2ts           |    0:11 |     17025024 |   0 | 340 | skip
+00341.m2ts           |    0:11 |     13019136 |   0 | 341 | skip
+00342.m2ts           |    0:11 |     13062144 |   0 | 342 | skip
+00343.m2ts           |    0:11 |     12404736 |   0 | 343 | skip
+00344.m2ts           |    0:11 |     12453888 |   0 | 344 | skip
+00355.m2ts           |    0:10 |       122880 |   0 | 355 | skip
+00370.m2ts           |    2:24 |    353329152 |   0 | 370 | skip
+00371.m2ts           |    2:39 |    391391232 |   0 | 371 | skip
+00372.m2ts           |    2:36 |    383717376 |   0 | 372 | skip
+00373.m2ts           |    2:32 |    372406272 |   0 | 373 | skip
+00374.m2ts           |    2:23 |    342171648 |   0 | 374 | ? skip
+00376.m2ts           |    1:41 |    164069376 |   0 | 376 | ? skip
+00377.m2ts           |    1:45 |    169641984 |   0 | 377 | ? skip
+00379.m2ts           |    1:11 |    115175424 |   0 | 379 | skip
+00380.m2ts           |    1:14 |    119906304 |   0 | 380 | ? extras/Georgia Promo
+00381.m2ts           |    1:36 |    157126656 |   0 | 381 | skip
+00383.m2ts           |    1:54 |    186040320 |   0 | 383 | skip
+00384.m2ts           |    0:59 |     96122880 |   0 | 384 | skip
+00385.m2ts           |    1:10 |    115040256 |   0 | 385 | skip
+00386.m2ts           |    6:16 |    610240512 |   0 | 386 | featurettes/A Spectacular Spider-Journey with Tom Holland
+00387.m2ts           |    7:07 |    693485568 |   0 | 387 | featurettes/Graduation Day
+00390.m2ts           |    4:01 |    390924288 |   0 | 390 | extras/Bloopers and Gag Reel
+00391.m2ts           |    5:04 |    495114240 |   0 | 391 | featurettes/Enter Strange
+00392.m2ts           |    6:25 |    625207296 |   0 | 392 | featurettes/Action Choreography Across the Multiverse
+00393.m2ts           |    7:18 |    712802304 |   0 | 393 | featurettes/Weaving Jon Watts Web
+00394.m2ts           |    8:09 |    793798656 |   0 | 394 | featurettes/Realities Collide Spiders Unite
+00395.m2ts           |    6:38 |    646791168 |   0 | 395 | featurettes/A Multiverse of Miscreants
+00396.m2ts           |    4:41 |    457900032 |   0 | 396 | featurettes/Alternate Reality Easter Eggs
+00397.m2ts           |    7:23 |    719554560 |   0 | 397 | featurettes/A Meeting of the Spiders - Heroes Panel
+00398.m2ts           |    8:44 |    850040832 |   0 | 398 | featurettes/The Sinister Summit - Villains Panel
+
+[extras list]
+Featurettes:
+- "Stunt Scene Pre-Vis - Apartment Fight" (1:46)
+- "Stunt Scene Pre-Vis - Shield Fight" (1:49)
+- "The Daily Bugle - Web of Lies" (1:18)
+- "The Daily Bugle - Spider Sycophant" (1:41)
+- "The Daily Bugle - Spider-Menace Strikes Again" (1:15)
+- "A Spectacular Spider-Journey with Tom Holland" (6:16)
+- "Graduation Day" (7:07)
+- "Enter Strange" (5:04)
+- "Action Choreography Across the Multiverse" (6:25)
+- "Weaving Jon Watts Web" (7:18)
+- "Realities Collide Spiders Unite" (8:09)
+- "A Multiverse of Miscreants" (6:38)
+- "Alternate Reality Easter Eggs" (4:41)
+- "A Meeting of the Spiders - Heroes Panel" (7:23)
+- "The Sinister Summit - Villains Panel" (8:44)
+Extras:
+- "Tom and Jacob Lie Detector" (1:58)
+- "Toms Press Tour" (1:03)
+- "Georgia Promo" (1:14)
+- "Bloopers and Gag Reel" (4:01)
+
+[library]
+Spider-Man No Way Home (2021) [tmdbid-634649]/Spider-Man No Way Home (2021) [tmdbid-634649].iso -> Spider-Man No Way Home (2021) [UHD].iso
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Stunt Scene Pre-Vis - Apartment Fight.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Stunt Scene Pre-Vis - Shield Fight.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/The Daily Bugle - Web of Lies.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/The Daily Bugle - Spider Sycophant.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/extras/Tom and Jacob Lie Detector.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/extras/Toms Press Tour.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/The Daily Bugle - Spider-Menace Strikes Again.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/extras/Georgia Promo.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/A Spectacular Spider-Journey with Tom Holland.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Graduation Day.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/extras/Bloopers and Gag Reel.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Enter Strange.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Action Choreography Across the Multiverse.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Weaving Jon Watts Web.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Realities Collide Spiders Unite.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/A Multiverse of Miscreants.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/Alternate Reality Easter Eggs.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/A Meeting of the Spiders - Heroes Panel.mkv
+Spider-Man No Way Home (2021) [tmdbid-634649]/featurettes/The Sinister Summit - Villains Panel.mkv
