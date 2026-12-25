@@ -103,19 +103,14 @@ struct Middle {
 impl Middle {
     /// Reads it from an episode in the library. Without any pictures, nothing will match it.
     fn read(nas: &Nas, kind: Library, path: &str) -> Result<Self> {
-        let (mut data, middle) = nas.middle_of(kind.folder(), path, HEADER, MIDDLE)?;
-        // Only what describes the video, without the pictures from the start.
-        if let Some(cluster) = data.windows(4).position(|bytes| bytes == CLUSTER) {
-            data.truncate(cluster);
-        }
-        data.extend(middle);
+        let (start, middle) = nas.middle_of(kind.folder(), path, HEADER, MIDDLE)?;
         let text = pipe(
             Command::new("ffmpeg")
                 .args(["-v", "error"])
                 .args(KEY_PICTURES)
                 .args(["-copyts", "-i", "-", "-map", "0:v:0"])
                 .args(["-f", "framemd5", "-"]),
-            data,
+            join(start, &middle),
         )?;
         let unit = text.lines().find_map(|line| {
             let (over, under) = line.strip_prefix("#tb 0: ")?.split_once('/')?;
@@ -133,6 +128,18 @@ impl Middle {
             to,
         })
     }
+}
+
+/// A short MKV of the pictures in the middle: what describes the video, and the first whole cluster
+/// with everything after it. ffmpeg may take the end of a cluster for something else that's huge, and
+/// skip the rest.
+fn join(mut start: Vec<u8>, middle: &[u8]) -> Vec<u8> {
+    let cluster = |data: &[u8]| data.windows(4).position(|bytes| bytes == CLUSTER);
+    if let Some(first) = cluster(&start) {
+        start.truncate(first);
+    }
+    start.extend(&middle[cluster(middle).unwrap_or_default()..]);
+    start
 }
 
 /// Adds the ones that haven't been read yet, several at a time, because each takes a second or two.
@@ -463,6 +470,17 @@ mod tests {
         assert!(!same_pictures(&library, &set(100..340), 24));
         // Only a logo.
         assert!(!same_pictures(&set(0..5), &set(0..240), 24));
+    }
+
+    #[test]
+    fn the_middle_starts_with_a_whole_cluster() {
+        let of = |parts: &[&[u8]]| parts.concat();
+        let start = of(&[b"header", &CLUSTER, b"opening"]);
+        let middle = of(&[b"the end of one", &CLUSTER, b"next", &CLUSTER, b"last"]);
+        let joined = of(&[b"header", &CLUSTER, b"next", &CLUSTER, b"last"]);
+        assert_eq!(join(start, &middle), joined);
+        // Too short to have a middle.
+        assert_eq!(join(b"header".to_vec(), b""), b"header");
     }
 
     #[test]
