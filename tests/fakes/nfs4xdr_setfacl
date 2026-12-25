@@ -1,0 +1,6 @@
+#!/bin/sh
+# Notes the permissions that each path gets.
+[ "$1" = "-s" ] || exit 1
+acl=$2
+shift 2
+for path in "$@"; do echo "$path	$acl" >> "$FAKE_LOG/acl"; done

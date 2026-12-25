@@ -1,0 +1,11 @@
+#!/bin/sh
+# The real rsync, unless a test wants it to fail after so many runs.
+limit=$(cat "$FAKE_LOG/rsync-fails-after" 2>/dev/null) || limit=
+# The receiving end is started as "rsync --server", and doesn't count.
+if [ -n "$limit" ] && [ "$1" != "--server" ]; then
+    echo run >> "$FAKE_LOG/rsync"
+    [ "$(wc -l < "$FAKE_LOG/rsync")" -gt "$limit" ] && exit 23
+fi
+# Found without this folder, but run with it, so that rsync uses the stand-in for ssh.
+real=$(PATH=${PATH#*:} command -v rsync)
+exec "$real" "$@"

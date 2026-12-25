@@ -1,0 +1,12 @@
+#!/bin/sh
+# Stands in for ssh: runs the command here, since the "NAS" is a local folder.
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -o) shift 2 ;;
+        -*) shift ;;
+        *) break ;;
+    esac
+done
+echo "$1" >> "$FAKE_LOG/ssh"
+shift # the host
+exec sh -c "$*"

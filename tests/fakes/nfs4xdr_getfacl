@@ -1,0 +1,5 @@
+#!/bin/sh
+echo "# file: $1"
+echo "         owner@:rwxpDdaARWcCos:fd-----:allow"
+echo "         group:builtin_administrators:rwxpDdaARWcCos:fd-----:allow"
+echo "         user:jellyfin:r-x---a-R-c---:fd-----:allow"

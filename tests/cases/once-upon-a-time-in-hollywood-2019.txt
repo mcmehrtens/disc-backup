@@ -1,0 +1,112 @@
+# Dozens of playlists that are nearly the film.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Once Upon a Time... in Hollywood (2019) [tmdbid-466272]
+
+[disc Once Upon a Time... in Hollywood (2019) [UHD]]
+00001.mpls           | 2:41:29 |  86014230528 |  30 | 1 | film
+00102.mpls           |    3:36 |      7698432 |  22 | 102 | skip
+00171.mpls           |    0:12 |       491520 |   2 | 171 | skip
+00186.mpls           |    0:12 |       399360 |   2 | 186 | skip
+00206.mpls           |    0:12 |       399360 |   2 | 206 | skip
+00207.mpls           |    0:12 |       399360 |   2 | 207 | skip
+00210.mpls           |    0:12 |       399360 |   2 | 209 | skip
+00213.mpls           |    0:12 |       522240 |   2 | 213 | skip
+00216.mpls           |    0:16 |       768000 |   2 | 216 | skip
+00217.mpls           |    0:10 |      1093632 |   2 | 217 | skip
+00218.mpls           |    0:16 |       768000 |   2 | 218 | skip
+00219.mpls           |    0:10 |      1093632 |   2 | 219 | skip
+00254.mpls           |   25:00 |   9254909952 |   7 | 338,339,337,340,341,342,343,344 | scenes/Additional Scenes
+00255.mpls           |    2:55 |   1053069312 |   1 | 337,344 | ? skip
+00256.mpls           |    0:49 |    257409024 |   1 | 338,344 | skip
+00257.mpls           |    1:10 |    403642368 |   1 | 339,344 | ? skip
+00258.mpls           |    3:49 |   1391794176 |   1 | 340,344 | ? skip
+00259.mpls           |    4:50 |   1733670912 |   1 | 341,344 | ? skip
+00260.mpls           |    4:57 |   1819060224 |   1 | 342,344 | ? skip
+00261.mpls           |    6:57 |   2598807552 |   1 | 343,344 | ? skip
+00080.m2ts           |    0:16 |       768000 |   0 | 80 | skip
+00081.m2ts           |    0:25 |      1118208 |   0 | 81 | skip
+00082.m2ts           |    0:10 |       190464 |   0 | 82 | skip
+00100.m2ts           |    0:14 |     42737664 |   0 | 100 | skip
+00116.m2ts           |    0:11 |     11870208 |   0 | 116 | skip
+00208.m2ts           |    0:10 |     10659840 |   0 | 208 | skip
+00335.m2ts           |    1:06 |     16564224 |   0 | 335 | ? skip
+00336.m2ts           |    0:10 |       190464 |   0 | 336 | skip
+00337.m2ts           |    2:50 |   1052645376 |   0 | 337 | skip
+00338.m2ts           |    0:44 |    256985088 |   0 | 338 | skip
+00339.m2ts           |    1:05 |    403218432 |   0 | 339 | skip
+00340.m2ts           |    3:45 |   1391370240 |   0 | 340 | skip
+00341.m2ts           |    4:45 |   1733246976 |   0 | 341 | skip
+00342.m2ts           |    4:52 |   1818636288 |   0 | 342 | skip
+00343.m2ts           |    6:52 |   2598383616 |   0 | 343 | skip
+
+[disc Once Upon a Time... in Hollywood (2019) [BD]]
+00001.mpls           | 2:41:29 |  38620502016 |  30 | 1 | skip
+00095.mpls           |    2:12 |    378476544 |   2 | 98,99 | ? skip
+00102.mpls           |    4:47 |    323100672 |   7 | 102 | ? skip
+00171.mpls           |    0:12 |       411648 |   2 | 171 | skip
+00213.mpls           |    0:12 |       448512 |   2 | 213 | skip
+00216.mpls           |    0:16 |       503808 |   2 | 216 | skip
+00217.mpls           |    0:10 |       454656 |   2 | 217 | skip
+00218.mpls           |    0:16 |       503808 |   2 | 218 | skip
+00219.mpls           |    0:10 |       454656 |   2 | 219 | skip
+00353.mpls           |    0:12 |       374784 |   2 | 353 | skip
+00363.mpls           |   25:01 |   3088951296 |   7 | 357,358,356,359,360,361,362,363 | skip
+00364.mpls           |    2:54 |    370151424 |   1 | 356,363 | skip
+00365.mpls           |    0:49 |    109713408 |   1 | 357,363 | skip
+00366.mpls           |    1:11 |    149661696 |   1 | 358,363 | skip
+00367.mpls           |    3:50 |    488091648 |   1 | 359,363 | skip
+00368.mpls           |    4:49 |    612710400 |   1 | 360,363 | skip
+00369.mpls           |    4:57 |    630515712 |   1 | 361,363 | skip
+00370.mpls           |    6:57 |    789338112 |   1 | 362,363 | skip
+00080.m2ts           |    0:16 |       657408 |   0 | 80 | skip
+00081.m2ts           |    0:25 |       940032 |   0 | 81 | skip
+00082.m2ts           |    0:10 |       122880 |   0 | 82 | skip
+00098.m2ts           |    1:06 |    189241344 |   0 | 98 | skip
+00099.m2ts           |    1:06 |    189235200 |   0 | 99 | skip
+00100.m2ts           |    0:14 |     53993472 |   0 | 100 | skip
+00116.m2ts           |    0:11 |     16779264 |   0 | 116 | skip
+00208.m2ts           |    0:11 |     11950080 |   0 | 208 | skip
+00337.m2ts           |    0:11 |     16711680 |   0 | 337 | skip
+00338.m2ts           |    0:11 |     16791552 |   0 | 338 | skip
+00339.m2ts           |    0:11 |     16846848 |   0 | 339 | skip
+00340.m2ts           |    0:11 |     17025024 |   0 | 340 | skip
+00341.m2ts           |    0:11 |     13019136 |   0 | 341 | skip
+00342.m2ts           |    0:11 |     13062144 |   0 | 342 | skip
+00343.m2ts           |    0:11 |     12404736 |   0 | 343 | skip
+00344.m2ts           |    0:11 |     12453888 |   0 | 344 | skip
+00355.m2ts           |    0:10 |       122880 |   0 | 355 | skip
+00356.m2ts           |    2:49 |    359946240 |   0 | 356 | skip
+00357.m2ts           |    0:44 |     99508224 |   0 | 357 | skip
+00358.m2ts           |    1:06 |    139456512 |   0 | 358 | skip
+00359.m2ts           |    3:45 |    477886464 |   0 | 359 | skip
+00360.m2ts           |    4:44 |    602505216 |   0 | 360 | skip
+00361.m2ts           |    4:52 |    620310528 |   0 | 361 | skip
+00362.m2ts           |    6:52 |    779132928 |   0 | 362 | skip
+00364.m2ts           |    5:00 |    566525952 |   0 | 364 | featurettes/Quentin Tarantinos Love Letter to Hollywood
+00365.m2ts           |    4:34 |    516907008 |   0 | 365 | featurettes/Bob Richardson - For The Love of the Film
+00366.m2ts           |    5:58 |    675913728 |   0 | 366 | featurettes/Shop Talk - The Cars of 1969
+00367.m2ts           |    9:18 |   1051607040 |   0 | 367 | featurettes/Restoring Hollywood - The Production Design of Once Upon a Time... in Hollywood
+00368.m2ts           |    6:37 |    748701696 |   0 | 368 | featurettes/The Fashion of 1969
+
+[extras list]
+Scenes:
+- "Additional Scenes" (25:01)
+Featurettes:
+- "Quentin Tarantinos Love Letter to Hollywood" (5:00)
+- "Bob Richardson - For The Love of the Film" (4:34)
+- "Shop Talk - The Cars of 1969" (5:58)
+- "Restoring Hollywood - The Production Design of Once Upon a Time... in Hollywood" (9:18)
+- "The Fashion of 1969" (6:37)
+
+[library]
+Once Upon a Time... in Hollywood (2019) [tmdbid-466272]/Once Upon a Time... in Hollywood (2019) [tmdbid-466272].iso -> Once Upon a Time... in Hollywood (2019) [UHD].iso
+Once Upon a Time... in Hollywood (2019) [tmdbid-466272]/scenes/Additional Scenes.mkv
+Once Upon a Time... in Hollywood (2019) [tmdbid-466272]/featurettes/Quentin Tarantinos Love Letter to Hollywood.mkv
+Once Upon a Time... in Hollywood (2019) [tmdbid-466272]/featurettes/Bob Richardson - For The Love of the Film.mkv
+Once Upon a Time... in Hollywood (2019) [tmdbid-466272]/featurettes/Shop Talk - The Cars of 1969.mkv
+Once Upon a Time... in Hollywood (2019) [tmdbid-466272]/featurettes/Restoring Hollywood - The Production Design of Once Upon a Time... in Hollywood.mkv
+Once Upon a Time... in Hollywood (2019) [tmdbid-466272]/featurettes/The Fashion of 1969.mkv

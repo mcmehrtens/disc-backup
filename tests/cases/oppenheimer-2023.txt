@@ -1,0 +1,150 @@
+# A disc for the film and another for the extras.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Oppenheimer (2023) [tmdbid-872585]
+
+[disc Oppenheimer (2023) [UHD]]
+00004.mpls           |    0:14 |      6991872 |   2 | 246 | skip
+00005.mpls           |    0:14 |      7182336 |   2 | 247 | skip
+00006.mpls           |    0:14 |      7385088 |   2 | 248 | skip
+00011.mpls           |    5:25 |    100110336 |  65 | 253 | ? skip
+00149.mpls           |    5:07 |   1157498880 |   5 | 174,175,175,175,473 | skip
+00800.mpls           | 3:00:22 |  94726760448 |  20 | 294 | film
+00841.mpls           |    0:10 |      2912256 |   2 | 251 | skip
+00842.mpls           |    0:10 |      2703360 |   2 | 250 | skip
+00843.mpls           |    0:10 |      2525184 |   2 | 249 | skip
+00165.m2ts           |    0:24 |    192657408 |   0 | 165 | skip
+00173.m2ts           |    1:00 |    190648320 |   0 | 173 | ? skip
+00174.m2ts           |    2:02 |    529360896 |   0 | 174 | ? skip
+00175.m2ts           |    1:00 |    204103680 |   0 | 175 | skip
+00178.m2ts           |    1:00 |    190648320 |   0 | 178 | ? skip
+00252.m2ts           |    0:10 |      4134912 |   0 | 252 | skip
+00254.m2ts           |    1:00 |      7102464 |   0 | 254 | skip
+00255.m2ts           |    1:00 |      7520256 |   0 | 255 | skip
+00256.m2ts           |    1:00 |      7489536 |   0 | 256 | skip
+00257.m2ts           |    1:00 |      5652480 |   0 | 257 | skip
+00258.m2ts           |    1:00 |      7489536 |   0 | 258 | skip
+00259.m2ts           |    1:00 |      7618560 |   0 | 259 | skip
+00260.m2ts           |    1:00 |      7311360 |   0 | 260 | skip
+00261.m2ts           |    1:00 |      5892096 |   0 | 261 | skip
+00262.m2ts           |    1:00 |      6531072 |   0 | 262 | skip
+00263.m2ts           |    1:00 |      8042496 |   0 | 263 | skip
+00264.m2ts           |    1:00 |      7299072 |   0 | 264 | skip
+00265.m2ts           |    1:00 |      6481920 |   0 | 265 | skip
+00266.m2ts           |    1:00 |      7440384 |   0 | 266 | skip
+00267.m2ts           |    1:00 |      8011776 |   0 | 267 | skip
+00268.m2ts           |    1:00 |      7569408 |   0 | 268 | skip
+00269.m2ts           |    1:00 |      6481920 |   0 | 269 | skip
+00270.m2ts           |    1:00 |      7655424 |   0 | 270 | skip
+00271.m2ts           |    1:00 |      7348224 |   0 | 271 | skip
+00272.m2ts           |    1:00 |      7766016 |   0 | 272 | skip
+00273.m2ts           |    1:00 |      7643136 |   0 | 273 | skip
+00274.m2ts           |    1:00 |      8343552 |   0 | 274 | skip
+00275.m2ts           |    1:00 |      7686144 |   0 | 275 | skip
+00276.m2ts           |    1:00 |      8331264 |   0 | 276 | skip
+00277.m2ts           |    1:00 |      6690816 |   0 | 277 | skip
+00278.m2ts           |    1:00 |      5535744 |   0 | 278 | skip
+00279.m2ts           |    1:00 |      5793792 |   0 | 279 | skip
+00280.m2ts           |    1:00 |      8933376 |   0 | 280 | skip
+00281.m2ts           |    1:00 |      6727680 |   0 | 281 | skip
+00282.m2ts           |    1:00 |      7059456 |   0 | 282 | skip
+00283.m2ts           |    1:00 |      7397376 |   0 | 283 | skip
+00284.m2ts           |    1:00 |      5953536 |   0 | 284 | skip
+00285.m2ts           |    1:00 |      8300544 |   0 | 285 | skip
+00286.m2ts           |    1:00 |      7870464 |   0 | 286 | skip
+00287.m2ts           |    1:00 |      6868992 |   0 | 287 | skip
+00288.m2ts           |    1:00 |      8773632 |   0 | 288 | skip
+00289.m2ts           |    1:00 |      7876608 |   0 | 289 | skip
+00290.m2ts           |    1:00 |      6500352 |   0 | 290 | skip
+00291.m2ts           |    1:00 |      7385088 |   0 | 291 | skip
+00292.m2ts           |    1:00 |      7698432 |   0 | 292 | skip
+00296.m2ts           |    1:00 |      6285312 |   0 | 296 | skip
+00510.m2ts           |    0:10 |      1112064 |   0 | 510 | skip
+
+[disc Oppenheimer (2023) [BD]]
+00010.mpls           |    5:30 |     10948608 |  66 | 186 | skip
+00036.mpls           |    0:14 |       577536 |   2 | 28 | skip
+00037.mpls           |    0:14 |       608256 |   2 | 29 | skip
+00038.mpls           |    0:14 |       608256 |   2 | 30 | skip
+00149.mpls           |    5:12 |    436359168 |   5 | 448,449,449,449,450 | skip
+00612.mpls           | 3:00:22 |  47179124736 |  20 | 246 | skip
+00165.m2ts           |    0:25 |     63571968 |   0 | 165 | skip
+00173.m2ts           |    1:00 |    188233728 |   0 | 173 | skip
+00178.m2ts           |    1:00 |    188233728 |   0 | 178 | skip
+00247.m2ts           |    0:29 |     69341184 |   0 | 247 | skip
+00448.m2ts           |    2:02 |    266022912 |   0 | 448 | skip
+00449.m2ts           |    1:00 |     52961280 |   0 | 449 | skip
+00450.m2ts           |    0:10 |     11452416 |   0 | 450 | skip
+
+[disc Oppenheimer (2023) Special Features [BD]]
+00010.mpls           |    5:30 |     10948608 |  66 | 186 | skip
+00036.mpls           |    0:14 |       577536 |   2 | 28 | skip
+00037.mpls           |    0:14 |       608256 |   2 | 29 | skip
+00038.mpls           |    0:14 |       608256 |   2 | 30 | skip
+00149.mpls           |    5:12 |    436359168 |   5 | 174,175,175,175,448 | skip
+01408.mpls           | 1:27:18 |  18379720704 |  12 | 467 | featurettes/To End All War Oppenheimer and The Atomic Bomb
+01409.mpls           | 1:12:25 |  15059435520 |   7 | 449,450,451,452,453,454,455,456 | featurettes/The Story of Our Time The Making of Oppenheimer
+01410.mpls           |    7:17 |   1527736320 |   1 | 449,456 | ? skip
+01411.mpls           |   11:27 |   2364069888 |   1 | 450,456 | ? skip
+01413.mpls           |   16:41 |   3451809792 |   1 | 451,456 | ? skip
+01414.mpls           |   17:21 |   3599185920 |   1 | 457,452,458,456 | ? skip
+01415.mpls           |    6:28 |   1330667520 |   1 | 457,453,456 | ? skip
+01416.mpls           |    6:48 |   1396727808 |   1 | 454,458,456 | ? skip
+01417.mpls           |    6:49 |   1398085632 |   1 | 457,455,458,456 | ? skip
+01418.mpls           |    3:14 |    724316160 |   2 | 459,460 | ? skip
+01418.mpls(2)        |    8:17 |   1876248576 |   2 | 462,463 | ? skip
+01419.mpls           |    1:11 |    258791424 |   1 | 464,459 | trailers/Teaser
+01420.mpls           |    2:04 |    466139136 |   1 | 464,460 | ? trailers/Trailer 2
+01422.mpls           |    3:11 |    719179776 |   1 | 464,462 | trailers/Trailer 3
+01423.mpls           |    5:07 |   1157683200 |   1 | 464,463 | trailers/Opening Look
+01426.mpls           |   34:45 |   7214383104 |   4 | 469 | interviews/Meet The Press QandA Panel Oppenheimer
+01427.mpls           |   34:46 |   7218776064 |   4 | 470,469 | skip
+00165.m2ts           |    0:25 |     63571968 |   0 | 165 | skip
+00173.m2ts           |    1:00 |    188233728 |   0 | 173 | ? skip
+00174.m2ts           |    2:02 |    266022912 |   0 | 174 | ? skip
+00175.m2ts           |    1:00 |     52961280 |   0 | 175 | skip
+00178.m2ts           |    1:00 |    188233728 |   0 | 178 | ? skip
+00247.m2ts           |    0:29 |     69341184 |   0 | 247 | skip
+00448.m2ts           |    0:10 |     11452416 |   0 | 448 | skip
+00449.m2ts           |    7:13 |   1526495232 |   0 | 449 | skip
+00450.m2ts           |   11:23 |   2362828800 |   0 | 450 | skip
+00451.m2ts           |   16:37 |   3450568704 |   0 | 451 | skip
+00452.m2ts           |   17:15 |   3597477888 |   0 | 452 | skip
+00453.m2ts           |    6:24 |   1329266688 |   0 | 453 | skip
+00454.m2ts           |    6:43 |   1395179520 |   0 | 454 | skip
+00455.m2ts           |    6:43 |   1396377600 |   0 | 455 | skip
+00459.m2ts           |    1:10 |    258484224 |   0 | 459 | skip
+00460.m2ts           |    2:03 |    465831936 |   0 | 460 | skip
+00461.m2ts           |    2:39 |    604723200 |   0 | 461 | trailers/IMAX Eclusive Trailer
+00462.m2ts           |    3:10 |    718872576 |   0 | 462 | skip
+00463.m2ts           |    5:06 |   1157376000 |   0 | 463 | skip
+00465.m2ts           |    8:21 |   1735913472 |   0 | 465 | featurettes/Innovations In Film 65mm Black-and-White Film in Oppenheimer
+
+[extras list]
+Trailers:
+- "Opening Look" (5:07)
+- "Teaser" (1:11)
+- "Trailer 2" (2:04)
+- "Trailer 3" (3:11)
+- "IMAX Eclusive Trailer" (2:39)
+Featurettes:
+- "To End All War Oppenheimer and The Atomic Bomb" (1:27:18)
+- "The Story of Our Time The Making of Oppenheimer" (1:12:25)
+- "Innovations In Film 65mm Black-and-White Film in Oppenheimer" (8:21)
+Interviews:
+- "Meet The Press QandA Panel Oppenheimer" (34:46)
+
+[library]
+Oppenheimer (2023) [tmdbid-872585]/Oppenheimer (2023) [tmdbid-872585].iso -> Oppenheimer (2023) [UHD].iso
+Oppenheimer (2023) [tmdbid-872585]/featurettes/To End All War Oppenheimer and The Atomic Bomb.mkv
+Oppenheimer (2023) [tmdbid-872585]/featurettes/The Story of Our Time The Making of Oppenheimer.mkv
+Oppenheimer (2023) [tmdbid-872585]/trailers/Teaser.mkv
+Oppenheimer (2023) [tmdbid-872585]/trailers/Trailer 2.mkv
+Oppenheimer (2023) [tmdbid-872585]/trailers/Trailer 3.mkv
+Oppenheimer (2023) [tmdbid-872585]/trailers/Opening Look.mkv
+Oppenheimer (2023) [tmdbid-872585]/interviews/Meet The Press QandA Panel Oppenheimer.mkv
+Oppenheimer (2023) [tmdbid-872585]/trailers/IMAX Eclusive Trailer.mkv
+Oppenheimer (2023) [tmdbid-872585]/featurettes/Innovations In Film 65mm Black-and-White Film in Oppenheimer.mkv

@@ -1,0 +1,81 @@
+# Two versions on two discs, with the same extras on both.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Furiosa A Mad Max Saga (2024) [tmdbid-786892]
+
+[disc Furiosa A Mad Max Saga (2024) [UHD]]
+00009.mpls           |    5:41 |    229576704 |  34 | 8 | ? skip
+00010.mpls           |    0:31 |     19789824 |   3 | 9 | skip
+00011.mpls           |    0:51 |     30959616 |   5 | 10 | skip
+00032.mpls           |    0:30 |      1087488 |   2 | 29 | skip
+00800.mpls           | 2:28:12 |  80031209472 |  14 | 75 | film/2160p
+00807.mpls           |   57:00 |   5586339840 |   7 | 76 | featurettes/Highway to Valhalla - In Pursuit of Furiosa
+00812.mpls           |    0:30 |     19304448 |   3 | 52,81,82 | skip
+00000.m2ts           |    0:15 |     70656000 |   0 | 0 | skip
+00006.m2ts           |    0:17 |      8011776 |   0 | 6 | skip
+00007.m2ts           |    0:23 |     20361216 |   0 | 7 | skip
+00008.m2ts           |    5:41 |    229576704 |   0 | 8 | skip
+00009.m2ts           |    0:31 |     19789824 |   0 | 9 | skip
+00010.m2ts           |    0:51 |     30959616 |   0 | 10 | skip
+00026.m2ts           |    0:10 |      5646336 |   0 | 26 | skip
+00029.m2ts           |    0:30 |      1087488 |   0 | 29 | skip
+00052.m2ts           |    0:10 |      4700160 |   0 | 52 | skip
+00059.m2ts           |    2:22 |    592275456 |   0 | 59 | ? skip
+00068.m2ts           |    0:10 |       374784 |   0 | 68 | skip
+00074.m2ts           |    0:10 |       374784 |   0 | 74 | skip
+00075.m2ts           | 2:28:12 |  80031209472 |   0 | 75 | skip
+00077.m2ts           |   11:13 |   1098074112 |   0 | 77 | featurettes/Furiosa - Stowaway to Nowhere
+00078.m2ts           |   14:42 |   1437782016 |   0 | 78 | featurettes/Metal Beasts and Holy Motors
+00079.m2ts           |   10:19 |   1010411520 |   0 | 79 | featurettes/Darkest Angel - Anya Taylor-Joy as Furiosa
+00080.m2ts           |   10:02 |    982628352 |   0 | 80 | featurettes/Motorbike Messiah - Chris Hemsworth as Dementus
+00081.m2ts           |    0:10 |      6936576 |   0 | 81 | skip
+00082.m2ts           |    0:10 |      7667712 |   0 | 82 | skip
+
+[disc Furiosa A Mad Max Saga (2024) Black and Chrome Edition [UHD]]
+00009.mpls           |    5:41 |    229576704 |  34 | 8 | skip
+00010.mpls           |    0:31 |     19789824 |   3 | 9 | skip
+00011.mpls           |    0:51 |     30959616 |   5 | 10 | skip
+00032.mpls           |    0:30 |      1087488 |   2 | 29 | skip
+00800.mpls           | 2:28:12 |  87572828160 |  14 | 75 | film/Black and Chrome Edition
+00807.mpls           |   57:00 |   5612623872 |   7 | 76 | skip
+00812.mpls           |    0:30 |     19304448 |   3 | 52,81,82 | skip
+00000.m2ts           |    0:15 |     70656000 |   0 | 0 | skip
+00006.m2ts           |    0:17 |      8011776 |   0 | 6 | skip
+00007.m2ts           |    0:23 |     20361216 |   0 | 7 | skip
+00008.m2ts           |    5:41 |    229576704 |   0 | 8 | skip
+00009.m2ts           |    0:31 |     19789824 |   0 | 9 | skip
+00010.m2ts           |    0:51 |     30959616 |   0 | 10 | skip
+00026.m2ts           |    0:10 |      5646336 |   0 | 26 | skip
+00029.m2ts           |    0:30 |      1087488 |   0 | 29 | skip
+00052.m2ts           |    0:10 |      4700160 |   0 | 52 | skip
+00059.m2ts           |    2:22 |    372523008 |   0 | 59 | ? skip
+00068.m2ts           |    0:10 |       374784 |   0 | 68 | skip
+00074.m2ts           |    0:10 |       374784 |   0 | 74 | skip
+00075.m2ts           | 2:28:12 |  87572828160 |   0 | 75 | skip
+00077.m2ts           |   11:13 |   1103548416 |   0 | 77 | skip
+00078.m2ts           |   14:42 |   1444386816 |   0 | 78 | skip
+00079.m2ts           |   10:19 |   1015750656 |   0 | 79 | skip
+00080.m2ts           |   10:02 |    987727872 |   0 | 80 | skip
+00081.m2ts           |    0:10 |      6936576 |   0 | 81 | skip
+00082.m2ts           |    0:10 |      7667712 |   0 | 82 | skip
+00084.m2ts           |    0:32 |    120532992 |   0 | 84 | skip
+
+[extras list]
+Featurettes:
+- "Highway to Valhalla - In Pursuit of Furiosa" (57:00)
+- "Furiosa - Stowaway to Nowhere" (11:13)
+- "Metal Beasts and Holy Motors" (14:42)
+- "Darkest Angel - Anya Taylor-Joy as Furiosa" (10:19)
+- "Motorbike Messiah - Chris Hemsworth as Dementus" (10:02)
+
+[library]
+Furiosa A Mad Max Saga (2024) [tmdbid-786892]/Furiosa A Mad Max Saga (2024) [tmdbid-786892] - 2160p.iso -> Furiosa A Mad Max Saga (2024) [UHD].iso
+Furiosa A Mad Max Saga (2024) [tmdbid-786892]/featurettes/Highway to Valhalla - In Pursuit of Furiosa.mkv
+Furiosa A Mad Max Saga (2024) [tmdbid-786892]/featurettes/Furiosa - Stowaway to Nowhere.mkv
+Furiosa A Mad Max Saga (2024) [tmdbid-786892]/featurettes/Metal Beasts and Holy Motors.mkv
+Furiosa A Mad Max Saga (2024) [tmdbid-786892]/featurettes/Darkest Angel - Anya Taylor-Joy as Furiosa.mkv
+Furiosa A Mad Max Saga (2024) [tmdbid-786892]/featurettes/Motorbike Messiah - Chris Hemsworth as Dementus.mkv
+Furiosa A Mad Max Saga (2024) [tmdbid-786892]/Furiosa A Mad Max Saga (2024) [tmdbid-786892] - Black and Chrome Edition.iso -> Furiosa A Mad Max Saga (2024) Black and Chrome Edition [UHD].iso

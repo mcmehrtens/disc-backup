@@ -1,0 +1,101 @@
+# A split playlist whose parts are different extras.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Hidden Figures (2016) [tmdbid-381284]
+
+[disc Hidden Figures (2016) [UHD]]
+00170.mpls           |    0:10 |      1751040 |   5 | 170 | skip
+00173.mpls           |    0:10 |      3532800 |   5 | 173 | skip
+00190.mpls           |    0:54 |    435763200 |   2 | 192 | skip
+00800.mpls           | 2:06:43 |  45514352640 |  28 | 800 | film
+00000.m2ts           |    0:10 |       196608 |   0 | 0 | skip
+00070.m2ts           |    0:10 |       196608 |   0 | 70 | skip
+00077.m2ts           |    0:20 |     17743872 |   0 | 77 | skip
+00078.m2ts           |    0:11 |     65507328 |   0 | 78 | skip
+00101.m2ts           |    0:10 |       196608 |   0 | 101 | skip
+00107.m2ts           |    0:10 |       196608 |   0 | 107 | skip
+00149.m2ts           |    0:10 |       196608 |   0 | 149 | skip
+00191.m2ts           |    0:54 |    435769344 |   0 | 191 | skip
+
+[disc Hidden Figures (2016) [BD]]
+00170.mpls           |    0:10 |     24637440 |   5 | 170 | skip
+00172.mpls           |    0:10 |     24637440 |   5 | 172 | skip
+00174.mpls           |    0:10 |     24637440 |   5 | 174 | skip
+00175.mpls           |    0:10 |     24643584 |   5 | 175 | skip
+00190.mpls           |    1:49 |    294973440 |   2 | 191,192 | ? skip
+00191.mpls           |    0:54 |    147492864 |   2 | 191 | skip
+00208.mpls           |    4:52 |    786376704 |   2 | 206,207 | ? skip
+00209.mpls           |   41:46 |   6955210752 |   5 | 201,202,203,204,205 | featurettes/It All Adds Up - The Making of Hidden Figures
+00230.mpls           |   10:14 |   1707552768 |   8 | 210,219,211,220,212,221,213,222,214,223,216,225,217,226,218,227,228 | deleted scenes/Deleted Scenes
+00231.mpls           |    0:33 |     91717632 |   1 | 219,228 | skip
+00232.mpls           |    0:57 |    162963456 |   1 | 220,228 | skip
+00233.mpls           |    2:16 |    377309184 |   1 | 221,228 | ? skip
+00234.mpls           |    0:50 |    137736192 |   1 | 249,228 | skip
+00235.mpls           |    1:19 |    220182528 |   1 | 223,228 | ? skip
+00237.mpls           |    2:23 |    400988160 |   1 | 225,228 | ? skip
+00238.mpls           |    0:54 |    152629248 |   1 | 226,228 | skip
+00239.mpls           |    0:47 |    131340288 |   1 | 227,228 | skip
+00240.mpls           |    3:04 |    472676352 |   2 | 150,801 | trailers/Bonus Trailers 2
+00240.mpls(2)        |   11:07 |   1292156928 |   5 | 152,245,246,247,248 | trailers/Bonus Trailers 1
+00330.mpls           |    2:18 |      8005632 |  28 | 330 | ? skip
+00331.mpls           |    2:18 |      8005632 |  28 | 331 | ? skip
+00800.mpls           | 2:06:43 |  34087501824 |  28 | 800 | skip
+00072.m2ts           |    0:10 |     37951488 |   0 | 72 | skip
+00077.m2ts           |    0:18 |     28483584 |   0 | 77 | skip
+00078.m2ts           |    0:11 |      5332992 |   0 | 78 | skip
+00149.m2ts           |    0:12 |     25098240 |   0 | 149 | skip
+00150.m2ts           |    1:24 |    203870208 |   0 | 150 | skip
+00151.m2ts           |    0:17 |     45182976 |   0 | 151 | skip
+00152.m2ts           |    1:39 |    240267264 |   0 | 152 | skip
+00192.m2ts           |    0:54 |    147480576 |   0 | 192 | skip
+00200.m2ts           |    5:15 |    877639680 |   0 | 200 | featurettes/Hidden Figures - Filming in Georgia
+00201.m2ts           |   10:03 |   1681305600 |   0 | 201 | skip
+00202.m2ts           |   13:32 |   2258245632 |   0 | 202 | skip
+00203.m2ts           |    7:07 |   1187432448 |   0 | 203 | skip
+00204.m2ts           |    5:57 |    990799872 |   0 | 204 | skip
+00205.m2ts           |    5:04 |    837427200 |   0 | 205 | skip
+00206.m2ts           |    2:25 |    391127040 |   0 | 206 | ? trailers/Theatrical Trailer
+00207.m2ts           |    2:27 |    395249664 |   0 | 207 | ? trailers/Hidden Trailer
+00219.m2ts           |    0:29 |     80633856 |   0 | 219 | skip
+00220.m2ts           |    0:53 |    151879680 |   0 | 220 | skip
+00221.m2ts           |    2:12 |    366225408 |   0 | 221 | skip
+00222.m2ts           |    0:45 |    123801600 |   0 | 222 | skip
+00223.m2ts           |    1:15 |    209098752 |   0 | 223 | skip
+00225.m2ts           |    2:19 |    389904384 |   0 | 225 | skip
+00226.m2ts           |    0:50 |    141545472 |   0 | 226 | skip
+00227.m2ts           |    0:43 |    120256512 |   0 | 227 | skip
+00245.m2ts           |    2:27 |    257107968 |   0 | 245 | ? skip
+00246.m2ts           |    2:38 |    262717440 |   0 | 246 | skip
+00247.m2ts           |    1:25 |    228507648 |   0 | 247 | skip
+00248.m2ts           |    2:57 |    303556608 |   0 | 248 | skip
+00249.m2ts           |    0:46 |    126652416 |   0 | 249 | skip
+00290.m2ts           |    0:30 |     71006208 |   0 | 290 | skip
+00291.m2ts           |    0:30 |     71018496 |   0 | 291 | skip
+00292.m2ts           |    0:30 |     71012352 |   0 | 292 | skip
+00293.m2ts           |    0:30 |     71000064 |   0 | 293 | skip
+00801.m2ts           |    1:40 |    268806144 |   0 | 801 | skip
+
+[extras list]
+Featurettes:
+- "It All Adds Up - The Making of Hidden Figures" (41:46)
+- "Hidden Figures - Filming in Georgia" (5:15)
+Deleted Scenes:
+- "Deleted Scenes" (10:14)
+Trailers:
+- "Bonus Trailers 2" (3:04)
+- "Bonus Trailers 1" (11:07)
+- "Theatrical Trailer" (2:25)
+- "Hidden Trailer" (2:27)
+
+[library]
+Hidden Figures (2016) [tmdbid-381284]/Hidden Figures (2016) [tmdbid-381284].iso -> Hidden Figures (2016) [UHD].iso
+Hidden Figures (2016) [tmdbid-381284]/featurettes/It All Adds Up - The Making of Hidden Figures.mkv
+Hidden Figures (2016) [tmdbid-381284]/deleted scenes/Deleted Scenes.mkv
+Hidden Figures (2016) [tmdbid-381284]/trailers/Bonus Trailers 2.mkv
+Hidden Figures (2016) [tmdbid-381284]/trailers/Bonus Trailers 1.mkv
+Hidden Figures (2016) [tmdbid-381284]/featurettes/Hidden Figures - Filming in Georgia.mkv
+Hidden Figures (2016) [tmdbid-381284]/trailers/Theatrical Trailer.mkv
+Hidden Figures (2016) [tmdbid-381284]/trailers/Hidden Trailer.mkv

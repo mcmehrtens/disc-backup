@@ -1,0 +1,57 @@
+# All the extras are on the 4K disc, as bare video files without playlists.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Dune Part Two (2024) [tmdbid-693134]
+
+[disc Dune Part Two (2024) [UHD]]
+00010.mpls           |    0:31 |     19789824 |   3 | 9 | skip
+00011.mpls           |    0:51 |     30959616 |   5 | 10 | skip
+00800.mpls           | 2:45:49 |  77324003328 |  17 | 75 | film
+00032.mpls           |    0:30 |      1087488 |   2 | 29 | skip
+00009.mpls           |    5:41 |    229576704 |  34 | 8 | ? skip
+00007.m2ts           |    0:23 |     20361216 |   0 | 7 | skip
+00026.m2ts           |    0:10 |       374784 |   0 | 26 | skip
+00006.m2ts           |    0:17 |      8011776 |   0 | 6 | skip
+00010.m2ts           |    0:51 |     30959616 |   0 | 10 | skip
+00076.m2ts           |    4:51 |    473174016 |   0 | 76 | featurettes/Chakobsa Training
+00083.m2ts           |   12:59 |   1263212544 |   0 | 83 | featurettes/Deeper Into the Desert - The Sounds of Dune
+00082.m2ts           |    7:40 |    748234752 |   0 | 82 | featurettes/A New Set of Threads
+00000.m2ts           |    0:15 |     70656000 |   0 | 0 | skip
+00077.m2ts           |   11:41 |   1137678336 |   0 | 77 | featurettes/Creating the Fremen World
+00074.m2ts           |    0:10 |       374784 |   0 | 74 | skip
+00081.m2ts           |    7:33 |    737089536 |   0 | 81 | featurettes/Becoming Feyd
+00078.m2ts           |    6:24 |    624433152 |   0 | 78 | featurettes/Finding the Worlds of Dune
+00079.m2ts           |    3:51 |    375595008 |   0 | 79 | featurettes/Buzz Around the New Thopter
+00080.m2ts           |    9:23 |    915499008 |   0 | 80 | featurettes/Worm-riding
+00059.m2ts           |    2:15 |    358815744 |   0 | 59 | ? skip
+00075.m2ts           | 2:45:49 |  77324003328 |   0 | 75 | skip
+00068.m2ts           |    0:10 |       374784 |   0 | 68 | skip
+00029.m2ts           |    0:30 |      1087488 |   0 | 29 | skip
+00052.m2ts           |    0:10 |       374784 |   0 | 52 | skip
+00009.m2ts           |    0:31 |     19789824 |   0 | 9 | skip
+00008.m2ts           |    5:41 |    229576704 |   0 | 8 | skip
+
+[extras list]
+Featurettes:
+- "Chakobsa Training" (4:51)
+- "Deeper Into the Desert - The Sounds of Dune" (12:59)
+- "A New Set of Threads" (7:40)
+- "Creating the Fremen World" (11:41)
+- "Becoming Feyd" (7:33)
+- "Finding the Worlds of Dune" (6:24)
+- "Buzz Around the New Thopter" (3:51)
+- "Worm-riding" (9:23)
+
+[library]
+Dune Part Two (2024) [tmdbid-693134]/Dune Part Two (2024) [tmdbid-693134].iso -> Dune Part Two (2024) [UHD].iso
+Dune Part Two (2024) [tmdbid-693134]/featurettes/Chakobsa Training.mkv
+Dune Part Two (2024) [tmdbid-693134]/featurettes/Deeper Into the Desert - The Sounds of Dune.mkv
+Dune Part Two (2024) [tmdbid-693134]/featurettes/A New Set of Threads.mkv
+Dune Part Two (2024) [tmdbid-693134]/featurettes/Creating the Fremen World.mkv
+Dune Part Two (2024) [tmdbid-693134]/featurettes/Becoming Feyd.mkv
+Dune Part Two (2024) [tmdbid-693134]/featurettes/Finding the Worlds of Dune.mkv
+Dune Part Two (2024) [tmdbid-693134]/featurettes/Buzz Around the New Thopter.mkv
+Dune Part Two (2024) [tmdbid-693134]/featurettes/Worm-riding.mkv

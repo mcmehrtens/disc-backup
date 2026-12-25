@@ -2,31 +2,32 @@
 # nas-fix-perms — give files just copied to the NAS the owner and permissions
 # the rest of the library has.
 #
-#   nas-fix-perms <host> <library root> <path> [<path> ...]
+#   nas-fix-perms <host> <library root> <path> [<path> ...] [-- <library root> <path> ...]
 #   nas-fix-perms nas /mnt/tank/media/movies "/mnt/tank/media/movies/Dune (2021) [tmdbid-438631]"
 #
 # Each <path> (recursively) is chowned to root:root and its NFSv4 ACL is reset
 # to what it would have inherited from <library root>, which also sets the
 # mode bits. rsync can't do this itself: it writes files as the ssh user, and
 # pushing a Mac mode (e.g. 644) through chmod rewrites the inherited ACL,
-# dropping entries such as user:jellyfin.
+# dropping entries such as user:jellyfin. Links only get the owner: they have no
+# permissions of their own.
 #
 # Root can't ssh into the NAS and sudo there needs a password, so everything
-# runs in one `sudo sh` over `ssh -t`: one password prompt per call.
+# runs over one `ssh -t`: sudo asks once, and remembers it for the groups after --.
 
 set -eu
 
 if [ $# -lt 3 ]; then
-    echo "usage: nas-fix-perms <host> <library root> <path> [<path> ...]" >&2
+    echo "usage: nas-fix-perms <host> <library root> <path> [<path> ...] [-- <library root> <path> ...]" >&2
     exit 2
 fi
 host=$1
-root=$2
-shift 2
+shift
 
-# Runs on the NAS as root: $1 = library root, the rest = paths under it.
+# Runs on the NAS as root, once per group: $1 = library root, the rest = paths under it.
 remote='set -eu
 root=$1; shift
+if [ $# -eq 0 ]; then echo "nas-fix-perms: no paths given under $root" >&2; exit 1; fi
 for p in "$@"; do
     case "$p" in
         */../*|*/..|*/./*|*/.) echo "nas-fix-perms: refusing $p: use a plain path" >&2; exit 1 ;;
@@ -75,9 +76,13 @@ q() {
     printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
 }
 
-cmd="sudo -p '[sudo] password for %u on %H: ' sh -c $(q "$remote") nas-fix-perms $(q "$root")"
-for p in "$@"; do
-    cmd="$cmd $(q "$p")"
+sudo="sudo -p '[sudo] password for %u on %H: ' sh -c $(q "$remote") nas-fix-perms"
+cmd=$sudo
+for arg in "$@"; do
+    case "$arg" in
+        --) cmd="$cmd && $sudo" ;;
+        *) cmd="$cmd $(q "$arg")" ;;
+    esac
 done
 
 echo "--- Setting owner root:root and inherited permissions on $host ---"

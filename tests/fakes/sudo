@@ -1,0 +1,6 @@
+#!/bin/sh
+# Stands in for sudo: notes that it was asked, then runs the command as is.
+[ "$1" = "-p" ] && shift 2
+echo asked >> "$FAKE_LOG/sudo"
+[ -e "$FAKE_LOG/sudo-fails" ] && exit 1
+exec "$@"

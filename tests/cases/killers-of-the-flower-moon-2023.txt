@@ -1,0 +1,55 @@
+# Extras of exactly the same length.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Killers of the Flower Moon (2023) [tmdbid-466420]
+
+[disc Killers of the Flower Moon (2023) [UHD]]
+00007.mpls           | 3:25:47 |  97715515392 |  12 | 13 | film
+00001.m2ts           |    0:30 |       350208 |   0 | 1 | skip
+00003.m2ts           |    0:46 |     96731136 |   0 | 3 | skip
+00005.m2ts           |    0:10 |     36526080 |   0 | 5 | skip
+00011.m2ts           |    0:38 |     78434304 |   0 | 11 | skip
+00013.m2ts           | 3:25:47 |  97715515392 |   0 | 13 | skip
+
+[disc Killers of the Flower Moon (2023) [BD]]
+00009.mpls           | 3:25:47 |  44511406080 |  12 | 17 | skip
+00018.mpls           |    0:17 |      6727680 |   1 | 7,9 | skip
+00019.mpls           |    0:17 |      5572608 |   1 | 11,13 | skip
+00001.m2ts           |    0:30 |       350208 |   0 | 1 | skip
+00003.m2ts           |    0:46 |     96737280 |   0 | 3 | skip
+00005.m2ts           |    0:10 |     36526080 |   0 | 5 | skip
+00015.m2ts           |    0:38 |     78434304 |   0 | 15 | skip
+00019.m2ts           |    3:15 |    392036352 |   0 | 19 | featurettes/Featurette 01
+00021.m2ts           |    1:14 |    148783104 |   0 | 21 | featurettes/Featurette 02
+00023.m2ts           |    2:33 |    308103168 |   0 | 23 | featurettes/Featurette 03
+00025.m2ts           |    1:30 |    178415616 |   0 | 25 | featurettes/Featurette 04
+00027.m2ts           |    1:00 |    120201216 |   0 | 27 | ? featurettes/Featurette 06
+00029.m2ts           |    1:00 |    119691264 |   0 | 29 | ? featurettes/Featurette 05
+00031.m2ts           |    1:00 |    119334912 |   0 | 31 | ? featurettes/Featurette 07
+00033.m2ts           |    2:00 |    239007744 |   0 | 33 | featurettes/Featurette 08
+00035.m2ts           |    0:30 |      2236416 |   0 | 35 | skip
+
+[extras list]
+Featurettes:
+- "Featurette 01" (3:15)
+- "Featurette 02" (1:14)
+- "Featurette 03" (2:33)
+- "Featurette 04" (1:30)
+- "Featurette 06" (1:00)
+- "Featurette 05" (1:00)
+- "Featurette 07" (1:00)
+- "Featurette 08" (2:00)
+
+[library]
+Killers of the Flower Moon (2023) [tmdbid-466420]/Killers of the Flower Moon (2023) [tmdbid-466420].iso -> Killers of the Flower Moon (2023) [UHD].iso
+Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 01.mkv
+Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 02.mkv
+Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 03.mkv
+Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 04.mkv
+Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 06.mkv
+Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 05.mkv
+Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 07.mkv
+Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 08.mkv

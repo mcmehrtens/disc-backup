@@ -1,0 +1,39 @@
+# Two cuts of the same length on one disc. Only a person can tell which is which.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Following (1999) [tmdbid-11660]
+
+[disc Following (1999) [BD]]
+00001.mpls           | 1:10:10 |  22832394240 |  13 | 327 | ? film/1080p - Theatrical Cut
+00021.mpls           |    1:54 |    489572352 |   2 | 304,295 | ? skip
+00801.mpls           | 1:10:10 |  15666229248 |  13 | 326 | ? film/1080p - Linear Cut
+00802.mpls           |    9:55 |   1969489920 |   3 | 307 | featurettes/Script to Film
+00231.m2ts           |    0:20 |     84965376 |   0 | 231 | skip
+00295.m2ts           |    0:57 |    244795392 |   0 | 295 | skip
+00304.m2ts           |    0:57 |    244776960 |   0 | 304 | skip
+00305.m2ts           |   26:21 |   7276111872 |   0 | 305 | interviews/2010 Interview with Director Christopher Nolan
+00308.m2ts           |    2:56 |    812900352 |   0 | 308 | featurettes/Doodlebug
+00309.m2ts           |    1:20 |    364572672 |   0 | 309 | trailers/Theatrical Trailer
+00310.m2ts           |    1:30 |    317042688 |   0 | 310 | trailers/Re-Release Trailer
+
+[extras list]
+Featurettes:
+- "Script to Film" (9:55)
+- "Doodlebug" (2:56)
+Interviews:
+- "2010 Interview with Director Christopher Nolan" (26:21)
+Trailers:
+- "Theatrical Trailer" (1:20)
+- "Re-Release Trailer" (1:30)
+
+[library]
+Following (1999) [tmdbid-11660]/Following (1999) [tmdbid-11660] - 1080p - Theatrical Cut.mkv
+Following (1999) [tmdbid-11660]/Following (1999) [tmdbid-11660] - 1080p - Linear Cut.mkv
+Following (1999) [tmdbid-11660]/featurettes/Script to Film.mkv
+Following (1999) [tmdbid-11660]/interviews/2010 Interview with Director Christopher Nolan.mkv
+Following (1999) [tmdbid-11660]/featurettes/Doodlebug.mkv
+Following (1999) [tmdbid-11660]/trailers/Theatrical Trailer.mkv
+Following (1999) [tmdbid-11660]/trailers/Re-Release Trailer.mkv
