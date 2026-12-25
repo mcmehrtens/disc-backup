@@ -319,11 +319,18 @@ impl Videos {
         discs: &[Disc],
         suggestions: &Suggestions,
     ) {
+        let by_pictures = known.clone();
         follow_copies(known, discs, suggestions);
         for (disc, suggested) in discs.iter().zip(&suggestions.titles) {
             let season = disc.name.season;
             // Then a name alone can't say which season's extra it is.
             let too_vague = place.library == Library::Shows && season.is_none();
+            // The pictures say which title these are, so a name or runtime can't give them to another.
+            let taken: BTreeSet<_> = by_pictures
+                .iter()
+                .filter(|((folder, _), _)| *folder == disc.folder)
+                .filter_map(|(_, path)| path.as_ref())
+                .collect();
             for (title, suggestion) in disc.titles.iter().zip(suggested) {
                 let choice = perhaps(&suggestion.choice);
                 let at = (disc.folder.clone(), title.key.clone());
@@ -338,7 +345,7 @@ impl Videos {
                 });
                 let (ruled_out, alike): (Vec<_>, Vec<_>) = alike.partition(|video| {
                     let at = (disc.folder.clone(), title.key.clone(), video.path.clone());
-                    self.ruled_out.contains(&at)
+                    taken.contains(&video.path) || self.ruled_out.contains(&at)
                 });
                 let same = alike
                     .into_iter()
@@ -598,6 +605,56 @@ mod tests {
             .iter()
             .map(|disc| disc[0].choice.to_string());
         assert_eq!(choices.collect::<Vec<_>>(), ["trailers/Teaser", "skip"]);
+    }
+
+    #[test]
+    fn a_menu_as_long_as_an_extra_doesnt_take_its_place() {
+        let title = |key: &str, seconds: u32, clips: &[u32]| Title {
+            index: 0,
+            key: key.to_owned(),
+            angle: 1,
+            seconds,
+            bytes: 100_000_000,
+            chapters: 0,
+            clips: clips.to_vec(),
+        };
+        let folder = "Film (1997) [BD]";
+        let discs = [Disc {
+            folder: folder.to_owned(),
+            name: crate::disc::DiscName::parse(folder).unwrap(),
+            // The first repeats its last clip dozens of times, so its pictures can't be placed.
+            titles: vec![
+                title("00834.mpls", 70, &[374, 364, 365]),
+                title("00029.m2ts", 71, &[29]),
+            ],
+        }];
+        let path = "Film (1997) [tmdbid-9]/deleted scenes/The Cabin.mkv".to_owned();
+        let shelf = Shelf {
+            library: Library::Movies,
+            folder: "Film (1997) [tmdbid-9]".to_owned(),
+            files: [path.clone()].into(),
+        };
+        let listed = crate::extras::parse("Deleted Scenes:\n- \"The Cabin\" (1:11)");
+        let mut suggestions = crate::suggest::suggest(&discs, &shelf, &Known::new(), &listed);
+        // As if the list's runtime fits the menu best.
+        let cabin: Choice = "deleted scenes/The Cabin".parse().unwrap();
+        suggestions.titles[0][0].choice = Choice::Undecided(Some(Box::new(cabin)));
+        let videos = Videos::new(vec![Video {
+            path: path.clone(),
+            seconds: Some(71.4),
+        }]);
+        let mut known = Known::from([(
+            (folder.to_owned(), "00029.m2ts".to_owned()),
+            Some(path.clone()),
+        )]);
+        videos.find_by_name(&mut known, &shelf, &discs, &suggestions);
+        suggestions.titles[0][1].choice = Choice::Undecided(None);
+        apply(&known, &shelf, &discs, &mut suggestions);
+        let choices = suggestions.titles[0]
+            .iter()
+            .map(|suggestion| suggestion.choice.to_string());
+        let choices: Vec<_> = choices.collect();
+        assert_eq!(choices, ["?", "deleted scenes/The Cabin"]);
     }
 
     #[test]
