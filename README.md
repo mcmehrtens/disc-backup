@@ -137,9 +137,22 @@ The tests are in three layers:
 |---|---|
 | `src/` | Each rule on its own |
 | `tests/cases/` | The names given to everything on real discs, and the exact paths in the library |
-| `tests/end_to_end.rs`, `tests/nas_scripts.rs` | The whole program and the NAS scripts, with a local folder as the NAS and stand-ins (`tests/fakes/`) for MakeMKV and ssh. Includes damaged uploads, failed rips and lost connections |
+| `tests/end_to_end.rs`, `tests/nas_scripts.rs` | The whole program and the NAS scripts, with a local folder as the NAS and stand-ins (`tests/fakes/`) for MakeMKV and ssh. Includes damaged uploads, failed rips and lost connections. One test has the real ffmpeg tell lookalike videos apart |
 
-CI runs them on Linux and on a Mac. Only the Mac can mount the ISOs that the end-to-end tests build.
+CI runs them on Linux and on a Mac. Only the Mac can mount the ISOs that the end-to-end tests build, and
+those tests need `brew install ffmpeg rsync`.
+
+CI has neither your discs nor your library, so after a change to `src/known.rs`, which recognizes videos
+that the library has already, run this too:
+
+```
+scripts/check_library.py                       # every show in tests/cases/
+scripts/check_library.py --all                 # the films as well
+scripts/check_library.py "Death Note (2006)"   # only this one
+```
+
+It has `disc` compare the real ISOs on the NAS with the real library, and checks every name against the
+cases. It changes nothing, and all the shows take most of an hour.
 
 ### When `disc` gets a title wrong
 

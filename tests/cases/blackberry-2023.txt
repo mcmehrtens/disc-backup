@@ -1,0 +1,65 @@
+# A miniseries cut of the film on its own disc, kept as extras because TMDB has no entry for it.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: BlackBerry (2023) [tmdbid-1016084]
+
+[disc BlackBerry (2023) [BD]]
+00014.mpls           | 1:59:47 |  32226127872 |   8 | 27 | film
+00011.m2ts           |    4:19 |   1052104704 |   0 | 11 | featurettes/Editing BlackBerry
+00007.m2ts           |    4:06 |    996206592 |   0 | 7 | featurettes/The Crew of BlackBerry
+00021.m2ts           |    5:43 |   1391296512 |   0 | 21 | extras/Goofs and Spoofs
+00017.m2ts           |    4:37 |   1124904960 |   0 | 17 | featurettes/Locations and Art
+00001.m2ts           |    1:04 |    255209472 |   0 | 1 | ? skip
+00023.m2ts           |    3:41 |    894547968 |   0 | 23 | featurettes/Fly on the Wall
+00019.m2ts           |   10:21 |   2509486080 |   0 | 19 | featurettes/Creating Animatics
+00003.m2ts           |    0:10 |       122880 |   0 | 3 | skip
+00015.m2ts           |    7:39 |   1854351360 |   0 | 15 | featurettes/Cinematography
+00005.m2ts           |    0:19 |     43112448 |   0 | 5 | skip
+00013.m2ts           |    4:10 |   1013532672 |   0 | 13 | featurettes/Directing BlackBerry
+00025.m2ts           |    2:24 |    583071744 |   0 | 25 | trailers/Theatrical Trailer
+00009.m2ts           |    6:16 |   1300248576 |   0 | 9 | featurettes/Scoring BlackBerry
+
+[disc BlackBerry (2023) Bonus Miniseries [BD]]
+00006.mpls           |   44:32 |  13152227328 |   5 | 11 | ? other/Miniseries 3 - Storm
+00004.mpls           |   46:36 |  13893697536 |   5 | 7 | ? other/Miniseries 1 - PocketLink
+00008.mpls           | 2:10:57 |  38835185664 |  15 | 7,9,11 | skip
+00005.mpls           |   39:48 |  11789260800 |   5 | 9 | ? other/Miniseries 2 - PalmBerry
+00001.m2ts           |    1:04 |    255363072 |   0 | 1 | skip
+00003.m2ts           |    0:10 |       122880 |   0 | 3 | skip
+00005.m2ts           |    0:19 |     43112448 |   0 | 5 | skip
+
+[extras list]
+DISC ONE
+* The Film - Theatrical Version (119:47)
+(1) Audio Commentary with director Matt Johnson and editor Curt Lobb
+(2) Audio Commentary with director Matt Johnson, writer/producer Matt Miller, executive producer/composer Jay McCarrol, associate producer/cinematographer Jared Raab, and production designer Adam Belanger
+(3) Audio Commentary with former RIM engineer Matthais Wand
+"The Crew of BlackBerry" featurette (4:06)
+"Scoring BlackBerry" featurette (6:16)
+"Editing BlackBerry" featurette (4:19)
+"Directing BlackBerry" featurette (4:10)
+"Cinematography" featurette (7:39)
+"Locations and Art" featurette (4:37)
+"Creating Animatics" featurette (10:21)
+"Goofs and Spoofs" gag reel (5:43)
+"Fly on the Wall" featurette (3:41)
+Theatrical Trailer (2:24)
+
+[library]
+BlackBerry (2023) [tmdbid-1016084]/BlackBerry (2023) [tmdbid-1016084].iso -> BlackBerry (2023) [BD].iso
+BlackBerry (2023) [tmdbid-1016084]/featurettes/Editing BlackBerry.mkv
+BlackBerry (2023) [tmdbid-1016084]/featurettes/The Crew of BlackBerry.mkv
+BlackBerry (2023) [tmdbid-1016084]/extras/Goofs and Spoofs.mkv
+BlackBerry (2023) [tmdbid-1016084]/featurettes/Locations and Art.mkv
+BlackBerry (2023) [tmdbid-1016084]/featurettes/Fly on the Wall.mkv
+BlackBerry (2023) [tmdbid-1016084]/featurettes/Creating Animatics.mkv
+BlackBerry (2023) [tmdbid-1016084]/featurettes/Cinematography.mkv
+BlackBerry (2023) [tmdbid-1016084]/featurettes/Directing BlackBerry.mkv
+BlackBerry (2023) [tmdbid-1016084]/trailers/Theatrical Trailer.mkv
+BlackBerry (2023) [tmdbid-1016084]/featurettes/Scoring BlackBerry.mkv
+BlackBerry (2023) [tmdbid-1016084]/other/Miniseries 3 - Storm.mkv
+BlackBerry (2023) [tmdbid-1016084]/other/Miniseries 1 - PocketLink.mkv
+BlackBerry (2023) [tmdbid-1016084]/other/Miniseries 2 - PalmBerry.mkv

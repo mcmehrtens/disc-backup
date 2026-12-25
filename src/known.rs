@@ -1,8 +1,8 @@
 //! Recognizes videos that the library has already, whatever they're called there.
 //!
 //! Comparing files won't do, because `MakeMKV` writes a different one each time. What they show
-//! stays the same, so this compares the pictures at the start. Episodes can share their opening,
-//! so those are compared further in. The times of their chapters won't do instead, because some
+//! stays the same, so this compares pictures from the middle. Those from the start won't do, because
+//! episodes and extras can share their opening. Neither will the times of the chapters, because some
 //! shows cut every episode to the same pattern.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -24,18 +24,14 @@ use crate::suggest::{Disc, Library, Suggestions};
 
 /// Enough of an MKV to hold its runtime.
 const HEADER: usize = 1_000_000;
-/// Enough of an extra to hold a few seconds of video.
-const START: usize = 24_000_000;
-const FRAMES: &str = "240";
-/// How many episodes to read from the NAS at a time.
+/// How many videos to read from the NAS at a time.
 const AT_ONCE: usize = 6;
-/// With fewer different pictures than this, it may only be a logo or a black screen.
-const FEWEST_FRAMES: usize = 24;
-/// Enough of an episode to hold a few key pictures, which are the ones stored whole. Those are much
+/// Enough of a video to hold a few key pictures, which are the ones stored whole. Those are much
 /// quicker to read than all of them.
 const MIDDLE: usize = 48_000_000;
 const KEY_PICTURES: [&str; 2] = ["-skip_frame", "nokey"];
-const FEWEST_KEY_PICTURES: usize = 3;
+/// With fewer different pictures than this, it may only be a logo or a black screen.
+const FEWEST_PICTURES: usize = 3;
 /// An MKV can start this many seconds earlier or later than the title does.
 const MARGIN: f64 = 12.0;
 /// Where the pictures start in an MKV: the first of the clusters that hold them.
@@ -44,6 +40,9 @@ const CLUSTER: [u8; 4] = [0x1f, 0x43, 0xb6, 0x75];
 /// What's known about titles, by disc and key: the file in the library that's the same video, or
 /// nothing if there's another video under the name that was suggested.
 pub type Known = BTreeMap<(String, String), Option<String>>;
+
+/// Titles that a video in the library isn't, going by its pictures: disc, key and the video's path.
+type RuledOut = BTreeSet<(String, String, String)>;
 
 /// An extra or episode in the library.
 struct Video {
@@ -93,7 +92,7 @@ fn read_header(path: String, start: Vec<u8>) -> Result<Video> {
     Ok(Video { path, seconds })
 }
 
-/// Fingerprints of the pictures somewhere in an episode, and the seconds they're from.
+/// Fingerprints of the pictures in the middle of a video, and the seconds they're from.
 struct Middle {
     pictures: BTreeSet<String>,
     from: f64,
@@ -101,16 +100,20 @@ struct Middle {
 }
 
 impl Middle {
-    /// Reads it from an episode in the library. Without any pictures, nothing will match it.
+    /// Reads it from a video in the library. Without any pictures, nothing will match it.
     fn read(nas: &Nas, kind: Library, path: &str) -> Result<Self> {
         let (start, middle) = nas.middle_of(kind.folder(), path, HEADER, MIDDLE)?;
+        Self::of(start, &middle)
+    }
+
+    fn of(start: Vec<u8>, middle: &[u8]) -> Result<Self> {
         let text = pipe(
             Command::new("ffmpeg")
                 .args(["-v", "error"])
                 .args(KEY_PICTURES)
                 .args(["-copyts", "-i", "-", "-map", "0:v:0"])
                 .args(["-f", "framemd5", "-"]),
-            join(start, &middle),
+            join(start, middle),
         )?;
         let unit = text.lines().find_map(|line| {
             let (over, under) = line.strip_prefix("#tb 0: ")?.split_once('/')?;
@@ -162,7 +165,7 @@ fn read_middles<'a>(
                 .collect();
             let results = readers.into_iter().map(|reader| {
                 let result = reader.join();
-                result.unwrap_or_else(|_| Err(anyhow!("couldn't compare the episodes")))
+                result.unwrap_or_else(|_| Err(anyhow!("couldn't compare the videos")))
             });
             results.collect::<Result<Vec<_>>>()
         })?;
@@ -171,37 +174,53 @@ fn read_middles<'a>(
     Ok(())
 }
 
-/// Which of these episodes a title on a disc is.
-fn episode_of<'a>(
+/// Which of these videos a title on a disc is. Nothing if its pictures can't be read.
+fn same_as<'a>(
     middles: &[(&'a String, &Middle)],
-    streams: &Path,
-    list: &[u8],
+    backup: &Path,
     title: &Title,
-) -> Result<Vec<&'a String>> {
+) -> Result<Option<Vec<&'a String>>> {
     let from = middles.iter().map(|(_, middle)| middle.from);
     let from = (from.fold(f64::INFINITY, f64::min) - MARGIN).max(0.0);
     let to = middles.iter().map(|(_, middle)| middle.to);
     let to = to.fold(0.0, f64::max) + MARGIN;
-    let Some((clip, start)) = playlist::moment(list, &title.clips, from) else {
-        return Ok(Vec::new());
+    let stretches = if title.is_bare_clip() {
+        None
+    } else {
+        let list = title.key.split(['(', ' ']).next().unwrap_or_default();
+        let list = fs::read(backup.join("PLAYLIST").join(list)).unwrap_or_default();
+        playlist::stretches(&list, &title.clips, title.seconds, (from, to))
     };
-    let text = pipe(
-        Command::new("ffmpeg")
-            .args(["-v", "error"])
-            .args(KEY_PICTURES)
-            .args(["-seek_timestamp", "1"])
-            .args(["-ss", &format!("{start:.3}")])
-            .args(["-t", &format!("{:.3}", to - from)])
-            .arg("-i")
-            .arg(streams.join(format!("{clip:05}.m2ts")))
-            .args(["-map", "0:v:0", "-f", "framemd5", "-"]),
-        Vec::new(),
-    )?;
-    let pictures = fingerprints(&text);
+    // Without a playlist to say which times it plays, it's all of the file.
+    let whole = stretches.is_none();
+    let stretches = match (stretches, &title.clips[..]) {
+        (Some(stretches), _) => stretches,
+        (None, [clip]) => vec![(*clip, from, to - from)],
+        (None, _) => return Ok(None),
+    };
+    let mut pictures = BTreeSet::new();
+    for (clip, start, length) in stretches {
+        let text = pipe(
+            Command::new("ffmpeg")
+                .args(["-v", "error"])
+                .args(KEY_PICTURES)
+                .args(["-seek_timestamp", if whole { "0" } else { "1" }])
+                .args(["-ss", &format!("{start:.3}")])
+                .args(["-t", &format!("{length:.3}")])
+                .arg("-i")
+                .arg(backup.join(format!("STREAM/{clip:05}.m2ts")))
+                .args(["-map", "0:v:0", "-f", "framemd5", "-"]),
+            Vec::new(),
+        )?;
+        pictures.append(&mut fingerprints(&text));
+    }
+    if pictures.is_empty() {
+        return Ok(None);
+    }
     let same = middles
         .iter()
-        .filter(|(_, middle)| same_pictures(&middle.pictures, &pictures, FEWEST_KEY_PICTURES));
-    Ok(same.map(|(path, _)| *path).collect())
+        .filter(|(_, middle)| same_pictures(&middle.pictures, &pictures));
+    Ok(Some(same.map(|(path, _)| *path).collect()))
 }
 
 fn fingerprints(text: &str) -> BTreeSet<String> {
@@ -211,26 +230,25 @@ fn fingerprints(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// Fingerprints of the pictures at the start of a video. `data` is for `-` as the file.
-fn frames(file: &str, data: Vec<u8>) -> Result<BTreeSet<String>> {
-    let text = pipe(
-        Command::new("ffmpeg")
-            .args(["-v", "error", "-i", file, "-map", "0:v:0"])
-            .args(["-frames:v", FRAMES, "-f", "framemd5", "-"]),
-        data,
-    )?;
-    Ok(fingerprints(&text))
-}
-
-fn same_pictures(library: &BTreeSet<String>, disc: &BTreeSet<String>, fewest: usize) -> bool {
+fn same_pictures(library: &BTreeSet<String>, disc: &BTreeSet<String>) -> bool {
     let shared = library.intersection(disc).count();
-    library.len() >= fewest && shared * 10 >= library.len() * 9
+    library.len() >= FEWEST_PICTURES && shared * 10 >= library.len() * 9
 }
 
 /// The library's extras and episodes. The film itself isn't one of them.
-pub struct Videos(Vec<Video>);
+pub struct Videos {
+    all: Vec<Video>,
+    ruled_out: RuledOut,
+}
 
 impl Videos {
+    fn new(all: Vec<Video>) -> Self {
+        Self {
+            all,
+            ruled_out: RuledOut::new(),
+        }
+    }
+
     pub fn read(nas: &Nas, shelf: &Shelf) -> Result<Self> {
         let paths: Vec<_> = shelf
             .files
@@ -239,7 +257,7 @@ impl Videos {
             .cloned()
             .collect();
         if paths.is_empty() {
-            return Ok(Self(Vec::new()));
+            return Ok(Self::new(Vec::new()));
         }
         println!("Reading {} videos in the library", paths.len());
         let starts = nas.starts_of(shelf.library.folder(), &paths, HEADER)?;
@@ -247,63 +265,42 @@ impl Videos {
         videos
             .map(|(path, start)| read_header(path, start))
             .collect::<Result<_>>()
-            .map(Self)
+            .map(Self::new)
     }
 
     /// Finds the titles that are in the library, going by what they show.
-    pub fn find(&self, nas: &Nas, kind: Library, root: &Path, discs: &[Disc]) -> Result<Known> {
+    pub fn find(&mut self, nas: &Nas, kind: Library, root: &Path, discs: &[Disc]) -> Result<Known> {
         let mut known = Known::new();
-        let mut in_library: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
         let mut middles: BTreeMap<&str, Middle> = BTreeMap::new();
         for disc in discs {
-            if !self.0.is_empty() {
+            if !self.all.is_empty() {
                 println!("Comparing them with {}", disc.folder);
             }
             let backup = backup_path(root, &disc.folder).join("BDMV");
-            let of_a_length = self.0.iter().filter(|video| {
+            let of_a_length = self.all.iter().filter(|video| {
                 let mut titles = disc.titles.iter().filter(|title| !title.clips.is_empty());
-                is_episode(&video.path) && titles.any(|title| video.lasts(title))
+                titles.any(|title| video.lasts(title))
             });
             let of_a_length = of_a_length.map(|video| video.path.as_str()).collect();
             read_middles(&mut middles, nas, kind, &of_a_length)?;
-            for title in disc.titles.iter().filter(|title| title.angle <= 1) {
-                let Some(clip) = title.clips.first() else {
-                    continue;
-                };
-                let clip = backup.join(format!("STREAM/{clip:05}.m2ts"));
-                let mut pictures = None;
-                let mut same = Vec::new();
-                let mut episodes = Vec::new();
-                for video in self.0.iter().filter(|video| video.lasts(title)) {
-                    if is_episode(&video.path) {
-                        episodes.push(&video.path);
-                        continue;
-                    }
-                    if pictures.is_none() {
-                        pictures = Some(frames(&clip.to_string_lossy(), Vec::new())?);
-                    }
-                    if !in_library.contains_key(video.path.as_str()) {
-                        let paths = [video.path.clone()];
-                        let start = nas.starts_of(kind.folder(), &paths, START)?;
-                        let start = start.into_iter().next().unwrap_or_default();
-                        in_library.insert(&video.path, frames("-", start)?);
-                    }
-                    if let (Some(theirs), Some(ours)) =
-                        (in_library.get(video.path.as_str()), &pictures)
-                        && same_pictures(theirs, ours, FEWEST_FRAMES)
-                    {
-                        same.push(&video.path);
-                    }
-                }
-                let episodes: Vec<_> = episodes
-                    .into_iter()
-                    .filter_map(|path| Some((path, middles.get(path.as_str())?)))
+            let titles = disc.titles.iter().filter(|title| !title.clips.is_empty());
+            for title in titles.filter(|title| title.angle <= 1) {
+                let alike = self.all.iter().filter(|video| video.lasts(title));
+                let alike: Vec<_> = alike
+                    .filter_map(|video| Some((&video.path, middles.get(video.path.as_str())?)))
                     .filter(|(_, middle)| !middle.pictures.is_empty())
                     .collect();
-                if !episodes.is_empty() {
-                    let list = title.key.split(['(', ' ']).next().unwrap_or_default();
-                    let list = fs::read(backup.join("PLAYLIST").join(list)).unwrap_or_default();
-                    same.extend(episode_of(&episodes, &backup.join("STREAM"), &list, title)?);
+                if alike.is_empty() {
+                    continue;
+                }
+                let Some(same) = same_as(&alike, &backup, title)? else {
+                    continue;
+                };
+                for (path, middle) in alike {
+                    if middle.pictures.len() >= FEWEST_PICTURES && !same.contains(&path) {
+                        let at = (disc.folder.clone(), title.key.clone(), path.clone());
+                        self.ruled_out.insert(at);
+                    }
                 }
                 if let [only] = same[..] {
                     let at = (disc.folder.clone(), title.key.clone());
@@ -322,35 +319,58 @@ impl Videos {
         discs: &[Disc],
         suggestions: &Suggestions,
     ) {
+        follow_copies(known, discs, suggestions);
         for (disc, suggested) in discs.iter().zip(&suggestions.titles) {
             let season = disc.name.season;
-            if place.library == Library::Shows && season.is_none() {
-                continue;
-            }
+            // Then a name alone can't say which season's extra it is.
+            let too_vague = place.library == Library::Shows && season.is_none();
             for (title, suggestion) in disc.titles.iter().zip(suggested) {
-                let choice = match &suggestion.choice {
-                    Choice::Undecided(Some(choice)) => choice,
-                    choice => choice,
-                };
+                let choice = perhaps(&suggestion.choice);
                 let at = (disc.folder.clone(), title.key.clone());
                 let (Choice::Extra { name, .. }, false) = (choice, known.contains_key(&at)) else {
                     continue;
                 };
                 let path = destination(place, season, choice, "mkv").unwrap_or_default();
-                let alike = self.0.iter().filter(|video| {
+                let alike = self.all.iter().filter(|video| {
                     let in_season = season
                         .is_none_or(|season| video.path.contains(&format!("/Season {season:02}/")));
-                    in_season && plain(stem(&video.path)) == plain(name)
+                    in_season && same_name(&video.path, name)
+                });
+                let (ruled_out, alike): (Vec<_>, Vec<_>) = alike.partition(|video| {
+                    let at = (disc.folder.clone(), title.key.clone(), video.path.clone());
+                    self.ruled_out.contains(&at)
                 });
                 let same = alike
+                    .into_iter()
+                    .filter(|_| !too_vague)
                     .filter(|video| video.seconds.is_none() || video.lasts(title))
                     .max_by_key(|video| video.path == path);
                 if let Some(video) = same {
                     known.insert(at, Some(video.path.clone()));
-                } else if place.has(&path) {
+                } else if !ruled_out.is_empty() || !too_vague && place.has(&path) {
                     known.insert(at, None);
                 }
             }
+        }
+    }
+}
+
+/// The library may have a copy from another disc, such as the Blu-ray's instead of the 4K one. Their
+/// pictures differ, but it's the same extra.
+fn follow_copies(known: &mut Known, discs: &[Disc], suggestions: &Suggestions) {
+    for (disc, suggested) in discs.iter().zip(&suggestions.titles) {
+        for (title, suggestion) in disc.titles.iter().zip(suggested) {
+            let at = (disc.folder.clone(), title.key.clone());
+            let (Some((disc, title)), Some(Some(path))) = (suggestion.copy_of, known.get(&at))
+            else {
+                continue;
+            };
+            let original = (
+                discs[disc].folder.clone(),
+                discs[disc].titles[title].key.clone(),
+            );
+            let path = path.clone();
+            known.entry(original).or_insert(Some(path));
         }
     }
 }
@@ -362,6 +382,18 @@ pub fn is_mkv(path: &str) -> bool {
 fn stem(path: &str) -> &str {
     let name = path.rsplit('/').next().unwrap_or_default();
     name.strip_suffix(".mkv").unwrap_or(name)
+}
+
+/// What a title is, or might be.
+fn perhaps(choice: &Choice) -> &Choice {
+    match choice {
+        Choice::Undecided(Some(choice)) => choice,
+        choice => choice,
+    }
+}
+
+fn same_name(path: &str, name: &str) -> bool {
+    plain(stem(path)) == plain(name)
 }
 
 /// A name without anything that people write in different ways: `Q&A #1` and `QandA 1` alike.
@@ -388,6 +420,7 @@ pub fn choice_for(path: &str, shelf: &Shelf) -> Option<Choice> {
 /// Changes the suggestions for everything that's in the library, so none of it is ripped again.
 pub fn apply(known: &Known, shelf: &Shelf, discs: &[Disc], suggestions: &mut Suggestions) {
     let mut used = BTreeSet::new();
+    let found: BTreeSet<_> = known.values().flatten().collect();
     for (disc, suggested) in discs.iter().zip(&mut suggestions.titles) {
         let path_of = |title: &Title| {
             known
@@ -419,6 +452,13 @@ pub fn apply(known: &Known, shelf: &Shelf, discs: &[Disc], suggestions: &mut Sug
             match known.get(&(disc.folder.clone(), title.key.clone())) {
                 None => {}
                 Some(None) => {
+                    if let Choice::Extra { name, .. } = perhaps(&suggestion.choice)
+                        && found.iter().any(|path| same_name(path, name))
+                    {
+                        // Its runtime fits, but the pictures say that another title is the one.
+                        suggestion.choice = Choice::Undecided(None);
+                        continue;
+                    }
                     if !matches!(suggestion.choice, Choice::Undecided(_)) {
                         let choice = Box::new(suggestion.choice.clone());
                         suggestion.choice = Choice::Undecided(Some(choice));
@@ -446,6 +486,11 @@ pub fn apply(known: &Known, shelf: &Shelf, discs: &[Disc], suggestions: &mut Sug
 }
 
 #[cfg(test)]
+#[path = "../tests/common/video.rs"]
+#[cfg(target_os = "macos")]
+mod video;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -465,11 +510,11 @@ mod tests {
     fn pictures_must_nearly_all_match() {
         let set = |range: std::ops::Range<u32>| range.map(|n| n.to_string()).collect();
         let library: BTreeSet<String> = set(0..200);
-        assert!(same_pictures(&library, &set(0..240), 24));
-        assert!(same_pictures(&library, &set(10..240), 24));
-        assert!(!same_pictures(&library, &set(100..340), 24));
+        assert!(same_pictures(&library, &set(0..240)));
+        assert!(same_pictures(&library, &set(10..240)));
+        assert!(!same_pictures(&library, &set(100..340)));
         // Only a logo.
-        assert!(!same_pictures(&set(0..5), &set(0..240), 24));
+        assert!(!same_pictures(&set(0..2), &set(0..240)));
     }
 
     #[test]
@@ -481,6 +526,78 @@ mod tests {
         assert_eq!(join(start, &middle), joined);
         // Too short to have a middle.
         assert_eq!(join(b"header".to_vec(), b""), b"header");
+    }
+
+    /// Only on macOS, like the program itself, so that Linux can do without ffmpeg.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn ffmpeg_reads_the_middle_wherever_it_starts() {
+        let folder = tempfile::tempdir().unwrap();
+        let (stream, mkv) = (folder.path().join("1.m2ts"), folder.path().join("1.mkv"));
+        video::on_disc(&stream, 1);
+        video::rip(&stream, &mkv);
+        let mkv = fs::read(mkv).unwrap();
+        let start = &mkv[..HEADER];
+        for at in (HEADER..mkv.len() - 4_000_000).step_by(9_999_991) {
+            let middle = Middle::of(start.to_vec(), &mkv[at..at + 4_000_000]).unwrap();
+            assert!(middle.pictures.len() >= FEWEST_PICTURES, "from {at}");
+            assert!(middle.from > 0.0 && middle.from <= middle.to, "from {at}");
+        }
+        // The end of a cluster can look like 100 MB of padding to skip, as in one real episode.
+        let mut middle = vec![0xec, 0x01, 0, 0, 0, 0x05, 0xf5, 0xe1, 0x00];
+        middle.extend(&mkv[mkv.len() / 2..][..4_000_000]);
+        let middle = Middle::of(start.to_vec(), &middle).unwrap();
+        assert!(middle.pictures.len() >= FEWEST_PICTURES);
+    }
+
+    #[test]
+    fn a_copy_from_another_disc_is_the_same_extra() {
+        let disc = |folder: &str, key: &str, seconds: u32, bytes: u64| Disc {
+            folder: folder.to_owned(),
+            name: crate::disc::DiscName::parse(folder).unwrap(),
+            titles: vec![Title {
+                index: 0,
+                key: key.to_owned(),
+                angle: 1,
+                seconds,
+                bytes,
+                chapters: 0,
+                clips: vec![1],
+            }],
+        };
+        let discs = [
+            disc("Film (2014) [UHD]", "00059.m2ts", 121, 672_000_000),
+            disc("Film (2014) [BD]", "00010.m2ts", 120, 155_000_000),
+        ];
+        let path = "Film (2014) [tmdbid-9]/trailers/Teaser.mkv".to_owned();
+        let shelf = Shelf {
+            library: Library::Movies,
+            folder: "Film (2014) [tmdbid-9]".to_owned(),
+            files: [path.clone()].into(),
+        };
+        let listed = crate::extras::parse("\"Teaser\" trailer (2:00)");
+        let mut suggestions = crate::suggest::suggest(&discs, &shelf, &Known::new(), &listed);
+        // The library has the Blu-ray's, so the pictures don't match those of the 4K disc.
+        let at = |disc: usize| {
+            (
+                discs[disc].folder.clone(),
+                discs[disc].titles[0].key.clone(),
+            )
+        };
+        let mut videos = Videos::new(vec![Video {
+            path: path.clone(),
+            seconds: Some(120.1),
+        }]);
+        videos.ruled_out.insert((at(0).0, at(0).1, path.clone()));
+        let mut known = Known::from([(at(1), Some(path.clone()))]);
+        videos.find_by_name(&mut known, &shelf, &discs, &suggestions);
+        assert_eq!(known.get(&at(0)), Some(&Some(path)));
+        apply(&known, &shelf, &discs, &mut suggestions);
+        let choices = suggestions
+            .titles
+            .iter()
+            .map(|disc| disc[0].choice.to_string());
+        assert_eq!(choices.collect::<Vec<_>>(), ["trailers/Teaser", "skip"]);
     }
 
     #[test]

@@ -128,12 +128,12 @@ folder: The Legend of Korra (2012) [tmdbid-33880]
 00053.m2ts           |    0:11 |     26572800 |   0 | 53 | skip
 01010.m2ts           |    0:45 |    106168320 |   0 | 1010 | skip
 01011.m2ts           |    0:45 |    106168320 |   0 | 1011 | skip
-01030.m2ts           |    6:01 |   1213003776 |   0 | 1030 | featurettes/Disc 02 Featurette 08
+01030.m2ts           |    6:01 |   1213003776 |   0 | 1030 | featurettes/Disc 02 Featurette 03
 01031.m2ts           |    6:23 |   1286608896 |   0 | 1031 | featurettes/Disc 02 Featurette 04
 01033.m2ts           |    3:51 |    775815168 |   0 | 1033 | featurettes/Disc 02 Featurette 05
 01035.m2ts           |    5:35 |   1126465536 |   0 | 1035 | featurettes/Disc 02 Featurette 06
 01036.m2ts           |    4:48 |    969228288 |   0 | 1036 | featurettes/Disc 02 Featurette 07
-01037.m2ts           |    6:02 |   1214810112 |   0 | 1037 | featurettes/Disc 02 Featurette 03
+01037.m2ts           |    6:02 |   1214810112 |   0 | 1037 | featurettes/Disc 02 Featurette 08
 01038.m2ts           |    7:15 |   1461233664 |   0 | 1038 | featurettes/Disc 02 Featurette 09
 
 [disc The Legend of Korra (2012) Book Four - Balance Disc 01 [BD]]
@@ -173,12 +173,12 @@ folder: The Legend of Korra (2012) [tmdbid-33880]
 Featurettes:
 - "Disc 02 Featurette 01" (14:33)
 - "Disc 02 Featurette 02" (9:44)
-- "Disc 02 Featurette 08" (6:01)
+- "Disc 02 Featurette 03" (6:01)
 - "Disc 02 Featurette 04" (6:23)
 - "Disc 02 Featurette 05" (3:51)
 - "Disc 02 Featurette 06" (5:35)
 - "Disc 02 Featurette 07" (4:48)
-- "Disc 02 Featurette 03" (6:02)
+- "Disc 02 Featurette 08" (6:02)
 - "Disc 02 Featurette 09" (7:15)
 
 [library]
@@ -196,12 +196,12 @@ The Legend of Korra (2012) [tmdbid-33880]/Season 01/The Legend of Korra (2012) [
 The Legend of Korra (2012) [tmdbid-33880]/Season 01/The Legend of Korra (2012) [tmdbid-33880] S01E10.mkv
 The Legend of Korra (2012) [tmdbid-33880]/Season 01/The Legend of Korra (2012) [tmdbid-33880] S01E11.mkv
 The Legend of Korra (2012) [tmdbid-33880]/Season 01/The Legend of Korra (2012) [tmdbid-33880] S01E12.mkv
-The Legend of Korra (2012) [tmdbid-33880]/Season 01/featurettes/Disc 02 Featurette 08.mkv
+The Legend of Korra (2012) [tmdbid-33880]/Season 01/featurettes/Disc 02 Featurette 03.mkv
 The Legend of Korra (2012) [tmdbid-33880]/Season 01/featurettes/Disc 02 Featurette 04.mkv
 The Legend of Korra (2012) [tmdbid-33880]/Season 01/featurettes/Disc 02 Featurette 05.mkv
 The Legend of Korra (2012) [tmdbid-33880]/Season 01/featurettes/Disc 02 Featurette 06.mkv
 The Legend of Korra (2012) [tmdbid-33880]/Season 01/featurettes/Disc 02 Featurette 07.mkv
-The Legend of Korra (2012) [tmdbid-33880]/Season 01/featurettes/Disc 02 Featurette 03.mkv
+The Legend of Korra (2012) [tmdbid-33880]/Season 01/featurettes/Disc 02 Featurette 08.mkv
 The Legend of Korra (2012) [tmdbid-33880]/Season 01/featurettes/Disc 02 Featurette 09.mkv
 The Legend of Korra (2012) [tmdbid-33880]/Season 04/The Legend of Korra (2012) [tmdbid-33880] S04E01.mkv
 The Legend of Korra (2012) [tmdbid-33880]/Season 04/The Legend of Korra (2012) [tmdbid-33880] S04E02.mkv

@@ -377,7 +377,7 @@ pub fn run(options: &Add) -> Result<()> {
     suggest::sort_discs(&mut discs, shelf.library);
     let listed = listed_extras(options, &state)?;
 
-    let videos = Videos::read(&nas, &shelf)?;
+    let mut videos = Videos::read(&nas, &shelf)?;
     let mut known = videos.find(&nas, shelf.library, &root, &discs)?;
     let mut suggestions = suggest::suggest(&discs, &shelf, &known, &listed);
     videos.find_by_name(&mut known, &shelf, &discs, &suggestions);

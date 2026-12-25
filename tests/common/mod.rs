@@ -4,12 +4,14 @@
 
 use std::env;
 use std::fs;
+use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use tempfile::TempDir;
 
 pub mod playlist;
+pub mod video;
 
 /// A name that can never exist (RFC 2606), so a mistake in the stand-ins can't reach a real NAS.
 pub const HOST: &str = "nas.invalid";
@@ -78,8 +80,26 @@ impl World {
         found
     }
 
+    /// Has videos read by the real ffmpeg from now on.
+    pub fn use_real_ffmpeg(&self) {
+        let folder = self.path("fakes");
+        fs::create_dir(&folder).unwrap();
+        for fake in fs::read_dir(repo().join("tests/fakes")).unwrap() {
+            let fake = fake.unwrap().path();
+            let name = fake.file_name().unwrap();
+            if name != "ffmpeg" && name != "ffprobe" {
+                symlink(&fake, folder.join(name)).unwrap();
+            }
+        }
+    }
+
     pub fn run(&self, command: &mut Command) -> Output {
-        let fakes = repo().join("tests/fakes");
+        let some = self.path("fakes");
+        let fakes = if some.is_dir() {
+            some
+        } else {
+            repo().join("tests/fakes")
+        };
         let path = format!("{}:{}", fakes.display(), env::var("PATH").unwrap());
         command
             .env("PATH", path)

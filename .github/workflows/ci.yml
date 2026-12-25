@@ -46,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
       # macOS comes with a different rsync, which lacks some of the options that disc uses.
-      - run: brew install rsync
+      - run: brew install ffmpeg rsync
       # Includes building made-up discs into ISOs and reading them back through macOS.
       - run: cargo test --locked
       - run: cargo build --locked --release

@@ -28,6 +28,9 @@ const TICKS: u32 = 45_000;
 const HEADER: usize = 40;
 const MARK: usize = 14;
 
+/// How many seconds a playlist can be off from the runtime that `MakeMKV` gives.
+const MISCOUNTED: f64 = 5.0;
+
 fn number16(data: &[u8], at: usize) -> Option<u16> {
     Some(u16::from_be_bytes(*data.get(at..)?.first_chunk()?))
 }
@@ -162,12 +165,19 @@ impl<'a> Playlist<'a> {
     }
 }
 
-/// Where a title is after this many seconds: the video file, and the time in it as the file itself
-/// counts, which rarely starts at zero. `clips` are the video files that the title plays, because
-/// `MakeMKV` can make several titles of one playlist.
-pub fn moment(list: &[u8], clips: &[u32], seconds: f64) -> Option<(u32, f64)> {
+/// What a title plays between two times: the video files, where to start in them, and for how long.
+/// The start is in the time that the file itself counts, which rarely begins at zero. `clips` are
+/// the video files that the title plays, because `MakeMKV` can make several titles of one playlist.
+/// Nothing if those don't add up to its runtime: some playlists stop short of what's really there.
+pub fn stretches(
+    list: &[u8],
+    clips: &[u32],
+    seconds: u32,
+    (from, to): (f64, f64),
+) -> Option<Vec<(u32, f64, f64)>> {
     let list = Playlist::parse(list)?;
-    let mut left = seconds;
+    let mut found = Vec::new();
+    let mut before = 0.0;
     for part in &list.parts {
         let clip = part.number()?;
         if !clips.contains(&clip) {
@@ -175,12 +185,14 @@ pub fn moment(list: &[u8], clips: &[u32], seconds: f64) -> Option<(u32, f64)> {
         }
         let time = |at| Some(f64::from(number32(part.raw, at)?) / f64::from(TICKS));
         let (start, end) = (time(14)?, time(18)?);
-        if left < end - start {
-            return Some((clip, start + left));
+        let length = end - start;
+        let (begin, stop) = ((from - before).max(0.0), (to - before).min(length));
+        if begin < stop {
+            found.push((clip, start + begin, stop - begin));
         }
-        left -= end - start;
+        before += length;
     }
-    None
+    ((before - f64::from(seconds)).abs() <= MISCOUNTED).then_some(found)
 }
 
 /// A disc with a playlist added for every video that lacks one.
@@ -356,8 +368,8 @@ mod tests {
         );
         // What follows the times says which languages there are.
         assert_eq!(one.parts[0].raw[13..], whole.parts[1].raw[13..]);
-        assert_eq!(one.marks.len(), 2);
-        assert_eq!(one.marks[1][4..], whole.marks[3][4..]);
+        assert_eq!(one.marks.len(), 4);
+        assert_eq!(one.marks[1][4..], whole.marks[5][4..]);
         assert!(one.marks.iter().all(|mark| mark[2..4] == [0, 0]));
         assert_eq!(data.len(), {
             let marks = place(&data, 12).unwrap();
@@ -366,13 +378,17 @@ mod tests {
     }
 
     #[test]
-    fn moments_are_in_the_time_of_their_file() {
+    fn stretches_are_in_the_time_of_their_file() {
         let list = playlist(&[(7, 1200), (8, 1300), (9, 1250)]);
+        let of = |from, to| stretches(&list, &[8, 9], 2550, (from, to)).unwrap();
         // The files in it start at 4200 seconds.
-        assert_eq!(moment(&list, &[8, 9], 500.0), Some((8, 4700.0)));
-        assert_eq!(moment(&list, &[8, 9], 1301.5), Some((9, 4201.5)));
-        assert_eq!(moment(&list, &[8, 9], 2550.0), None);
-        assert_eq!(moment(b"nonsense", &[8], 1.0), None);
+        assert_eq!(of(500.0, 560.0), [(8, 4700.0, 60.0)]);
+        assert_eq!(of(1290.0, 1310.0), [(8, 5490.0, 10.0), (9, 4200.0, 10.0)]);
+        assert_eq!(of(2540.0, 2600.0), [(9, 5440.0, 10.0)]);
+        assert_eq!(of(2600.0, 2700.0), []);
+        assert_eq!(stretches(b"nonsense", &[8], 1300, (0.0, 1.0)), None);
+        // A real one ends after 5:52 of a video that takes 31:57.
+        assert_eq!(stretches(&list, &[8], 1917, (0.0, 1.0)), None);
     }
 
     #[test]

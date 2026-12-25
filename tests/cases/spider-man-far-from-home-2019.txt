@@ -84,7 +84,7 @@ folder: Spider-Man Far From Home (2019) [tmdbid-429617]
 00344.m2ts           |    0:11 |     12453888 |   0 | 344 | skip
 00355.m2ts           |    0:10 |       122880 |   0 | 355 | skip
 00356.m2ts           |    3:22 |    485541888 |   0 | 356 | shorts/Peters To-Do List - A Short Film
-00357.m2ts           |    3:35 |    518584320 |   0 | 357 | ? featurettes/Thank You Mrs. Parker
+00357.m2ts           |    3:35 |    518584320 |   0 | 357 | ? extras/Gag Reel and Outtakes
 00359.m2ts           |    6:19 |    912427008 |   0 | 359 | featurettes/The Jump Off
 00360.m2ts           |    3:42 |    535480320 |   0 | 360 | featurettes/Stepping Up
 00361.m2ts           |    4:38 |    669235200 |   0 | 361 | featurettes/Suit Up
@@ -93,7 +93,7 @@ folder: Spider-Man Far From Home (2019) [tmdbid-429617]
 00364.m2ts           |    3:09 |    455510016 |   0 | 364 | featurettes/It Takes Two
 00365.m2ts           |    3:29 |    504354816 |   0 | 365 | featurettes/Fury and Hill
 00366.m2ts           |    1:32 |    222345216 |   0 | 366 | ? featurettes/The Ginter-Riva Effect
-00367.m2ts           |    3:35 |    517883904 |   0 | 367 | ? extras/Gag Reel and Outtakes
+00367.m2ts           |    3:35 |    517883904 |   0 | 367 | ? featurettes/Thank You Mrs. Parker
 00368.m2ts           |    4:23 |    633925632 |   0 | 368 | featurettes/Stealthy Easter Eggs
 00369.m2ts           |   11:44 |   1690392576 |   0 | 369 | featurettes/The Brothers Trust
 00370.m2ts           |    0:36 |     86575104 |   0 | 370 | skip
@@ -141,7 +141,7 @@ Spider-Man Far From Home (2019) [tmdbid-429617]/Spider-Man Far From Home (2019) 
 Spider-Man Far From Home (2019) [tmdbid-429617]/deleted scenes/Deleted and Alternate Scenes.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/extras/Select Scene Pre-Vis.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/shorts/Peters To-Do List - A Short Film.mkv
-Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Thank You Mrs. Parker.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/extras/Gag Reel and Outtakes.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/The Jump Off.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Stepping Up.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Suit Up.mkv
@@ -150,7 +150,7 @@ Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Far Far Far from Hom
 Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/It Takes Two.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Fury and Hill.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/The Ginter-Riva Effect.mkv
-Spider-Man Far From Home (2019) [tmdbid-429617]/extras/Gag Reel and Outtakes.mkv
+Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Thank You Mrs. Parker.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Stealthy Easter Eggs.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/The Brothers Trust.mkv
 Spider-Man Far From Home (2019) [tmdbid-429617]/featurettes/Teachers Travel Tips.mkv

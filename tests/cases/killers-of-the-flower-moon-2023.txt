@@ -26,8 +26,8 @@ folder: Killers of the Flower Moon (2023) [tmdbid-466420]
 00021.m2ts           |    1:14 |    148783104 |   0 | 21 | featurettes/Featurette 02
 00023.m2ts           |    2:33 |    308103168 |   0 | 23 | featurettes/Featurette 03
 00025.m2ts           |    1:30 |    178415616 |   0 | 25 | featurettes/Featurette 04
-00027.m2ts           |    1:00 |    120201216 |   0 | 27 | ? featurettes/Featurette 06
-00029.m2ts           |    1:00 |    119691264 |   0 | 29 | ? featurettes/Featurette 05
+00027.m2ts           |    1:00 |    120201216 |   0 | 27 | ? featurettes/Featurette 05
+00029.m2ts           |    1:00 |    119691264 |   0 | 29 | ? featurettes/Featurette 06
 00031.m2ts           |    1:00 |    119334912 |   0 | 31 | ? featurettes/Featurette 07
 00033.m2ts           |    2:00 |    239007744 |   0 | 33 | featurettes/Featurette 08
 00035.m2ts           |    0:30 |      2236416 |   0 | 35 | skip
@@ -49,7 +49,7 @@ Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 01.mkv
 Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 02.mkv
 Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 03.mkv
 Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 04.mkv
-Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 06.mkv
 Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 05.mkv
+Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 06.mkv
 Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 07.mkv
 Killers of the Flower Moon (2023) [tmdbid-466420]/featurettes/Featurette 08.mkv
