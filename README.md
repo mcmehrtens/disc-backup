@@ -51,6 +51,11 @@ the checksum. An ISO that's already on the NAS is never replaced. `--plan` stops
 fails or finds damaged files, it stays there for you to look at, and the next try starts over. MakeMKV's
 app works too, with "Decrypt video files" ticked and the same names, but don't use both at once.
 
+**macOS can miss that you swapped discs.** MakeMKV then can't read past where the old disc ended, so
+`disc rip` stops before copying if the two disagree about which disc is in the drive. Eject it and put it
+in again, or turn the drive off and on. If it's wrong about that, unmount the disc without ejecting it
+(`diskutil unmount /Volumes/NAME`) and try again: a disc that isn't mounted isn't compared.
+
 **One disc at a time is fine.** For a show, run `disc add` after each disc or two, in order: it goes on
 from the last episode in the library, and frees the space once the NAS has checked the ISO. For a movie,
 have the whole set there at once, so that the film gets linked to the best disc.

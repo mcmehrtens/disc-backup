@@ -522,6 +522,25 @@ fn a_bad_copy_of_a_disc_is_kept_apart() {
 }
 
 #[test]
+fn a_disc_that_macos_mistakes_for_the_last_one_is_not_copied() {
+    let world = World::new();
+    fake_disc(&world, "Film (2024) [BD]", &TITLES[..2]);
+    let copy = world.path("home/Movies/backup/Film (2024) [BD]");
+    fs::rename(copy, world.path("drive")).unwrap();
+    let old = world.path("Volumes/LAST_DISC");
+    fs::create_dir_all(&old).unwrap();
+    let mounts = format!("/dev/disk999 on {} (udf, local)\n", old.display());
+    world.write("log/mounts", &mounts);
+    let (ok, said) = rip(&world, "Film (2024)");
+    assert!(!ok && said.contains("macOS still shows"), "{said}");
+    assert!(
+        said.contains("FAKE_DISC") && said.contains("LAST_DISC"),
+        "{said}"
+    );
+    assert_eq!(world.files("home/Movies/backup"), [""; 0]);
+}
+
+#[test]
 fn a_show_across_two_discs() {
     let world = World::new();
     let show = "Show (2009) [tmdbid-9]";
