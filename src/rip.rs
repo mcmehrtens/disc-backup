@@ -54,6 +54,37 @@ fn mounted_at<'a>(mounts: &'a str, device: &str) -> Option<&'a Path> {
     })
 }
 
+/// Fails if macOS shows another disc than the one that `MakeMKV` sees. It can miss that a disc was
+/// swapped, and then `MakeMKV` can't read past where the old one ended.
+fn check_mounted(drive: &Drive, mounted: &Path, format: Option<Format>) -> Result<()> {
+    let plain = |name: &str| -> String {
+        name.chars()
+            .filter(|c| c.is_alphanumeric())
+            .flat_map(char::to_lowercase)
+            .collect()
+    };
+    let shown = mounted.file_name().unwrap_or_default().to_string_lossy();
+    // macOS adds a number if something else with the same name is mounted.
+    let unnumbered = match shown.rsplit_once(' ') {
+        Some((name, number)) if number.parse::<u32>().is_ok() => name,
+        _ => &shown,
+    };
+    let name = plain(&drive.disc);
+    let same_name = name.is_empty() || name == plain(&shown) || name == plain(unnumbered);
+    let same_kind = format.is_none_or(|format| (format == Format::Dvd) == drive.has_dvd);
+    if same_name && same_kind {
+        return Ok(());
+    }
+    let kind = |is_dvd| if is_dvd { "DVD" } else { "Blu-ray" };
+    let shown_kind = format.map_or("disc", |format| kind(format == Format::Dvd));
+    bail!(
+        "MakeMKV sees the {} {}, but macOS still shows the {shown_kind} {shown}. Eject it and put \
+         the disc in again. If that doesn't help, turn the drive off and on",
+        kind(drive.has_dvd),
+        drive.disc
+    );
+}
+
 /// Fails if there's a copy with this name, in either form.
 fn check_free(root: &Path, name: &str, format: Format) -> Result<()> {
     let folder = format!("{name} [{}]", format.tag());
@@ -126,11 +157,13 @@ pub fn run(options: &Options) -> Result<()> {
     }
     println!("Looking for a disc");
     let drive = choose_drive()?;
-    // This only saves a wasted hour, so it's fine if the disc isn't mounted.
+    // These only save a wasted hour, so it's fine if the disc isn't mounted.
     let mounts = Command::new("mount").output()?;
     let mounts = String::from_utf8_lossy(&mounts.stdout);
     if let Some(disc) = mounted_at(&mounts, &drive.device) {
-        if let Some(format) = disc_format(disc) {
+        let format = disc_format(disc);
+        check_mounted(&drive, disc, format)?;
+        if let Some(format) = format {
             check_free(&root, &name, format)?;
         }
         let size = rustix::fs::statvfs(disc)?;
@@ -222,5 +255,45 @@ mod tests {
         );
         assert_eq!(mounted_at(mounts, "/dev/rdisk3"), None);
         assert_eq!(mounted_at(mounts, ""), None);
+    }
+
+    #[test]
+    fn notices_that_macos_shows_another_disc() {
+        let check = |disc: &str, has_dvd, folder: &str, format| {
+            let drive = Drive {
+                has_dvd,
+                disc: disc.to_owned(),
+                ..Drive::default()
+            };
+            check_mounted(&drive, Path::new(folder), format).map_err(|error| error.to_string())
+        };
+        for (disc, has_dvd, folder, format) in [
+            ("Sneakers", false, "/Volumes/Sneakers", Some(Format::Bd)),
+            ("NAUSICAA", true, "/Volumes/NAUSICAA", Some(Format::Dvd)),
+            ("DUNE", false, "/Volumes/DUNE 1", Some(Format::Uhd)),
+            (
+                "BLADE RUNNER 2049",
+                false,
+                "/Volumes/BLADE RUNNER 2049",
+                None,
+            ),
+            ("EP 01 /08", true, "/Volumes/Ep 01 _08", None),
+            ("", true, "/Volumes/UNTITLED", None),
+        ] {
+            assert_eq!(check(disc, has_dvd, folder, format), Ok(()), "{disc}");
+        }
+
+        // As when the Blu-ray of Kiki's Delivery Service came after the DVD of Nausicaä.
+        let kiki = "KIKIS_DELIVERY_SERVICE_BD";
+        for format in [Some(Format::Dvd), None] {
+            let error = check(kiki, false, "/Volumes/NAUSICAA", format).unwrap_err();
+            assert!(
+                error.contains(kiki) && error.contains("NAUSICAA"),
+                "{error}"
+            );
+        }
+        // The DVD and Blu-ray of a film can have the same name.
+        assert!(check("FILM", false, "/Volumes/FILM", Some(Format::Dvd)).is_err());
+        assert!(check("FILM", true, "/Volumes/FILM", Some(Format::Bd)).is_err());
     }
 }

@@ -283,10 +283,10 @@ fn watch(command: &mut Command, mut said: impl FnMut(&str)) -> Result<ExitStatus
 }
 
 /// A drive with a disc in it.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Drive {
     /// `MakeMKV`'s number for it.
-    index: u32,
+    pub index: u32,
     pub has_dvd: bool,
     /// What the disc calls itself.
     pub disc: String,

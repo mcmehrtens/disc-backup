@@ -1,0 +1,4 @@
+#!/bin/sh
+# Really mounts things, but only lists what's in "mounts" in the log.
+[ $# -eq 0 ] || exec /sbin/mount "$@"
+[ ! -e "$FAKE_LOG/mounts" ] || cat "$FAKE_LOG/mounts"
