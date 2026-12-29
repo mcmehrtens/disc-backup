@@ -4,13 +4,41 @@
     key | seconds | bytes | clips | seconds that a rip really lasts, if that's different
 
 A fake DVD is an image with such lines somewhere in it, after "TITLES" and before "END".
+
+The disc in the drive is whatever is in the folder "drive" next to the log. It's a DVD if that's an
+.iso. "backup-says" in the log replaces the last thing that a backup says.
 """
 import os
 import re
+import shutil
 import sys
 
 args = [a for a in sys.argv[1:] if not a.startswith("-")]
 command, (kind, source) = args[0], args[1].split(":", 1)
+if kind == "disc":
+    log = os.environ["FAKE_LOG"]
+    drive = log + "/../drive"
+    inside = os.listdir(drive) if os.path.isdir(drive) else []
+    image = next((name for name in inside if name.endswith(".iso")), None)
+    if command == "info":
+        state, contents = (2, 1 if image else 12) if inside else (0, 0)
+        print(f'DRV:0,{state},999,{contents},"BD-RE","FAKE_DISC","/dev/rdisk999"')
+        print('DRV:1,256,999,0,"","",""')
+        sys.exit(1)
+    if command != "backup" or "--decrypt" not in sys.argv:
+        sys.exit("only decrypted backups are expected")
+    print(f'MSG:0,0,1,"Backing up disc into folder ""{args[2]}""","",""')
+    print("PRGV:1,32768,65536")
+    if image:
+        shutil.copy(f"{drive}/{image}", args[2])
+    else:
+        shutil.copytree(drive, args[2], dirs_exist_ok=True)
+    says = "Backup done"
+    if os.path.exists(log + "/backup-says"):
+        with open(log + "/backup-says") as f:
+            says = f.read()
+    print(f'MSG:0,0,0,"{says}","{says}"')
+    sys.exit()
 if kind == "iso":
     with open(source, "rb") as f:
         dvd = re.search(rb"TITLES\n(.*?)END", f.read(), re.DOTALL)

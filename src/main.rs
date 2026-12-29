@@ -15,6 +15,7 @@ mod library;
 mod makemkv;
 mod nas;
 mod playlist;
+mod rip;
 mod send;
 mod ship;
 mod state;
@@ -35,6 +36,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Copy the disc in the drive to this Mac, with its video decrypted by `MakeMKV`
+    Rip(rip::Options),
     /// Name what's on a movie's or show's discs, and add it to the library
     Add(add::Add),
     /// Keep discs as ISOs on the NAS, without adding them to the library
@@ -45,6 +48,7 @@ enum Command {
 
 fn main() -> ExitCode {
     let result = match Cli::parse().command {
+        Command::Rip(options) => rip::run(&options),
         Command::Add(options) => add::run(&options),
         Command::Backup(options) => backup::run(&options),
         Command::Send(options) => send::run(&options),

@@ -1,7 +1,7 @@
 //! `disc send`: moves folders that are already sorted into the library.
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use anyhow::{Context, Result, bail};
@@ -11,6 +11,7 @@ use crate::iso;
 use crate::nas::{Nas, media};
 use crate::ship;
 use crate::state;
+use crate::text::is_apostrophe;
 
 #[derive(Args)]
 pub struct Options {
@@ -36,6 +37,12 @@ pub fn run(options: &Options) -> Result<()> {
         let name = folder.file_name().unwrap_or_default().to_string_lossy();
         if !name.contains(") [tmdbid-") || !name.ends_with(']') {
             bail!("\"{name}\" isn't named like \"Some Film (2024) [tmdbid-123]\"");
+        }
+        let inside = iso::files(&folder)?.into_keys();
+        for path in inside.map(|path| Path::new(&*name).join(path)) {
+            if path.to_string_lossy().contains(is_apostrophe) {
+                bail!("rename {}, because it has an apostrophe", path.display());
+            }
         }
         let newest = iso::newest_change(&folder)?;
         let age = SystemTime::now().duration_since(newest);

@@ -28,7 +28,8 @@ pub fn file_name(title: &str) -> String {
             ':' => name.push_str(" - "),
             '+' => name.push_str(" and "),
             '/' | '\\' | '|' => name.push('-'),
-            '\'' | '’' | '‘' | '"' | '“' | '”' | '?' | '*' | '<' | '>' | '#' => {}
+            c if is_apostrophe(c) => {}
+            '"' | '“' | '”' | '?' | '*' | '<' | '>' | '#' => {}
             '…' => name.push_str("..."),
             c if c.is_control() => name.push(' '),
             c => name.push(c),
@@ -37,6 +38,16 @@ pub fn file_name(title: &str) -> String {
     let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
     // A leading dot would hide the file.
     name.trim_start_matches('.').trim().to_owned()
+}
+
+/// Whether it's an apostrophe, straight or curly. No name on the NAS has one.
+pub fn is_apostrophe(c: char) -> bool {
+    matches!(c, '\'' | '’' | '‘')
+}
+
+/// Takes the apostrophes out of a title: `Howl's Moving Castle` becomes `Howls Moving Castle`.
+pub fn without_apostrophes(title: &str) -> String {
+    title.replace(is_apostrophe, "")
 }
 
 /// Quotes text for a shell.

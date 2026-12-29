@@ -27,10 +27,11 @@ cargo install --locked --path ~/Developer/disc-backup --root ~/.local
 
 ## Use `disc`
 
-1. In MakeMKV, back up each disc with "Decrypt video files" ticked, into `~/Movies/backup/` as
-   `Title (Year) [UHD]`. Shows: `Title (Year) S01 Disc 01 [BD]`, or `Book One` for a season. Other words go before the bracket:
-   `Title (Year) Special Features [BD]`, `Title (Year) Black and Chrome Edition [UHD]`.
-   A Blu-ray becomes a folder, and a DVD an `.iso` file: `Title (Year) [DVD].iso`.
+1. Put in each disc and run `disc rip "Title (Year)"`. Shows: `"Title (Year) S01 Disc 01"`, or `Book One` for
+   a season. Other words go last: `"Title (Year) Special Features"`, `"Title (Year) Black and Chrome Edition"`.
+   MakeMKV copies the disc into `~/Movies/backup/` with its video decrypted, and `disc` adds the kind of
+   disc: `Title (Year) [UHD]`, `[BD]` or `[DVD]`. Discs of the same kind in one set need different names.
+   Apostrophes are left out of every name: `Howl's Moving Castle` becomes `Howls Moving Castle`. A Blu-ray becomes a folder, and a DVD an `.iso` file.
 2. Run `disc add "Title (Year)"`.
 3. Copy the extras list from the disc's page on dvdcompare.net and press Enter, or type `s` to do without.
 4. Your editor opens a draft with a line per title on the discs. Settle every `?`, then save and close.
@@ -45,6 +46,10 @@ from the ISO, unless Infuse, which starts a disc's longest title, would start so
 If anything goes wrong, run the same command again: it keeps your answers and goes on from where it
 stopped. Backup folders are deleted at the very end, once the NAS has checked its copy of the ISO against
 the checksum. An ISO that's already on the NAS is never replaced. `--plan` stops after step 4.
+
+**A copy only gets its name once it's whole.** Until then, it's in `~/Movies/backup/.disc-rip/`. If MakeMKV
+fails or finds damaged files, it stays there for you to look at, and the next try starts over. MakeMKV's
+app works too, with "Decrypt video files" ticked and the same names, but don't use both at once.
 
 **One disc at a time is fine.** For a show, run `disc add` after each disc or two, in order: it goes on
 from the last episode in the library, and frees the space once the NAS has checked the ISO. For a movie,
@@ -84,6 +89,7 @@ them and carries on.
 Photo galleries that last a second or two aren't found, because MakeMKV doesn't list them.
 
 ```
+disc rip --to <folder> <name>  # copy a disc to somewhere else
 disc backup <folder>...        # keep discs as ISOs, without adding them to the library
 disc send <folder>...          # move finished "Title (Year) [tmdbid-123]" folders to the library
 disc send --shows <folder>...

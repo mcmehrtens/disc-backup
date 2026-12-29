@@ -5,7 +5,7 @@ use std::env;
 use std::fs;
 use std::io::{self, BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 
 use anyhow::{Context, Result, bail};
 
@@ -169,9 +169,9 @@ fn parse_titles(output: &str) -> Vec<Title> {
 }
 
 /// The text of a `MSG:code,flags,count,"text",…` line.
-fn message(line: &str) -> Option<&str> {
+fn message(line: &str) -> Option<String> {
     let (_, message) = line.strip_prefix("MSG:")?.split_once(",\"")?;
-    message.split("\",\"").next()
+    message.split("\",\"").next().map(unquote)
 }
 
 /// A backup, the way `MakeMKV` gets to see it.
@@ -260,6 +260,109 @@ fn progress(line: &str) -> Option<u64> {
     (total * 100).checked_div(max)
 }
 
+/// Runs `MakeMKV` and shows how far it is. Each thing it says goes to `said`.
+fn watch(command: &mut Command, mut said: impl FnMut(&str)) -> Result<ExitStatus> {
+    let mut child = command
+        .stdout(Stdio::piped())
+        .spawn()
+        .with_context(|| format!("couldn't run {}", command.get_program().display()))?;
+    if let Some(output) = child.stdout.take() {
+        for line in BufReader::new(output).split(b'\n') {
+            let line = line?;
+            let line = String::from_utf8_lossy(&line);
+            if let Some(percent) = progress(&line) {
+                print!("\r  {percent:>3}%");
+                io::stdout().flush()?;
+            } else if let Some(message) = message(&line) {
+                said(&message);
+            }
+        }
+    }
+    print!("\r      \r");
+    Ok(child.wait()?)
+}
+
+/// A drive with a disc in it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Drive {
+    /// `MakeMKV`'s number for it.
+    index: u32,
+    pub has_dvd: bool,
+    /// What the disc calls itself.
+    pub disc: String,
+    /// As in `/dev/rdisk4`.
+    pub device: String,
+}
+
+/// Reads the `DRV:index,state,enabled,contents,"drive","disc","device"` lines, of which there's one
+/// for every drive there could be.
+fn parse_drives(output: &str) -> Vec<Drive> {
+    const HAS_DISC: u32 = 2;
+    const DVD_FILES: u32 = 1;
+    let drive = |line: &str| {
+        let (numbers, names) = line.trim_end().strip_prefix("DRV:")?.split_once(",\"")?;
+        let numbers: Vec<u32> = numbers.split(',').filter_map(|n| n.parse().ok()).collect();
+        let [index, HAS_DISC, _, contents] = numbers[..] else {
+            return None;
+        };
+        let names: Vec<_> = names.trim_end_matches('"').split("\",\"").collect();
+        Some(Drive {
+            index,
+            has_dvd: contents & DVD_FILES != 0,
+            disc: (*names.get(1)?).to_owned(),
+            device: names.get(2).copied().unwrap_or_default().to_owned(),
+        })
+    };
+    output.lines().filter_map(drive).collect()
+}
+
+/// Every drive with a disc in it.
+pub fn drives() -> Result<Vec<Drive>> {
+    let program = makemkvcon();
+    let output = Command::new(&program)
+        // There's no such disc, so all it does is list the drives.
+        .args(["-r", "--cache=1", "info", "disc:9999"])
+        .output()
+        .with_context(|| format!("couldn't run {program}; is MakeMKV installed?"))?;
+    Ok(parse_drives(&String::from_utf8_lossy(&output.stdout)))
+}
+
+/// Fails unless the last thing that `MakeMKV` said about a backup is that all of it is there.
+fn check_outcome(messages: &[String]) -> Result<()> {
+    let outcome = messages
+        .iter()
+        .rev()
+        .find(|message| message.starts_with("Backup "));
+    match outcome.map(|message| message.trim_end_matches('.')) {
+        Some("Backup done") => Ok(()),
+        // "Backup done but 2 files failed hash check"
+        Some(problem) => bail!("MakeMKV says: {problem}"),
+        None => bail!("MakeMKV stopped before it was done"),
+    }
+}
+
+/// Copies a whole disc, with its video decrypted: a Blu-ray to a folder, and a DVD to an `.iso`.
+pub fn back_up(drive: &Drive, to: &Path) -> Result<()> {
+    let mut messages = Vec::new();
+    let status = watch(
+        Command::new(makemkvcon())
+            .args(["-r", "--noscan", "--progress=-same", "--cache=128"])
+            .args(["backup", "--decrypt"])
+            .arg(format!("disc:{}", drive.index))
+            .arg(to),
+        |message| {
+            // Read errors show up here, so say everything.
+            println!("\r  {message}");
+            messages.push(message.to_owned());
+        },
+    )?;
+    check_outcome(&messages)?;
+    if !status.success() {
+        bail!("MakeMKV failed ({status})");
+    }
+    Ok(())
+}
+
 /// Rips one title from a backup folder. `to` only appears once it's complete and has been
 /// checked, so if it's there already, it was finished before.
 pub fn rip(source: &Source, title: &Title, to: &Path) -> Result<()> {
@@ -271,32 +374,17 @@ pub fn rip(source: &Source, title: &Title, to: &Path) -> Result<()> {
     let scratch = tempfile::Builder::new()
         .prefix(".ripping-")
         .tempdir_in(parent)?;
-    let program = makemkvcon();
-    let mut child = Command::new(&program)
-        .args(["-r", "--noscan", "--progress=-same"])
-        .arg(format!("--minlength={MIN_SECONDS}"))
-        .arg("mkv")
-        .arg(&source.name)
-        .arg(title.index.to_string())
-        .arg(scratch.path())
-        .stdout(Stdio::piped())
-        .spawn()
-        .with_context(|| format!("couldn't run {program}"))?;
     let mut messages = Vec::new();
-    if let Some(output) = child.stdout.take() {
-        for line in BufReader::new(output).split(b'\n') {
-            let line = line?;
-            let line = String::from_utf8_lossy(&line);
-            if let Some(percent) = progress(&line) {
-                print!("\r  {percent:>3}%");
-                io::stdout().flush()?;
-            } else if let Some(message) = message(&line) {
-                messages.push(message.to_owned());
-            }
-        }
-    }
-    print!("\r      \r");
-    let status = child.wait()?;
+    let status = watch(
+        Command::new(makemkvcon())
+            .args(["-r", "--noscan", "--progress=-same"])
+            .arg(format!("--minlength={MIN_SECONDS}"))
+            .arg("mkv")
+            .arg(&source.name)
+            .arg(title.index.to_string())
+            .arg(scratch.path()),
+        |message| messages.push(message.to_owned()),
+    )?;
     let ripped: Vec<_> = fs::read_dir(scratch.path())?.collect::<Result<_, _>>()?;
     let [file] = &ripped[..] else {
         bail!(
@@ -385,8 +473,57 @@ TINFO:1,26,0,"76"
         assert_eq!(progress("PRGT:5018,0,\"Scanning\""), None);
         assert_eq!(
             message(r#"MSG:5036,260,1,"Copy complete. 1 titles saved.","Copy %1","1""#),
-            Some("Copy complete. 1 titles saved.")
+            Some("Copy complete. 1 titles saved.".to_owned())
         );
+    }
+
+    #[test]
+    fn quotes_in_messages_are_undone() {
+        let line = r#"MSG:2010,0,1,"Optical drive \"BD-RE\" opened.","Optical drive \"%1\" opened.","BD-RE""#;
+        assert_eq!(
+            message(line),
+            Some("Optical drive \"BD-RE\" opened.".to_owned())
+        );
+    }
+
+    #[test]
+    fn finds_the_drives_with_a_disc() {
+        let output = r#"MSG:1005,0,1,"MakeMKV started","%1 started","MakeMKV"
+DRV:0,0,999,0,"BD-RE HL-DT-ST","","/dev/rdisk4"
+DRV:1,2,999,12,"BD-RE HL-DT-ST","SNEAKERS","/dev/rdisk26"
+DRV:2,2,999,1,"DVD-ROM","FILM, THE","/dev/rdisk27"
+DRV:3,256,999,0,"","",""
+"#;
+        let drives = parse_drives(output);
+        let found: Vec<_> = drives
+            .iter()
+            .map(|d| (d.index, d.has_dvd, d.disc.as_str(), d.device.as_str()))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (1, false, "SNEAKERS", "/dev/rdisk26"),
+                (2, true, "FILM, THE", "/dev/rdisk27"),
+            ]
+        );
+    }
+
+    #[test]
+    fn only_a_whole_backup_counts() {
+        let check = |messages: &[&str]| {
+            let messages: Vec<_> = messages.iter().map(|&m| m.to_owned()).collect();
+            check_outcome(&messages).map_err(|error| error.to_string())
+        };
+        assert_eq!(
+            check(&["Backing up disc into folder", "Backup done"]),
+            Ok(())
+        );
+        assert_eq!(check(&["Backup done."]), Ok(()));
+        for bad in ["Backup failed", "Backup done but 2 files failed hash check"] {
+            assert_eq!(check(&[bad]), Err(format!("MakeMKV says: {bad}")));
+        }
+        assert!(check(&["Backing up disc into folder"]).is_err());
+        assert!(check(&[]).is_err());
     }
 
     #[test]

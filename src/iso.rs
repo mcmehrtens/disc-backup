@@ -24,7 +24,7 @@ fn is_clutter(name: &OsStr) -> bool {
 }
 
 /// Every file under `root` with its size, by relative path.
-fn files(root: &Path) -> Result<BTreeMap<PathBuf, u64>> {
+pub fn files(root: &Path) -> Result<BTreeMap<PathBuf, u64>> {
     let mut found = BTreeMap::new();
     let mut folders = vec![root.to_owned()];
     while let Some(folder) = folders.pop() {
@@ -103,9 +103,9 @@ fn file_ends(image: &mut File, root: &[u8]) -> Option<Vec<(String, u64)>> {
 
 /// Fails if `image` is shorter than its own header says, and any of the video is missing.
 ///
-/// `MakeMKV` once left out what came after the video, without an error: three pictures of the
-/// cover, for players to show. That's no reason to refuse a film. This returns the files that
-/// aren't all there.
+/// Some discs were made like that. "Pirates of Silicon Valley" is a DVD-R that ends right after the
+/// video, though it lists three pictures of the cover after that. No copy can have those, and
+/// that's no reason to refuse a film. This returns the files that aren't all there.
 pub fn check_length(image: &Path) -> Result<Vec<String>> {
     let mut file = File::open(image)?;
     file.seek(SeekFrom::Start(16 * SECTOR))?;
@@ -503,7 +503,7 @@ mod tests {
         check_length(&path)
     }
 
-    /// Laid out like "Pirates of Silicon Valley", which `MakeMKV` ended right after the video.
+    /// Laid out like "Pirates of Silicon Valley", which ends right after the video.
     const COVERS_LAST: [(&str, u32); 5] = [
         ("VIDEO_TS/VIDEO_TS.IFO", 8),
         ("VIDEO_TS/VTS_01_1.VOB", 100),

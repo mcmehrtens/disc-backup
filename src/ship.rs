@@ -51,7 +51,7 @@ pub enum Sent {
     WasThere,
 }
 
-fn free_space(folder: &Path) -> Result<u64> {
+pub fn free_space(folder: &Path) -> Result<u64> {
     let disk = rustix::fs::statvfs(folder)?;
     Ok(disk.f_bavail * disk.f_frsize)
 }

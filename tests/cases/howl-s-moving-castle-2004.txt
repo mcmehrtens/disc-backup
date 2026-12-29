@@ -4,9 +4,9 @@
 # A ! means that disc gets it wrong. It's only for what a person alone can know.
 
 library: movies
-folder: Howl's Moving Castle (2004) [tmdbid-4935]
+folder: Howls Moving Castle (2004) [tmdbid-4935]
 
-[disc Howl's Moving Castle (2004) [BD]]
+[disc Howls Moving Castle (2004) [BD]]
 00001.mpls           |    0:18 |      6905856 |   1 | 3,4 | skip
 00200.mpls           | 1:59:27 |  35182436352 |  24 | 100,102,103 | film
 00200.mpls angle 2   | 1:59:27 |  35182454784 |  24 | 101,102,104 | skip
@@ -19,7 +19,7 @@ folder: Howl's Moving Castle (2004) [tmdbid-4935]
 00009.m2ts           |    7:34 |    314984448 |   0 | 9 | interviews/Interview with Diana Wynne Jones
 00010.m2ts           |    9:02 |    374636544 |   0 | 10 | featurettes/Behind the Microphone
 
-[disc Howl's Moving Castle (2004) [DVD]]
+[disc Howls Moving Castle (2004) [DVD]]
 title 02             | 1:59:27 |   5930997760 |  25 |  | skip
 title 02 angle 2     | 1:59:27 |   5930995712 |  25 |  | skip
 title 03             |    9:02 |    194672640 |   2 |  | skip
@@ -44,12 +44,12 @@ Interviews:
 - "Interview with Diana Wynne Jones" (7:34)
 
 [library]
-Howl's Moving Castle (2004) [tmdbid-4935]/Howl's Moving Castle (2004) [tmdbid-4935].iso -> Howl's Moving Castle (2004) [BD].iso
-Howl's Moving Castle (2004) [tmdbid-4935]/featurettes/Complete Storyboard.mkv
-Howl's Moving Castle (2004) [tmdbid-4935]/featurettes/Hello Mr. Lasseter.mkv
-Howl's Moving Castle (2004) [tmdbid-4935]/featurettes/The Birth Story of the Film Soundtrack.mkv
-Howl's Moving Castle (2004) [tmdbid-4935]/featurettes/Explanation of CG How to Move Howls Castle.mkv
-Howl's Moving Castle (2004) [tmdbid-4935]/trailers/Original Theatrical Trailers.mkv
-Howl's Moving Castle (2004) [tmdbid-4935]/trailers/TV Spots.mkv
-Howl's Moving Castle (2004) [tmdbid-4935]/interviews/Interview with Diana Wynne Jones.mkv
-Howl's Moving Castle (2004) [tmdbid-4935]/featurettes/Behind the Microphone.mkv
+Howls Moving Castle (2004) [tmdbid-4935]/Howls Moving Castle (2004) [tmdbid-4935].iso -> Howls Moving Castle (2004) [BD].iso
+Howls Moving Castle (2004) [tmdbid-4935]/featurettes/Complete Storyboard.mkv
+Howls Moving Castle (2004) [tmdbid-4935]/featurettes/Hello Mr. Lasseter.mkv
+Howls Moving Castle (2004) [tmdbid-4935]/featurettes/The Birth Story of the Film Soundtrack.mkv
+Howls Moving Castle (2004) [tmdbid-4935]/featurettes/Explanation of CG How to Move Howls Castle.mkv
+Howls Moving Castle (2004) [tmdbid-4935]/trailers/Original Theatrical Trailers.mkv
+Howls Moving Castle (2004) [tmdbid-4935]/trailers/TV Spots.mkv
+Howls Moving Castle (2004) [tmdbid-4935]/interviews/Interview with Diana Wynne Jones.mkv
+Howls Moving Castle (2004) [tmdbid-4935]/featurettes/Behind the Microphone.mkv
