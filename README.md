@@ -75,6 +75,8 @@ put one elsewhere, write the season in front: `Season 02/featurettes/Some Name`.
 
 DVDs have less to go on: titles have no file names, so copies on the same disc aren't recognized, and some
 menus will be a `?`. A DVD whose video is still copy-protected, or whose `.iso` is cut short, is refused.
+If all of the video is there and only other files are cut off, such as pictures of the cover, `disc` names
+them and carries on.
 
 Photo galleries that last a second or two aren't found, because MakeMKV doesn't list them.
 
