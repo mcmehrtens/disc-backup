@@ -12,15 +12,14 @@ use crate::disc::{DiscName, Format, check_contents, disc_format};
 use crate::makemkv::{self, Drive};
 use crate::ship::{free_space, stay_awake};
 use crate::state;
-use crate::text::file_name;
 
 /// Unfinished copies are in here, where `disc add` doesn't look.
 const UNFINISHED: &str = ".disc-rip";
 
 #[derive(Args)]
 pub struct Options {
-    /// What to call it, as in "Some Film (2024)" or "Some Show (2009) S01 Disc 01". The kind of
-    /// disc is added by itself
+    /// What to call it, as in "Some Film (2024)", "Some Film (2024) Special Features" or "Some Show
+    /// (2009) S01 Disc 01". The kind of disc is added by itself
     name: String,
 
     /// Where to put it [default: ~/Movies/backup]
@@ -29,17 +28,17 @@ pub struct Options {
 }
 
 /// The name without the kind of disc, which the disc itself decides.
-fn plain_name(typed: &str) -> Result<String> {
-    let name = file_name(typed);
-    let parsed = DiscName::parse(&name)
-        .with_context(|| format!("\"{typed}\" needs a year, as in \"Some Film (2024)\""))?;
-    Ok(match parsed.format {
-        Some(format) => name
-            .trim_end_matches(&format!("[{}]", format.tag()))
-            .trim_end()
-            .to_owned(),
-        None => name,
-    })
+fn plain_name(typed: &str) -> Result<&str> {
+    let mut name = typed.trim();
+    for format in [Format::Uhd, Format::Bd, Format::Dvd] {
+        if let Some(rest) = name.strip_suffix(&format!("[{}]", format.tag())) {
+            name = rest.trim_end();
+        }
+    }
+    if name.is_empty() || name.starts_with('.') || name.contains(['/', ':']) {
+        bail!("\"{typed}\" can't be the name of a file");
+    }
+    Ok(name)
 }
 
 /// Where a disc is mounted, going by what `mount` prints.
@@ -55,10 +54,14 @@ fn mounted_at<'a>(mounts: &'a str, device: &str) -> Option<&'a Path> {
 
 /// Fails if there's a copy with this name, in either form.
 fn check_free(root: &Path, name: &str, format: Format) -> Result<()> {
-    let name = format!("{name} [{}]", format.tag());
-    for taken in [root.join(&name), root.join(format!("{name}.iso"))] {
+    let folder = format!("{name} [{}]", format.tag());
+    for taken in [root.join(&folder), root.join(format!("{folder}.iso"))] {
         if taken.symlink_metadata().is_ok() {
-            bail!("{} is there already", taken.display());
+            bail!(
+                "{} is there already. If this is another disc of the set, say which, as in \
+                 \"{name} Special Features\" or \"{name} Disc 02\"",
+                taken.display()
+            );
         }
     }
     Ok(())
@@ -116,6 +119,9 @@ pub fn run(options: &Options) -> Result<()> {
     fs::create_dir_all(&root)?;
     let root = fs::canonicalize(root)?;
 
+    if DiscName::parse(name).is_none() {
+        println!("Without a year in its name, `disc add` won't find it, but `disc backup` will do");
+    }
     println!("Looking for a disc");
     let drive = choose_drive()?;
     // This only saves a wasted hour, so it's fine if the disc isn't mounted.
@@ -123,7 +129,7 @@ pub fn run(options: &Options) -> Result<()> {
     let mounts = String::from_utf8_lossy(&mounts.stdout);
     if let Some(disc) = mounted_at(&mounts, &drive.device) {
         if let Some(format) = disc_format(disc) {
-            check_free(&root, &name, format)?;
+            check_free(&root, name, format)?;
         }
         let size = rustix::fs::statvfs(disc)?;
         let (needed, free) = (size.f_blocks * size.f_frsize, free_space(&root)?);
@@ -136,7 +142,7 @@ pub fn run(options: &Options) -> Result<()> {
         }
     }
 
-    let unfinished = root.join(UNFINISHED).join(&name);
+    let unfinished = root.join(UNFINISHED).join(name);
     if unfinished.symlink_metadata().is_ok() {
         // An earlier try that failed or was interrupted. MakeMKV can't go on from it.
         fs::remove_dir_all(&unfinished)?;
@@ -153,7 +159,7 @@ pub fn run(options: &Options) -> Result<()> {
         makemkv::back_up(&drive, &made)?;
         let copy = copy_in(&made)?;
         let format = check_contents(&copy)?;
-        check_free(&root, &name, format)?;
+        check_free(&root, name, format)?;
         mark_finished(&copy)?;
         let end = if copy.is_dir() { "" } else { ".iso" };
         let done = root.join(format!("{name} [{}]{end}", format.tag()));
@@ -179,14 +185,30 @@ mod tests {
 
     #[test]
     fn the_disc_decides_what_kind_it_is() {
-        let name = |typed| plain_name(typed).unwrap();
+        fn name(typed: &str) -> &str {
+            plain_name(typed).unwrap()
+        }
         assert_eq!(name("Some Film (2024)"), "Some Film (2024)");
         assert_eq!(name("Some Film (2024) [UHD]"), "Some Film (2024)");
-        assert_eq!(
-            name("A Show: Part 1/2 (2009) S01 Disc 02 [BD]"),
-            "A Show - Part 1-2 (2009) S01 Disc 02"
-        );
-        assert!(plain_name("Some Film").is_err());
+        for typed in [
+            "Howl's Moving Castle (2004)",
+            "Once Upon a Time... in Hollywood (2019)",
+            "WALL-E (2008) Special Features Disc 1",
+            "The Legend of Korra (2012) Book Four - Balance Disc 02",
+            "Mad Max 5-Film Collection Special Features",
+        ] {
+            assert_eq!(name(typed), typed);
+            assert_eq!(name(&format!("{typed} [BD]")), typed);
+        }
+        for bad in [
+            "",
+            "[BD]",
+            "Film 1/2 (2024)",
+            "Film: Again (2024)",
+            "../Film (2024)",
+        ] {
+            assert!(plain_name(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

@@ -469,6 +469,11 @@ fn a_bad_copy_of_a_disc_is_kept_apart() {
     let (ok, said) = rip(&world, "Film (2024)");
     assert!(!ok && said.contains("is there already"), "{said}");
     assert_eq!(world.read(&index), "INDX0200 mine");
+    // Another Blu-ray of the same set needs a name of its own.
+    assert!(said.contains("\"Film (2024) Special Features\""), "{said}");
+    let (ok, said) = rip(&world, "Film (2024) Special Features");
+    assert!(ok, "{said}");
+    assert!(world.exists("home/Movies/backup/Film (2024) Special Features [BD]/BDMV"));
 }
 
 #[test]
