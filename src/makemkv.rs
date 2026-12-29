@@ -169,9 +169,9 @@ fn parse_titles(output: &str) -> Vec<Title> {
 }
 
 /// The text of a `MSG:code,flags,count,"text",…` line.
-fn message(line: &str) -> Option<&str> {
+fn message(line: &str) -> Option<String> {
     let (_, message) = line.strip_prefix("MSG:")?.split_once(",\"")?;
-    message.split("\",\"").next()
+    message.split("\",\"").next().map(unquote)
 }
 
 /// A backup, the way `MakeMKV` gets to see it.
@@ -274,7 +274,7 @@ fn watch(command: &mut Command, mut said: impl FnMut(&str)) -> Result<ExitStatus
                 print!("\r  {percent:>3}%");
                 io::stdout().flush()?;
             } else if let Some(message) = message(&line) {
-                said(message);
+                said(&message);
             }
         }
     }
@@ -473,7 +473,16 @@ TINFO:1,26,0,"76"
         assert_eq!(progress("PRGT:5018,0,\"Scanning\""), None);
         assert_eq!(
             message(r#"MSG:5036,260,1,"Copy complete. 1 titles saved.","Copy %1","1""#),
-            Some("Copy complete. 1 titles saved.")
+            Some("Copy complete. 1 titles saved.".to_owned())
+        );
+    }
+
+    #[test]
+    fn quotes_in_messages_are_undone() {
+        let line = r#"MSG:2010,0,1,"Optical drive \"BD-RE\" opened.","Optical drive \"%1\" opened.","BD-RE""#;
+        assert_eq!(
+            message(line),
+            Some("Optical drive \"BD-RE\" opened.".to_owned())
         );
     }
 
