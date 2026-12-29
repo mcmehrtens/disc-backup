@@ -56,6 +56,10 @@ NOTES
     end
 
     set -l input (string trim -r -c '/' -- "$argv[1]")
+    if string match -qr "['’‘]" -- (basename -- "$input")
+        echo "Error: '$input' has an apostrophe in its name; rename it first." >&2
+        return 1
+    end
     set -l is_dir
     set -l target_file
     set -l kind

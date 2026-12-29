@@ -78,6 +78,12 @@ INTERRUPTIONS
             echo "Error: '$arg' is not a movie folder." >&2
             return 1
         end
+        set -l quoted (begin; echo "$name"; find "$dir" | string replace -- "$dir" ""; end | string match -r ".*['’‘].*")
+        if test (count $quoted) -gt 0
+            echo "Error: these names have an apostrophe; rename them first:" >&2
+            printf '    %s\n' $quoted >&2
+            return 1
+        end
         if contains -- "$name" $names
             echo "Error: more than one folder named '$name' given." >&2
             return 1

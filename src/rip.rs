@@ -12,6 +12,7 @@ use crate::disc::{DiscName, Format, check_contents, disc_format};
 use crate::makemkv::{self, Drive};
 use crate::ship::{free_space, stay_awake};
 use crate::state;
+use crate::text::without_apostrophes;
 
 /// Unfinished copies are in here, where `disc add` doesn't look.
 const UNFINISHED: &str = ".disc-rip";
@@ -28,8 +29,9 @@ pub struct Options {
 }
 
 /// The name without the kind of disc, which the disc itself decides.
-fn plain_name(typed: &str) -> Result<&str> {
-    let mut name = typed.trim();
+fn plain_name(typed: &str) -> Result<String> {
+    let name = without_apostrophes(typed);
+    let mut name = name.trim();
     for format in [Format::Uhd, Format::Bd, Format::Dvd] {
         if let Some(rest) = name.strip_suffix(&format!("[{}]", format.tag())) {
             name = rest.trim_end();
@@ -38,7 +40,7 @@ fn plain_name(typed: &str) -> Result<&str> {
     if name.is_empty() || name.starts_with('.') || name.contains(['/', ':']) {
         bail!("\"{typed}\" can't be the name of a file");
     }
-    Ok(name)
+    Ok(name.to_owned())
 }
 
 /// Where a disc is mounted, going by what `mount` prints.
@@ -119,7 +121,7 @@ pub fn run(options: &Options) -> Result<()> {
     fs::create_dir_all(&root)?;
     let root = fs::canonicalize(root)?;
 
-    if DiscName::parse(name).is_none() {
+    if DiscName::parse(&name).is_none() {
         println!("Without a year in its name, `disc add` won't find it, but `disc backup` will do");
     }
     println!("Looking for a disc");
@@ -129,7 +131,7 @@ pub fn run(options: &Options) -> Result<()> {
     let mounts = String::from_utf8_lossy(&mounts.stdout);
     if let Some(disc) = mounted_at(&mounts, &drive.device) {
         if let Some(format) = disc_format(disc) {
-            check_free(&root, name, format)?;
+            check_free(&root, &name, format)?;
         }
         let size = rustix::fs::statvfs(disc)?;
         let (needed, free) = (size.f_blocks * size.f_frsize, free_space(&root)?);
@@ -142,7 +144,7 @@ pub fn run(options: &Options) -> Result<()> {
         }
     }
 
-    let unfinished = root.join(UNFINISHED).join(name);
+    let unfinished = root.join(UNFINISHED).join(&name);
     if unfinished.symlink_metadata().is_ok() {
         // An earlier try that failed or was interrupted. MakeMKV can't go on from it.
         fs::remove_dir_all(&unfinished)?;
@@ -159,7 +161,7 @@ pub fn run(options: &Options) -> Result<()> {
         makemkv::back_up(&drive, &made)?;
         let copy = copy_in(&made)?;
         let format = check_contents(&copy)?;
-        check_free(&root, name, format)?;
+        check_free(&root, &name, format)?;
         mark_finished(&copy)?;
         let end = if copy.is_dir() { "" } else { ".iso" };
         let done = root.join(format!("{name} [{}]{end}", format.tag()));
@@ -185,13 +187,10 @@ mod tests {
 
     #[test]
     fn the_disc_decides_what_kind_it_is() {
-        fn name(typed: &str) -> &str {
-            plain_name(typed).unwrap()
-        }
+        let name = |typed: &str| plain_name(typed).unwrap();
         assert_eq!(name("Some Film (2024)"), "Some Film (2024)");
         assert_eq!(name("Some Film (2024) [UHD]"), "Some Film (2024)");
         for typed in [
-            "Howl's Moving Castle (2004)",
             "Once Upon a Time... in Hollywood (2019)",
             "WALL-E (2008) Special Features Disc 1",
             "The Legend of Korra (2012) Book Four - Balance Disc 02",
@@ -200,6 +199,7 @@ mod tests {
             assert_eq!(name(typed), typed);
             assert_eq!(name(&format!("{typed} [BD]")), typed);
         }
+        assert_eq!(name("Howl's Castle (2004) [DVD]"), "Howls Castle (2004)");
         for bad in [
             "",
             "[BD]",

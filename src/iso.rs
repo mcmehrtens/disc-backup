@@ -24,7 +24,7 @@ fn is_clutter(name: &OsStr) -> bool {
 }
 
 /// Every file under `root` with its size, by relative path.
-fn files(root: &Path) -> Result<BTreeMap<PathBuf, u64>> {
+pub fn files(root: &Path) -> Result<BTreeMap<PathBuf, u64>> {
     let mut found = BTreeMap::new();
     let mut folders = vec![root.to_owned()];
     while let Some(folder) = folders.pop() {

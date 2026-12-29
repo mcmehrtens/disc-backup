@@ -9,7 +9,7 @@ use regex::Regex;
 use crate::choice::Choice;
 use crate::nas::{Nas, media};
 use crate::suggest::Library;
-use crate::text::{pattern, quote};
+use crate::text::{pattern, quote, without_apostrophes};
 
 static EPISODE_FILE: LazyLock<Regex> = LazyLock::new(|| pattern(r" S\d{2}E\d{2,3}[^/]*$"));
 
@@ -104,7 +104,7 @@ pub fn destination(
     }
 }
 
-/// Finds a title's folder in the library. `title` is `Title (Year)`.
+/// Finds a title's folder in the library. `title` is `Title (Year)`, without apostrophes.
 pub fn find(nas: &Nas, title: &str) -> Result<Option<Shelf>> {
     let media = media();
     let list = nas
@@ -116,7 +116,10 @@ pub fn find(nas: &Nas, title: &str) -> Result<Option<Shelf>> {
     let mut found = list
         .lines()
         .filter_map(|path| path.split_once('/'))
-        .filter(|(_, folder)| folder.to_lowercase().starts_with(&prefix));
+        .filter(|(_, folder)| {
+            let folder = without_apostrophes(folder).to_lowercase();
+            folder.starts_with(&prefix)
+        });
     let Some((kind, folder)) = found.next() else {
         return Ok(None);
     };

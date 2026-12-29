@@ -26,7 +26,7 @@ use crate::nas::{Nas, media};
 use crate::ship::Job;
 use crate::state;
 use crate::suggest::{self, Disc, Library};
-use crate::text::pattern;
+use crate::text::{pattern, without_apostrophes};
 
 #[derive(Args)]
 pub struct Add {
@@ -352,11 +352,12 @@ pub fn run(options: &Add) -> Result<()> {
         None => state::movies()?.join("backup"),
     };
     let mut found = backups(&root)?;
+    let wanted = options.title.as_deref().map(without_apostrophes);
     let is_here = |title: &str| {
         let mut names = found.iter().map(|(_, name)| &name.title);
         names.any(|name| name.eq_ignore_ascii_case(title.trim()))
     };
-    let on_nas = match options.title.as_deref() {
+    let on_nas = match wanted.as_deref() {
         Some(title) if options.from.is_none() && !is_here(title) => OnNas::open(&nas, title)?,
         _ => None,
     };
@@ -364,7 +365,7 @@ pub fn run(options: &Add) -> Result<()> {
         on_nas.root.path().clone_into(&mut root);
         found = backups(&root)?;
     }
-    let chosen = choose(found, options.title.as_deref(), &root)?;
+    let chosen = choose(found, wanted.as_deref(), &root)?;
     let title = chosen
         .first()
         .map(|(_, name)| name.title.clone())

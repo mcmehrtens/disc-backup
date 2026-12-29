@@ -10,7 +10,7 @@ use anyhow::{Context, Result, bail};
 use regex::Regex;
 
 use crate::iso;
-use crate::text::pattern;
+use crate::text::{pattern, without_apostrophes};
 
 /// Ordered best first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -44,6 +44,7 @@ pub struct DiscName {
 
 /// What the ISO of a backup folder is called. The format is added if the name lacks it.
 pub fn iso_name(folder: &str, format: Format) -> String {
+    let folder = without_apostrophes(folder);
     let tag = format!("[{}]", format.tag());
     if folder.ends_with(&tag) {
         format!("{folder}.iso")
@@ -94,8 +95,10 @@ pub fn is_only_a_book(detail: &str) -> bool {
 }
 
 impl DiscName {
+    /// Leaves out apostrophes, so that a title is the same with and without them.
     pub fn parse(name: &str) -> Option<Self> {
-        let parts = NAME.captures(name)?;
+        let name = without_apostrophes(name);
+        let parts = NAME.captures(&name)?;
         let mut rest = parts["rest"].to_owned();
         let season = take_number(&SEASON, &mut rest).or_else(|| book(&rest));
         let number = take_number(&NUMBER, &mut rest);
@@ -389,6 +392,16 @@ mod tests {
 
         let edition = name("Some Film (2015) Black and Chrome Edition [BD]");
         assert_eq!(edition.edition(), Some("Black and Chrome Edition"));
+    }
+
+    #[test]
+    fn apostrophes_are_left_out() {
+        for typed in ["Howl's Castle (2004) [BD]", "Howl’s Castle (2004) [BD]"] {
+            assert_eq!(name(typed), name("Howls Castle (2004) [BD]"));
+            assert_eq!(iso_name(typed, Format::Bd), "Howls Castle (2004) [BD].iso");
+        }
+        let edition = name("Film (2004) Director's Cut [BD]");
+        assert_eq!(edition.edition(), Some("Directors Cut"));
     }
 
     #[test]

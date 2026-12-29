@@ -30,7 +30,8 @@ cargo install --locked --path ~/Developer/disc-backup --root ~/.local
 1. Put in each disc and run `disc rip "Title (Year)"`. Shows: `"Title (Year) S01 Disc 01"`, or `Book One` for
    a season. Other words go last: `"Title (Year) Special Features"`, `"Title (Year) Black and Chrome Edition"`.
    MakeMKV copies the disc into `~/Movies/backup/` with its video decrypted, and `disc` adds the kind of
-   disc: `Title (Year) [UHD]`, `[BD]` or `[DVD]`. Discs of the same kind in one set need different names. A Blu-ray becomes a folder, and a DVD an `.iso` file.
+   disc: `Title (Year) [UHD]`, `[BD]` or `[DVD]`. Discs of the same kind in one set need different names.
+   Apostrophes are left out of every name: `Howl's Moving Castle` becomes `Howls Moving Castle`. A Blu-ray becomes a folder, and a DVD an `.iso` file.
 2. Run `disc add "Title (Year)"`.
 3. Copy the extras list from the disc's page on dvdcompare.net and press Enter, or type `s` to do without.
 4. Your editor opens a draft with a line per title on the discs. Settle every `?`, then save and close.

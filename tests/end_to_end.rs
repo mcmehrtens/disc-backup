@@ -425,6 +425,51 @@ fn a_blu_ray_from_the_drive_to_the_library() {
 }
 
 #[test]
+fn no_name_on_the_nas_has_an_apostrophe() {
+    let world = World::new();
+    fake_disc(&world, "Jo's Film (2024) [UHD]", &TITLES[..2]);
+    let folder = "Jos Film (2024) [tmdbid-7]";
+    let list = list(&world);
+    let (ok, said) = disc(
+        &world,
+        &["add", "Jo's Film (2024)", "--extras", &list],
+        "",
+        &format!("{LINK}Go ahead? => y"),
+    );
+    assert!(ok, "{said}");
+    assert_eq!(
+        world.files("nas/movies"),
+        [
+            ".staging/.ignore".to_owned(),
+            format!("{folder}/{folder}.iso"),
+            format!("{folder}/featurettes/The Making Of - Part One.mkv"),
+        ]
+    );
+    let isos = [
+        "Jos Film (2024) [UHD].iso",
+        "Jos Film (2024) [UHD].iso.sha256",
+    ];
+    assert_eq!(world.files("nas/backup"), isos);
+    assert!(
+        world
+            .read(&format!("nas/backup/{}", isos[1]))
+            .ends_with("  Jos Film (2024) [UHD].iso\n")
+    );
+    assert!(
+        world
+            .path(&format!("nas/movies/{folder}/{folder}.iso"))
+            .is_file()
+    );
+
+    let sorted = "home/Movies/Other (2024) [tmdbid-8]";
+    world.write(&format!("{sorted}/trailers/Jo's.mkv"), "video");
+    make_old(&world.path(&format!("{sorted}/trailers/Jo's.mkv")));
+    let path = world.path(sorted);
+    let (ok, said) = disc(&world, &["send", path.to_str().unwrap()], "", "");
+    assert!(!ok && said.contains("has an apostrophe"), "{said}");
+}
+
+#[test]
 fn a_dvd_from_the_drive() {
     let world = World::new();
     fake_dvd(&world, "Film (2024) [DVD]", &DVD_TITLES, 0x80);
