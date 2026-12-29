@@ -322,7 +322,7 @@ fn a_movie_on_dvd() {
     assert!(!world.exists(image), "{said}");
 }
 
-/// `MakeMKV` ended the image of a real disc right after the video, without its cover pictures.
+/// A real disc ends right after the video, without the cover pictures that it lists.
 #[test]
 fn a_dvd_without_the_files_after_its_video() {
     let world = World::new();
@@ -351,7 +351,7 @@ fn a_dvd_without_the_files_after_its_video() {
         &format!("{LINK}Go ahead? => y"),
     );
     assert!(ok, "{said}");
-    assert!(said.contains("left out JACKET_P/J00___5L.MP2"), "{said}");
+    assert!(said.contains("ends before JACKET_P/J00___5L.MP2"), "{said}");
     let arrived = fs::read(world.path("nas/backup/Film (2024) [DVD].iso")).unwrap();
     assert!(arrived == original);
     assert_eq!(world.read("log/rips"), "title 02\n");

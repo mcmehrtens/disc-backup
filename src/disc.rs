@@ -212,7 +212,7 @@ pub fn check_contents(path: &Path) -> Result<Format> {
     let format = iso::with_files(path, check_folder)?;
     if !missing.is_empty() {
         println!(
-            "{} has all of the video, but MakeMKV left out {}",
+            "{} has all of the video, but ends before {}",
             path.file_name().unwrap_or_default().display(),
             missing.join(", ")
         );
