@@ -184,10 +184,27 @@ pub fn remove_backup(path: &Path) -> Result<()> {
 
 /// Checks that `path` is a finished, decrypted backup, and says what kind of disc it is.
 pub fn check_backup(path: &Path) -> Result<Format> {
+    if path.is_file() {
+        check_age(path)?;
+        return check_contents(path);
+    }
+    let format = check_contents(path)?;
+    let folder = if format == Format::Dvd {
+        "VIDEO_TS"
+    } else {
+        "BDMV/STREAM"
+    };
+    for file in fs::read_dir(path.join(folder))? {
+        check_age(&file?.path())?;
+    }
+    Ok(format)
+}
+
+/// The same, except that it doesn't matter how new the files are.
+pub fn check_contents(path: &Path) -> Result<Format> {
     if path.is_dir() {
         return check_folder(path);
     }
-    check_age(path)?;
     let missing = iso::check_length(path)?;
     let format = iso::with_files(path, check_folder)?;
     if !missing.is_empty() {
@@ -241,10 +258,27 @@ fn is_scrambled(sector: &[u8]) -> bool {
         && sector.get(20).is_some_and(|flags| flags & 0x30 != 0)
 }
 
+/// What kind of disc has this in its `index.bdmv`.
+fn blu_ray_format(index: &[u8]) -> Option<Format> {
+    match index.get(4..8) {
+        Some(b"0300") => Some(Format::Uhd),
+        Some(b"0200" | b"0100") => Some(Format::Bd),
+        _ => None,
+    }
+}
+
+/// What kind of disc this is, for one that's still in the drive.
+pub fn disc_format(disc: &Path) -> Option<Format> {
+    if disc.join("VIDEO_TS").is_dir() {
+        return Some(Format::Dvd);
+    }
+    blu_ray_format(&fs::read(disc.join("BDMV/index.bdmv")).ok()?)
+}
+
 fn check_folder(folder: &Path) -> Result<Format> {
     let video_ts = folder.join("VIDEO_TS");
     if video_ts.is_dir() {
-        check_settled(&video_ts)?;
+        check_whole(&video_ts)?;
         check_descrambled(&video_ts)?;
         return Ok(Format::Dvd);
     }
@@ -254,11 +288,8 @@ fn check_folder(folder: &Path) -> Result<Format> {
     if folder.join("AACS").is_dir() || folder.join("discatt.dat").is_file() {
         bail!("it's still encrypted: redo the backup with \"Decrypt video files\" ticked");
     }
-    let format = match index.get(4..8) {
-        Some(b"0300") => Format::Uhd,
-        Some(b"0200" | b"0100") => Format::Bd,
-        _ => bail!("BDMV/index.bdmv has a version this tool doesn't know"),
-    };
+    let format =
+        blu_ray_format(&index).context("BDMV/index.bdmv has a version this tool doesn't know")?;
     let streams = bdmv.join("STREAM");
     for clip in fs::read_dir(bdmv.join("CLIPINF")).context("no BDMV/CLIPINF in it")? {
         let clip = clip?.path();
@@ -272,12 +303,12 @@ fn check_folder(folder: &Path) -> Result<Format> {
             );
         }
     }
-    check_settled(&streams)?;
+    check_whole(&streams)?;
     Ok(format)
 }
 
-/// Fails if `MakeMKV` is still writing to `folder`, or stopped partway through a file.
-fn check_settled(folder: &Path) -> Result<()> {
+/// Fails if `MakeMKV` stopped partway through a file in `folder`.
+fn check_whole(folder: &Path) -> Result<()> {
     for file in fs::read_dir(folder)? {
         let path = file?.path();
         let name = path.file_name().unwrap_or_default().display();
@@ -286,11 +317,11 @@ fn check_settled(folder: &Path) -> Result<()> {
         if start.starts_with(b"This file was not properly final") {
             bail!("{name} is only partly written, so the backup isn't finished");
         }
-        check_age(&path)?;
     }
     Ok(())
 }
 
+/// Fails if `MakeMKV` may still be writing to a file.
 fn check_age(path: &Path) -> Result<()> {
     let age = SystemTime::now().duration_since(path.metadata()?.modified()?);
     if age.is_ok_and(|age| age < Duration::from_mins(1)) {

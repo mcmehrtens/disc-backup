@@ -1,0 +1,204 @@
+//! `disc rip`: has `MakeMKV` copy the disc in the drive, with its video decrypted.
+
+use std::fs::{self, File};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{Duration, SystemTime};
+
+use anyhow::{Context, Result, bail};
+use clap::Args;
+
+use crate::disc::{DiscName, Format, check_contents, disc_format};
+use crate::makemkv::{self, Drive};
+use crate::ship::{free_space, stay_awake};
+use crate::state;
+use crate::text::file_name;
+
+/// Unfinished copies are in here, where `disc add` doesn't look.
+const UNFINISHED: &str = ".disc-rip";
+
+#[derive(Args)]
+pub struct Options {
+    /// What to call it, as in "Some Film (2024)" or "Some Show (2009) S01 Disc 01". The kind of
+    /// disc is added by itself
+    name: String,
+
+    /// Where to put it [default: ~/Movies/backup]
+    #[arg(long, value_name = "FOLDER")]
+    to: Option<PathBuf>,
+}
+
+/// The name without the kind of disc, which the disc itself decides.
+fn plain_name(typed: &str) -> Result<String> {
+    let name = file_name(typed);
+    let parsed = DiscName::parse(&name)
+        .with_context(|| format!("\"{typed}\" needs a year, as in \"Some Film (2024)\""))?;
+    Ok(match parsed.format {
+        Some(format) => name
+            .trim_end_matches(&format!("[{}]", format.tag()))
+            .trim_end()
+            .to_owned(),
+        None => name,
+    })
+}
+
+/// Where a disc is mounted, going by what `mount` prints.
+fn mounted_at<'a>(mounts: &'a str, device: &str) -> Option<&'a Path> {
+    // MakeMKV names the raw device, which goes by another name than the mounted one.
+    let device = device.replacen("/dev/rdisk", "/dev/disk", 1);
+    mounts.lines().find_map(|line| {
+        let (mounted, rest) = line.split_once(" on ")?;
+        let (folder, _) = rest.rsplit_once(" (")?;
+        (mounted == device).then_some(Path::new(folder))
+    })
+}
+
+/// Fails if there's a copy with this name, in either form.
+fn check_free(root: &Path, name: &str, format: Format) -> Result<()> {
+    let name = format!("{name} [{}]", format.tag());
+    for taken in [root.join(&name), root.join(format!("{name}.iso"))] {
+        if taken.symlink_metadata().is_ok() {
+            bail!("{} is there already", taken.display());
+        }
+    }
+    Ok(())
+}
+
+/// The only drive with a disc in it.
+fn choose_drive() -> Result<Drive> {
+    let mut drives = makemkv::drives()?;
+    match (drives.pop(), drives.is_empty()) {
+        (Some(only), true) => Ok(only),
+        (None, _) => bail!("MakeMKV sees no disc in a drive"),
+        (Some(_), false) => bail!("there's a disc in more than one drive; leave only one in"),
+    }
+}
+
+/// What `MakeMKV` made: a folder of a Blu-ray, and an image of a DVD, which it may have put in a
+/// folder.
+fn copy_in(made: &Path) -> Result<PathBuf> {
+    if made.is_dir() {
+        let files: Vec<_> = fs::read_dir(made)?.collect::<Result<_, _>>()?;
+        if let [only] = &files[..]
+            && only.path().extension().is_some_and(|e| e == "iso")
+        {
+            return Ok(only.path());
+        }
+    }
+    Ok(made.to_owned())
+}
+
+/// Makes files that changed just now look a minute old. `disc add` takes newer ones for a copy
+/// that `MakeMKV` is still busy with, and this one is finished.
+fn mark_finished(path: &Path) -> Result<()> {
+    if path.is_dir() {
+        for entry in fs::read_dir(path)? {
+            mark_finished(&entry?.path())?;
+        }
+        return Ok(());
+    }
+    let minute_ago = SystemTime::now() - Duration::from_mins(1);
+    if path.metadata()?.modified()? > minute_ago {
+        File::options()
+            .write(true)
+            .open(path)?
+            .set_modified(minute_ago)?;
+    }
+    Ok(())
+}
+
+pub fn run(options: &Options) -> Result<()> {
+    let name = plain_name(&options.name)?;
+    let root = match &options.to {
+        Some(folder) => folder.clone(),
+        None => state::movies()?.join("backup"),
+    };
+    fs::create_dir_all(&root)?;
+    let root = fs::canonicalize(root)?;
+
+    println!("Looking for a disc");
+    let drive = choose_drive()?;
+    // This only saves a wasted hour, so it's fine if the disc isn't mounted.
+    let mounts = Command::new("mount").output()?;
+    let mounts = String::from_utf8_lossy(&mounts.stdout);
+    if let Some(disc) = mounted_at(&mounts, &drive.device) {
+        if let Some(format) = disc_format(disc) {
+            check_free(&root, &name, format)?;
+        }
+        let size = rustix::fs::statvfs(disc)?;
+        let (needed, free) = (size.f_blocks * size.f_frsize, free_space(&root)?);
+        if needed > free {
+            bail!(
+                "it needs {} GB, but only {} GB is free",
+                needed.div_ceil(1_000_000_000),
+                free / 1_000_000_000
+            );
+        }
+    }
+
+    let unfinished = root.join(UNFINISHED).join(&name);
+    if unfinished.symlink_metadata().is_ok() {
+        // An earlier try that failed or was interrupted. MakeMKV can't go on from it.
+        fs::remove_dir_all(&unfinished)?;
+    }
+    fs::create_dir_all(&unfinished)?;
+    let made = if drive.has_dvd {
+        unfinished.join(format!("{name}.iso"))
+    } else {
+        unfinished.clone()
+    };
+    stay_awake();
+    println!("Copying {} as {name}", drive.disc);
+    let finish = || -> Result<PathBuf> {
+        makemkv::back_up(&drive, &made)?;
+        let copy = copy_in(&made)?;
+        let format = check_contents(&copy)?;
+        check_free(&root, &name, format)?;
+        mark_finished(&copy)?;
+        let end = if copy.is_dir() { "" } else { ".iso" };
+        let done = root.join(format!("{name} [{}]{end}", format.tag()));
+        fs::rename(&copy, &done)?;
+        Ok(done)
+    };
+    let done = finish().with_context(|| {
+        format!(
+            "the copy isn't usable. What there is of it is in {}, until you try again",
+            unfinished.display()
+        )
+    })?;
+    // For a DVD, there's an empty folder left. Another copy may be in the one around it.
+    _ = fs::remove_dir(&unfinished);
+    _ = fs::remove_dir(root.join(UNFINISHED));
+    println!("Done: {}", done.display());
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_disc_decides_what_kind_it_is() {
+        let name = |typed| plain_name(typed).unwrap();
+        assert_eq!(name("Some Film (2024)"), "Some Film (2024)");
+        assert_eq!(name("Some Film (2024) [UHD]"), "Some Film (2024)");
+        assert_eq!(
+            name("A Show: Part 1/2 (2009) S01 Disc 02 [BD]"),
+            "A Show - Part 1-2 (2009) S01 Disc 02"
+        );
+        assert!(plain_name("Some Film").is_err());
+    }
+
+    #[test]
+    fn finds_where_a_disc_is_mounted() {
+        let mounts = "/dev/disk3s5 on /System/Volumes/Data (apfs, local)\n\
+                      /dev/disk26 on /Volumes/ON (AND) ON (udf, local, nodev, read-only)\n\
+                      /dev/disk2 on /Volumes/OTHER (udf, local)\n";
+        assert_eq!(
+            mounted_at(mounts, "/dev/rdisk26"),
+            Some(Path::new("/Volumes/ON (AND) ON"))
+        );
+        assert_eq!(mounted_at(mounts, "/dev/rdisk3"), None);
+        assert_eq!(mounted_at(mounts, ""), None);
+    }
+}

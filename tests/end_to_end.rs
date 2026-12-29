@@ -376,6 +376,101 @@ fn a_dvd_that_is_no_use_is_refused() {
     assert_eq!(world.files("nas/backup"), [""; 0]);
 }
 
+/// Runs `disc rip`, which asks nothing.
+fn rip(world: &World, name: &str) -> (bool, String) {
+    let output = world.run(Command::new(env!("CARGO_BIN_EXE_disc")).args(["rip", name]));
+    (output.status.success(), said(&output))
+}
+
+#[test]
+fn a_blu_ray_from_the_drive_to_the_library() {
+    let world = World::new();
+    fake_disc(&world, "Film (2024) [UHD]", &TITLES[..2]);
+    fs::rename(
+        world.path("home/Movies/backup/Film (2024) [UHD]"),
+        world.path("drive"),
+    )
+    .unwrap();
+    // The name is wrong about the kind of disc.
+    let (ok, said) = rip(&world, "Film (2024) [BD]");
+    assert!(ok, "{said}");
+    assert!(
+        said.contains("50%") && said.contains("Backup done"),
+        "{said}"
+    );
+    let copy = "home/Movies/backup/Film (2024) [UHD]";
+    assert_eq!(world.files("drive"), world.files(copy));
+    assert_eq!(
+        fs::read_dir(world.path("home/Movies/backup"))
+            .unwrap()
+            .count(),
+        1,
+        "nothing else is left behind"
+    );
+
+    // It can go on right away, without waiting to see if MakeMKV is done.
+    let list = list(&world);
+    let (ok, said) = disc(
+        &world,
+        &["add", "--extras", &list],
+        "",
+        &format!("{LINK}Go ahead? => y"),
+    );
+    assert!(ok, "{said}");
+    assert!(
+        world
+            .path(&format!("nas/movies/{FILM}/{FILM}.iso"))
+            .is_file()
+    );
+}
+
+#[test]
+fn a_dvd_from_the_drive() {
+    let world = World::new();
+    fake_dvd(&world, "Film (2024) [DVD]", &DVD_TITLES, 0x80);
+    let copy = world.path("home/Movies/backup/Film (2024) [DVD].iso");
+    fs::create_dir(world.path("drive")).unwrap();
+    fs::rename(&copy, world.path("drive/disc.iso")).unwrap();
+    let (ok, said) = rip(&world, "Film (2024)");
+    assert!(ok, "{said}");
+    assert!(fs::read(&copy).unwrap() == fs::read(world.path("drive/disc.iso")).unwrap());
+    assert_eq!(world.files("home/Movies/backup"), ["Film (2024) [DVD].iso"]);
+}
+
+#[test]
+fn a_bad_copy_of_a_disc_is_kept_apart() {
+    let world = World::new();
+    let (ok, said) = rip(&world, "Film (2024)");
+    assert!(!ok && said.contains("no disc"), "{said}");
+
+    fake_disc(&world, "Film (2024) [BD]", &TITLES[..2]);
+    let copy = "home/Movies/backup/Film (2024) [BD]";
+    fs::rename(world.path(copy), world.path("drive")).unwrap();
+    let problem = "Backup done but 1 files failed hash check";
+    world.write("log/backup-says", problem);
+    let (ok, said) = rip(&world, "Film (2024)");
+    assert!(!ok && said.contains(problem), "{said}");
+    assert!(!world.exists(copy));
+    let apart = "home/Movies/backup/.disc-rip/Film (2024)";
+    assert!(world.exists(&format!("{apart}/BDMV/index.bdmv")));
+    assert!(said.contains(".disc-rip/Film (2024)"), "{said}");
+    // The next try starts over.
+    world.write(&format!("{apart}/BDMV/leftover"), "");
+
+    fs::remove_file(world.path("log/backup-says")).unwrap();
+    let (ok, said) = rip(&world, "Film (2024)");
+    assert!(ok, "{said}");
+    assert!(!world.exists("home/Movies/backup/.disc-rip"));
+    assert_eq!(world.files("drive"), world.files(copy));
+
+    // A copy that's there is never replaced.
+    let index = format!("{copy}/BDMV/index.bdmv");
+    world.write(&index, "INDX0200 mine");
+    let (ok, said) = rip(&world, "Film (2024)");
+    assert!(!ok && said.contains("is there already"), "{said}");
+    assert_eq!(world.read(&index), "INDX0200 mine");
+}
+
 #[test]
 fn a_show_across_two_discs() {
     let world = World::new();
