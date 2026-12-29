@@ -322,6 +322,41 @@ fn a_movie_on_dvd() {
     assert!(!world.exists(image), "{said}");
 }
 
+/// `MakeMKV` ended the image of a real disc right after the video, without its cover pictures.
+#[test]
+fn a_dvd_without_the_files_after_its_video() {
+    let world = World::new();
+    world.write("dvd/JACKET_P/J00___5L.MP2", "cover");
+    fake_dvd(&world, "Film (2024) [DVD]", &DVD_TITLES, 0x80);
+    let image = "home/Movies/backup/Film (2024) [DVD].iso";
+    let mut original = fs::read(world.path(image)).unwrap();
+    // hdiutil decides where files go. So have the image say that this one comes after everything
+    // that's there, and that the disc goes on until its end.
+    let end = u32::try_from(original.len() / 2048).unwrap();
+    let name = b"J00___5L.MP2";
+    let at = original
+        .windows(name.len())
+        .position(|w| w == name)
+        .unwrap();
+    original[at - 31..at - 27].copy_from_slice(&end.to_le_bytes());
+    original[16 * 2048 + 80..][..4].copy_from_slice(&(end + 1).to_le_bytes());
+    fs::write(world.path(image), &original).unwrap();
+    make_old(&world.path(image));
+
+    let list = list(&world);
+    let (ok, said) = disc(
+        &world,
+        &["add", "--extras", &list],
+        "",
+        &format!("{LINK}Go ahead? => y"),
+    );
+    assert!(ok, "{said}");
+    assert!(said.contains("left out JACKET_P/J00___5L.MP2"), "{said}");
+    let arrived = fs::read(world.path("nas/backup/Film (2024) [DVD].iso")).unwrap();
+    assert!(arrived == original);
+    assert_eq!(world.read("log/rips"), "title 02\n");
+}
+
 #[test]
 fn a_dvd_that_is_no_use_is_refused() {
     let world = World::new();

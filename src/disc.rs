@@ -188,8 +188,16 @@ pub fn check_backup(path: &Path) -> Result<Format> {
         return check_folder(path);
     }
     check_age(path)?;
-    iso::check_length(path)?;
-    iso::with_files(path, check_folder)
+    let missing = iso::check_length(path)?;
+    let format = iso::with_files(path, check_folder)?;
+    if !missing.is_empty() {
+        println!(
+            "{} has all of the video, but MakeMKV left out {}",
+            path.file_name().unwrap_or_default().display(),
+            missing.join(", ")
+        );
+    }
+    Ok(format)
 }
 
 /// Fails if a DVD's video is still scrambled, going by samples from all over it.

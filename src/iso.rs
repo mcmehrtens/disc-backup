@@ -1,6 +1,6 @@
 //! Turns a backup folder into an ISO, and proves that the ISO holds the same files.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -51,22 +51,86 @@ pub fn backup_size(path: &Path) -> Result<u64> {
     Ok(files(path)?.values().sum())
 }
 
-/// Fails if `image` is shorter than its own header says.
-pub fn check_length(image: &Path) -> Result<()> {
-    let mut file = File::open(image)?;
-    file.seek(SeekFrom::Start(16 * 2048))?;
-    let mut header = [0; 84];
-    // Images without an ISO 9660 header, like those of Blu-rays, don't say.
-    if file.read_exact(&mut header).is_ok()
-        && header.starts_with(b"\x01CD001")
-        && let Some(sectors) = header.last_chunk::<4>()
-    {
-        let expected = u64::from(u32::from_le_bytes(*sectors)) * 2048;
-        if file.metadata()?.len() < expected {
-            bail!("the ISO is cut short, so the backup isn't finished");
+const SECTOR: u64 = 2048;
+
+/// A number from an ISO 9660 header or folder.
+fn number(data: &[u8], at: usize) -> Option<u64> {
+    let bytes = data.get(at..)?.first_chunk()?;
+    Some(u64::from(u32::from_le_bytes(*bytes)))
+}
+
+/// Every file in an image by its path, with the position in the image where its data ends.
+///
+/// `root` is the record of the outermost folder. It's nothing if any folder can't be read.
+fn file_ends(image: &mut File, root: &[u8]) -> Option<Vec<(String, u64)>> {
+    let mut found = Vec::new();
+    let mut seen = BTreeSet::new();
+    let mut folders = vec![(String::new(), number(root, 2)?, number(root, 10)?)];
+    while let Some((folder, sector, size)) = folders.pop() {
+        // Damaged folders could lead round in circles.
+        if !seen.insert(sector) {
+            return None;
+        }
+        image.seek(SeekFrom::Start(sector * SECTOR)).ok()?;
+        let mut data = Vec::new();
+        image.take(size).read_to_end(&mut data).ok()?;
+        if data.len() as u64 != size {
+            return None;
+        }
+        // No record crosses into the next sector. Zeros fill up the rest.
+        for mut records in data.chunks(2048) {
+            while let Some(&length @ 1..) = records.first() {
+                let (record, rest) = records.split_at_checked(length.into())?;
+                records = rest;
+                let name = record.get(33..)?.get(..usize::from(*record.get(32)?))?;
+                // These are the folder itself and the one it's in.
+                if matches!(name, [0 | 1]) {
+                    continue;
+                }
+                let name = String::from_utf8_lossy(name);
+                let path = format!("{folder}{}", name.split(';').next()?);
+                let (sector, size) = (number(record, 2)?, number(record, 10)?);
+                if record.get(25)? & 2 != 0 {
+                    folders.push((path + "/", sector, size));
+                } else if size > 0 {
+                    found.push((path, sector * SECTOR + size));
+                }
+            }
         }
     }
-    Ok(())
+    Some(found)
+}
+
+/// Fails if `image` is shorter than its own header says, and any of the video is missing.
+///
+/// `MakeMKV` once left out what came after the video, without an error: three pictures of the
+/// cover, for players to show. That's no reason to refuse a film. This returns the files that
+/// aren't all there.
+pub fn check_length(image: &Path) -> Result<Vec<String>> {
+    let mut file = File::open(image)?;
+    file.seek(SeekFrom::Start(16 * SECTOR))?;
+    let mut header = [0; 190];
+    // Images without an ISO 9660 header, like those of Blu-rays, don't say.
+    if file.read_exact(&mut header).is_err() || !header.starts_with(b"\x01CD001") {
+        return Ok(Vec::new());
+    }
+    let length = file.metadata()?.len();
+    if number(&header, 80).is_none_or(|sectors| length >= sectors * SECTOR) {
+        return Ok(Vec::new());
+    }
+    let is_video = |path: &str| path.starts_with("VIDEO_TS/");
+    let ends = file_ends(&mut file, &header[156..]).unwrap_or_default();
+    let has_video = ends.iter().any(|(path, _)| is_video(path));
+    let mut missing: Vec<_> = ends
+        .into_iter()
+        .filter(|(_, end)| *end > length)
+        .map(|(path, _)| path)
+        .collect();
+    if !has_video || missing.iter().any(|path| is_video(path)) {
+        bail!("the ISO is cut short, so the backup isn't finished");
+    }
+    missing.sort();
+    Ok(missing)
 }
 
 /// When anything in the folder last changed.
@@ -384,5 +448,108 @@ mod tests {
         remove_clutter(dir.path()).unwrap();
         let left: Vec<_> = files(dir.path()).unwrap().into_keys().collect();
         assert_eq!(left, [Path::new("BDMV/index.bdmv")]);
+    }
+
+    /// The start of an image with these files, one after another from sector 30 on. Each is
+    /// `folder/name` and its size in sectors, and the folders are in sectors 21 and up.
+    fn image_start(files: &[(&str, u32)]) -> Vec<u8> {
+        fn record(name: &[u8], sector: u32, size: u32, flags: u8) -> Vec<u8> {
+            let mut record = vec![0; 33];
+            record[2..6].copy_from_slice(&sector.to_le_bytes());
+            record[10..14].copy_from_slice(&size.to_le_bytes());
+            record[25] = flags;
+            record[32] = u8::try_from(name.len()).unwrap();
+            record.extend(name);
+            record.resize(record.len().next_multiple_of(2), 0);
+            record[0] = u8::try_from(record.len()).unwrap();
+            record
+        }
+        let itself = |sector| [record(&[0], sector, 2048, 2), record(&[1], 20, 2048, 2)].concat();
+        let mut root = itself(20);
+        let mut folders: Vec<(&str, Vec<u8>)> = Vec::new();
+        let mut next = 30;
+        for (path, sectors) in files {
+            let (folder, name) = path.split_once('/').unwrap();
+            if folders.last().is_none_or(|(last, _)| *last != folder) {
+                let sector = 21 + u32::try_from(folders.len()).unwrap();
+                root.extend(record(folder.as_bytes(), sector, 2048, 2));
+                folders.push((folder, itself(sector)));
+            }
+            let name = format!("{name};1");
+            let list = &mut folders.last_mut().unwrap().1;
+            list.extend(record(name.as_bytes(), next, sectors * 2048, 0));
+            next += sectors;
+        }
+        let mut image = vec![0; 30 * 2048];
+        let mut put = |at: usize, data: &[u8]| image[at..at + data.len()].copy_from_slice(data);
+        put(16 * 2048, b"\x01CD001");
+        // One more sector follows the last file, as on real discs.
+        put(16 * 2048 + 80, &(next + 1).to_le_bytes());
+        put(16 * 2048 + 156, &record(&[0], 20, 2048, 2));
+        put(20 * 2048, &root);
+        for (i, (_, list)) in folders.iter().enumerate() {
+            put((21 + i) * 2048, list);
+        }
+        image
+    }
+
+    /// Checks an image that ends after so many bytes.
+    fn check_cut(start: &[u8], length: u64) -> Result<Vec<String>> {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Film (1999) [DVD].iso");
+        fs::write(&path, start).unwrap();
+        let file = File::options().write(true).open(&path).unwrap();
+        file.set_len(length).unwrap();
+        check_length(&path)
+    }
+
+    /// Laid out like "Pirates of Silicon Valley", which `MakeMKV` ended right after the video.
+    const COVERS_LAST: [(&str, u32); 5] = [
+        ("VIDEO_TS/VIDEO_TS.IFO", 8),
+        ("VIDEO_TS/VTS_01_1.VOB", 100),
+        ("VIDEO_TS/VTS_01_0.BUP", 7),
+        ("JACKET_P/J00___5L.MP2", 38),
+        ("JACKET_P/J00___5M.MP2", 5),
+    ];
+    const VIDEO_END: u64 = (30 + 8 + 100 + 7) * 2048;
+
+    #[test]
+    fn an_image_may_end_after_the_video() {
+        let start = image_start(&COVERS_LAST);
+        let check = |length| check_cut(&start, length).unwrap();
+        let (large, medium) = ("JACKET_P/J00___5L.MP2", "JACKET_P/J00___5M.MP2");
+        assert_eq!(check(VIDEO_END), [large, medium]);
+        assert_eq!(check(VIDEO_END + 38 * 2048 - 1), [large, medium]);
+        assert_eq!(check(VIDEO_END + 38 * 2048), [medium]);
+        // Only the empty sector at the end is missing, and then nothing is.
+        assert_eq!(check(VIDEO_END + 43 * 2048), [""; 0]);
+        assert_eq!(check(VIDEO_END + 44 * 2048), [""; 0]);
+    }
+
+    #[test]
+    fn an_image_may_not_end_before_the_video_does() {
+        let refused = |start: &[u8], length| {
+            let error = check_cut(start, length).unwrap_err().to_string();
+            assert!(error.contains("cut short"), "{error}");
+        };
+        let start = image_start(&COVERS_LAST);
+        for length in [VIDEO_END - 1, VIDEO_END - 7 * 2048, 31 * 2048] {
+            refused(&start, length);
+        }
+        // Cut off before or in the middle of the folders.
+        refused(&start, 17 * 2048);
+        refused(&start, 21 * 2048 + 100);
+        // The video comes last.
+        let mut files = COVERS_LAST;
+        files.rotate_left(3);
+        refused(&image_start(&files), VIDEO_END);
+        // There's no telling what's missing without a video folder, or with one that's damaged.
+        refused(&image_start(&COVERS_LAST[3..]), 40 * 2048);
+        let mut damaged = start.clone();
+        damaged[21 * 2048] = 255;
+        refused(&damaged, VIDEO_END);
+        let mut circular = start;
+        circular[20 * 2048 + 68 + 2] = 20;
+        refused(&circular, VIDEO_END);
     }
 }
