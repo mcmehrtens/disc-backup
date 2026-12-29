@@ -125,6 +125,10 @@ static WORDS: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 static QUOTED: LazyLock<Regex> = LazyLock::new(|| pattern(r#"["“]([^"“”]+)["”]"#));
+/// Names that say what kind of trailer it is, such as `Trailer 2`, `TV Spots` or `First Look`.
+static SAYS_TRAILER: LazyLock<Regex> = LazyLock::new(|| {
+    pattern(r"(?i)\b(?:trailers?|teasers?|spots?)\b|\b(?:look|peek|previews?|promos?)$")
+});
 static BRACKETS: LazyLock<Regex> = LazyLock::new(|| pattern(r"\([^()]*\)|\[[^\[\]]*\]"));
 
 fn runtime(line: &str) -> Option<u32> {
@@ -155,11 +159,19 @@ fn name(line: &str) -> String {
     file_name(plain.trim_matches(|c: char| c.is_whitespace() || ":-–,.".contains(c)))
 }
 
+/// Whether a line or heading is about trailers, and not also about teasers or TV spots. Those are
+/// for the film itself and have names of their own.
+fn is_about_trailers(line: &str) -> bool {
+    let line = line.to_lowercase();
+    line.contains("trailer") && !line.contains("teaser") && !line.contains("spot")
+}
+
 /// Finds every extra with a runtime in the text.
 pub fn parse(text: &str) -> Vec<Extra> {
     let mut extras: Vec<Extra> = Vec::new();
     // `Deleted Scenes:` says what the lines below it are.
     let mut heading: Option<Kind> = None;
+    let mut trailers_below = false;
     for line in text.lines() {
         let line = line
             .trim_start_matches(|c: char| c.is_whitespace() || "-–—*•·".contains(c))
@@ -172,16 +184,26 @@ pub fn parse(text: &str) -> Vec<Extra> {
         let seconds = runtime(line);
         if is_heading || (seconds.is_none() && kind.is_some()) {
             heading = kind;
+            trailers_below = is_about_trailers(line);
         }
         let Some(seconds) = seconds else { continue };
         let quoted = QUOTED.is_match(line);
+        let mut name = name(line);
+        let is_trailer = match kind {
+            Some(kind) => kind == Kind::Trailers && is_about_trailers(line),
+            None => trailers_below,
+        };
+        // Trailers for other films are listed by the film's title alone.
+        if is_trailer && !name.is_empty() && !SAYS_TRAILER.is_match(&name) {
+            name.push_str(" Trailer");
+        }
         let extra = Extra {
             kind: kind.or(heading).unwrap_or(if quoted {
                 Kind::Featurettes
             } else {
                 Kind::Extras
             }),
-            name: name(line),
+            name,
             seconds,
         };
         // A 4K and Blu-ray set lists the same extras once per disc.
@@ -268,6 +290,44 @@ DISC TWO
                 "300 interviews/The Director",
                 "360 interviews/The Writer",
                 "420 featurettes/On Set",
+            ]
+        );
+    }
+
+    #[test]
+    fn trailers_for_other_films_say_so() {
+        let text = "Trailer (2:07)\nBonus Trailers\n\
+                    - The Librarian: Quest for the Spear (0:58)\n- Evel Knievel (2:01)\n\
+                    - \"Don't Look Up\" (2:00)\n- Trailer 2 (1:30)\n- First Look (5:00)\n\
+                    \"Adore\" trailer (1:46)\n\"On Set\" featurette (3:00)\n\
+                    Interviews:\n- The Director (6:00)";
+        assert_eq!(
+            list(text),
+            [
+                "127 trailers/Trailer",
+                "58 trailers/The Librarian - Quest for the Spear Trailer",
+                "121 trailers/Evel Knievel Trailer",
+                "120 trailers/Dont Look Up Trailer",
+                "90 trailers/Trailer 2",
+                "300 trailers/First Look",
+                "106 trailers/Adore Trailer",
+                "180 featurettes/On Set",
+                "360 interviews/The Director",
+            ]
+        );
+    }
+
+    #[test]
+    fn spots_and_teasers_keep_their_names() {
+        let text = "TV Spots:\n- \"Lover\" (0:32)\n\"Countdown\" teaser (1:00)\n\
+                    \"Up to His Ears\" TV spot (0:32)\nTrailers and TV Spots:\n- \"Eclipse\" (1:10)";
+        assert_eq!(
+            list(text),
+            [
+                "32 trailers/Lover",
+                "60 trailers/Countdown",
+                "32 trailers/Up to His Ears",
+                "70 trailers/Eclipse",
             ]
         );
     }

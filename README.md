@@ -73,6 +73,9 @@ and `~/.cache/disc` (rips and ISOs until the NAS has them), or wherever `XDG_STA
 A show's extras go in the folder of the season their disc is from, as Jellyfin's documentation has it. To
 put one elsewhere, write the season in front: `Season 02/featurettes/Some Name`.
 
+**Trailers for other films** are often listed by title alone. `disc` adds the word, as in
+`trailers/Evel Knievel Trailer`.
+
 DVDs have less to go on: titles have no file names, so copies on the same disc aren't recognized, and some
 menus will be a `?`. A DVD whose video is still copy-protected, or whose `.iso` is cut short, is refused.
 If all of the video is there and only other files are cut off, such as pictures of the cover, `disc` names
