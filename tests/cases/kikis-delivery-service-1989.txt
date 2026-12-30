@@ -1,0 +1,67 @@
+# Storyboards as long as the film, listed without quotes or a heading that says what they are.
+# Title | runtime | bytes | chapters | video files | what it is
+# A ? before what it is means that disc has to ask, because it can't be sure.
+# A ! means that disc gets it wrong. It's only for what a person alone can know.
+
+library: movies
+folder: Kikis Delivery Service (1989) [tmdbid-16859]
+
+[disc Kikis Delivery Service (1989) [BD]]
+00303.mpls           |   29:14 |   2369452032 |   7 | 14 | featurettes/The Locations of Kiki
+00309.mpls           |    7:45 |    626626560 |   5 | 17 | trailers/Original Japanese Theatrical Trailers
+00200.mpls           | 1:43:04 |  29780324352 |  24 | 6,25,26,28,29 | film
+00200.mpls angle 2   | 1:43:04 |  29780336640 |  24 | 7,25,27,28,31 | skip
+00001.mpls           |    0:18 |      6039552 |   1 | 3,4 | skip
+00300.mpls           | 1:43:04 |   4723900416 |  24 | 9 | featurettes/Original Japanese Storyboards for the entire movie
+00011.m2ts           |    2:27 |    200048640 |   0 | 11 | featurettes/Creating Kikis Delivery Service
+00010.m2ts           |    4:59 |    206598144 |   0 | 10 | featurettes/Behind the Microphone
+00021.m2ts           |    1:27 |    409110528 |   0 | 21 | ? skip
+00016.m2ts           |    2:26 |    100902912 |   0 | 16 | featurettes/Ursulas Painting
+00015.m2ts           |    1:48 |    144420864 |   0 | 15 | featurettes/Collaborating with Miyazaki
+00018.m2ts           |    7:22 |   1559408640 |   0 | 18 | featurettes/Scoring Miyazaki
+00013.m2ts           |    3:25 |    281468928 |   0 | 13 | featurettes/Kiki and Jiji
+00012.m2ts           |    2:51 |    230553600 |   0 | 12 | featurettes/Flying with Kiki and Beyond
+
+[disc Kikis Delivery Service (1989) [DVD]]
+title 02             |    4:59 |    126197760 |   2 |  | skip
+title 03             | 1:43:06 |   5502390272 |  25 |  | skip
+title 03 angle 2     | 1:43:06 |   5502390272 |  25 |  | skip
+title 04             |    2:27 |     67024896 |   2 |  | skip
+title 05             |   29:14 |    739913728 |   7 |  | skip
+title 06             |    1:48 |     49334272 |   2 |  | skip
+title 07             |    7:22 |    200953856 |   2 |  | skip
+title 08             |    3:26 |     93540352 |   2 |  | skip
+title 09             |    0:18 |      8409088 |   1 |  | skip
+title 11             |    2:51 |     77690880 |   2 |  | skip
+title 12             |    2:26 |     61911040 |   2 |  | skip
+title 13             |    7:45 |    197052416 |   6 |  | skip
+title 14             |    1:28 |     73320448 |   2 |  | skip
+
+[extras list]
+DISC ONE (Blu-ray)
+* The Film
+Original Japanese Storyboards for the entire movie (Japanese, English or French Dolby Digital 2.0, English, English HoH or French subtitles - 103:04)
+"Ursula's Painting" featurette (2:26)
+"Creating Kiki's Delivery Service" featurette (2:27)
+"Kiki and Jiji" featurette (3:26)
+"Flying with Kiki and Beyond" featurette (2:51)
+"Collaborating with Miyazaki" featurette (1:48)
+"The Locations of Kiki" featurette (29:14)
+"Scoring Miyazaki" featurette (7:22)
+"Behind the Microphone" featurette (4:59)
+Original Japanese Theatrical Trailers (7:45)
+
+DISC TWO (DVD Copy)
+
+[library]
+Kikis Delivery Service (1989) [tmdbid-16859]/featurettes/The Locations of Kiki.mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/trailers/Original Japanese Theatrical Trailers.mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/Kikis Delivery Service (1989) [tmdbid-16859].mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/featurettes/Original Japanese Storyboards for the entire movie.mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/featurettes/Creating Kikis Delivery Service.mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/featurettes/Behind the Microphone.mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/featurettes/Ursulas Painting.mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/featurettes/Collaborating with Miyazaki.mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/featurettes/Scoring Miyazaki.mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/featurettes/Kiki and Jiji.mkv
+Kikis Delivery Service (1989) [tmdbid-16859]/featurettes/Flying with Kiki and Beyond.mkv
