@@ -166,6 +166,12 @@ fn is_about_trailers(line: &str) -> bool {
     line.contains("trailer") && !line.contains("teaser") && !line.contains("spot")
 }
 
+/// Whether a line is about storyboards. They're often listed without quotes, but they go with the
+/// featurettes unless the line or its heading says otherwise.
+fn is_storyboards(line: &str) -> bool {
+    line.to_lowercase().contains("storyboard")
+}
+
 /// Finds every extra with a runtime in the text.
 pub fn parse(text: &str) -> Vec<Extra> {
     let mut extras: Vec<Extra> = Vec::new();
@@ -198,11 +204,13 @@ pub fn parse(text: &str) -> Vec<Extra> {
             name.push_str(" Trailer");
         }
         let extra = Extra {
-            kind: kind.or(heading).unwrap_or(if quoted {
-                Kind::Featurettes
-            } else {
-                Kind::Extras
-            }),
+            kind: kind
+                .or(heading)
+                .unwrap_or(if quoted || is_storyboards(line) {
+                    Kind::Featurettes
+                } else {
+                    Kind::Extras
+                }),
             name,
             seconds,
         };
@@ -290,6 +298,22 @@ DISC TWO
                 "300 interviews/The Director",
                 "360 interviews/The Writer",
                 "420 featurettes/On Set",
+            ]
+        );
+    }
+
+    #[test]
+    fn storyboards_are_featurettes_unless_something_says_otherwise() {
+        let text = "Original Japanese Storyboards for the entire movie (Japanese Dolby Digital 2.0 - 103:04)\n\
+                    Storyboard gallery (3:00)\nImage montage (4:00)\n\
+                    Deleted Scenes:\n- At the Well storyboards (1:00)";
+        assert_eq!(
+            list(text),
+            [
+                "6184 featurettes/Original Japanese Storyboards for the entire movie",
+                "180 extras/Storyboard gallery",
+                "240 extras/Image montage",
+                "60 deleted scenes/At the Well storyboards",
             ]
         );
     }
