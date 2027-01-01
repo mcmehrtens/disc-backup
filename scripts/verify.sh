@@ -12,7 +12,7 @@ ACTIONLINT_IMAGE="rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0
 # renovate: datasource=pypi depName=ruff
 RUFF_VERSION="0.17.8"
 # renovate: datasource=pypi depName=zizmor
-ZIZMOR_VERSION="1.33.1"
+ZIZMOR_VERSION="1.34.0"
 # renovate: datasource=crate depName=cargo-deny
 CARGO_DENY_VERSION="0.22.3"
 
